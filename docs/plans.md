@@ -21,7 +21,7 @@ and tests every push on Windows, macOS and Linux.
 | --- | --- |
 | 0 | Setup (done) |
 | 1 | Spike (built; two checks on your laptop, see [spike results](spike/RESULTS.md)) |
-| 2 | Foundations |
+| 2 | Foundations (built; checks on your laptop, see [phase 2 results](phase2/RESULTS.md)) |
 | 3 | Core flight game |
 | 4 | Classroom features |
 | 5 | Version 1 |

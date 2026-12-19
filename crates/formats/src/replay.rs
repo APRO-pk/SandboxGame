@@ -10,6 +10,8 @@ use serde::{Deserialize, Serialize};
 
 pub const FORMAT: &str = "sandbox-replay";
 pub const SCHEMA: u32 = 1;
+/// The largest replay file read: a ten-minute flight fits well inside it.
+pub const MAX_BYTES: usize = 2 * 1024 * 1024;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ReplayFile {
@@ -29,6 +31,7 @@ pub struct ReplayFile {
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum ReadError {
+    TooLarge(usize),
     Json(String),
     NotAReplay,
     TooNew(u32),
@@ -38,6 +41,10 @@ pub enum ReadError {
 impl core::fmt::Display for ReadError {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
+            ReadError::TooLarge(n) => write!(
+                f,
+                "the file is {n} bytes; a replay can be at most {MAX_BYTES}"
+            ),
             ReadError::Json(e) => write!(f, "not valid JSON: {e}"),
             ReadError::NotAReplay => write!(f, "not a sandbox replay file"),
             ReadError::TooNew(v) => write!(f, "schema {v} is newer than this build reads"),
@@ -101,6 +108,9 @@ impl ReplayFile {
     }
 
     pub fn parse(text: &str) -> Result<Self, ReadError> {
+        if text.len() > MAX_BYTES {
+            return Err(ReadError::TooLarge(text.len()));
+        }
         let file: ReplayFile =
             serde_json::from_str(text).map_err(|e| ReadError::Json(e.to_string()))?;
         if file.format != FORMAT {
@@ -126,6 +136,15 @@ mod tests {
     use sandbox_core::rocket::scripted_input;
 
     #[test]
+    fn refuses_a_file_over_2_mb_before_reading_it() {
+        let text = " ".repeat(MAX_BYTES + 1);
+        assert_eq!(
+            ReplayFile::parse(&text),
+            Err(ReadError::TooLarge(MAX_BYTES + 1))
+        );
+    }
+
+    #[test]
     fn round_trips_and_verifies() {
         let rec = record(9, 3_000, scripted_input);
         let text = ReplayFile::from_recording(&rec, "test").to_json();
@@ -138,7 +157,7 @@ mod tests {
     fn ten_minutes_fits_in_2_mb_even_if_the_input_changes_every_tick() {
         let rec = record(9, 36_000, scripted_input);
         let text = ReplayFile::from_recording(&rec, "test").to_json();
-        assert!(text.len() < 2 * 1024 * 1024, "{} bytes", text.len());
+        assert!(text.len() < MAX_BYTES, "{} bytes", text.len());
     }
 
     #[test]
