@@ -1,0 +1,5 @@
+# Data files are hashed (tables, replays, crafts): every checkout must have the
+# same bytes, so Windows never turns their line endings into CRLF.
+*.json text eol=lf
+*.wgsl text eol=lf
+*.png binary

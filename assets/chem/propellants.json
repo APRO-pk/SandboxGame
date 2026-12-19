@@ -1,0 +1,6646 @@
+{
+ "format": "sandbox-propellants",
+ "schema": 1,
+ "generator": "tools/tablegen/tablegen.py with Cantera 3.2.0, nasa_gas.yaml, shifting equilibrium",
+ "chamber_pressures_pa": [
+  2000000.0,
+  4000000.0,
+  6895000.0,
+  10000000.0,
+  20000000.0
+ ],
+ "area_ratios": [
+  5.0,
+  10.0,
+  25.0,
+  50.0,
+  100.0,
+  200.0
+ ],
+ "pairs": [
+  {
+   "id": "lox_lh2",
+   "name": "Liquid oxygen and liquid hydrogen",
+   "mixture_ratios": [
+    3.0,
+    3.5,
+    4.0,
+    4.5,
+    5.0,
+    5.5,
+    6.0,
+    6.5,
+    7.0
+   ],
+   "points": [
+    {
+     "mixture_ratio": 3.0,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 2442.0848265674426,
+     "molar_mass_kg_per_kmol": 8.048519056565686,
+     "gamma_chamber": 1.2422962618871156,
+     "c_star_m_s": 2424.5620862028077,
+     "isp_sea_level_optimum_s": 343.56491770761187,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.02706216488217319,
+       "isp_vacuum_s": 400.3333222087865
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.009828554108369775,
+       "isp_vacuum_s": 420.1384026417627
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.002643880571353236,
+       "isp_vacuum_s": 438.4885987983164
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0009897575303212417,
+       "isp_vacuum_s": 448.31748510157405
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0003730081707188461,
+       "isp_vacuum_s": 455.70169419437013
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00014104703977622162,
+       "isp_vacuum_s": 461.27805918912856
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.0,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 2447.862765199741,
+     "molar_mass_kg_per_kmol": 8.052747237382597,
+     "gamma_chamber": 1.2420038149885098,
+     "c_star_m_s": 2424.6768185273722,
+     "isp_sea_level_optimum_s": 369.1045930189729,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.027045384582404127,
+       "isp_vacuum_s": 400.37309712169986
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.00982289221581889,
+       "isp_vacuum_s": 420.167295040729
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0026424242945640376,
+       "isp_vacuum_s": 438.5080292273922
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0009892258506925575,
+       "isp_vacuum_s": 448.3320330576475
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0003728111029569107,
+       "isp_vacuum_s": 455.7126595963103
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00014097288208571125,
+       "isp_vacuum_s": 461.286351943908
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.0,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 2451.3298090889107,
+     "molar_mass_kg_per_kmol": 8.055286701722656,
+     "gamma_chamber": 1.2418286772769334,
+     "c_star_m_s": 2424.729619217036,
+     "isp_sea_level_optimum_s": 385.4794027827755,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.02703576629855176,
+       "isp_vacuum_s": 400.39627182376336
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.009819650593824935,
+       "isp_vacuum_s": 420.18412965751
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0026415911589460013,
+       "isp_vacuum_s": 438.51935090142547
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0009889218133596147,
+       "isp_vacuum_s": 448.34050991204066
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.00037269844470225004,
+       "isp_vacuum_s": 455.7190489797626
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00014093049120136086,
+       "isp_vacuum_s": 461.29118404207765
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.0,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 2453.2560739099517,
+     "molar_mass_kg_per_kmol": 8.056698372616774,
+     "gamma_chamber": 1.2417314833274162,
+     "c_star_m_s": 2424.753810389818,
+     "isp_sea_level_optimum_s": 395.14857172264686,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.027030567046575953,
+       "isp_vacuum_s": 400.40892511398556
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.009817899554738038,
+       "isp_vacuum_s": 420.1933214768757
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0026411413323073857,
+       "isp_vacuum_s": 438.5255327012257
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.000988757703248188,
+       "isp_vacuum_s": 448.3451384286733
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.00037263764636336235,
+       "isp_vacuum_s": 455.7225377134851
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00014090761516666146,
+       "isp_vacuum_s": 461.29382246656655
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.0,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 2456.0781028821143,
+     "molar_mass_kg_per_kmol": 8.058767491527357,
+     "gamma_chamber": 1.2415892348458863,
+     "c_star_m_s": 2424.7827322930966,
+     "isp_sea_level_optimum_s": 410.4696773870716,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.027023134110722838,
+       "isp_vacuum_s": 400.42717822605795
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.009815397873077657,
+       "isp_vacuum_s": 420.2065814414364
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0026404989378804337,
+       "isp_vacuum_s": 438.53445087545265
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0009885233947624094,
+       "isp_vacuum_s": 448.3518157200909
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.00037255085604803636,
+       "isp_vacuum_s": 455.727570705431
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00014087496078240633,
+       "isp_vacuum_s": 461.2976287520318
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.5,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 2695.5580792312494,
+     "molar_mass_kg_per_kmol": 9.020824188358622,
+     "gamma_chamber": 1.2292031154258194,
+     "c_star_m_s": 2425.2937124566333,
+     "isp_sea_level_optimum_s": 344.7717654974962,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.028442122877553627,
+       "isp_vacuum_s": 402.24864273851045
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01049256274636297,
+       "isp_vacuum_s": 423.2263922348894
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0028720281228824967,
+       "isp_vacuum_s": 442.98774846578357
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0010850383829615086,
+       "isp_vacuum_s": 453.71828905457687
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0004115061276425891,
+       "isp_vacuum_s": 461.84116202869694
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00015656265855662556,
+       "isp_vacuum_s": 468.012511615519
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.5,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 2710.677094575211,
+     "molar_mass_kg_per_kmol": 9.033584621820552,
+     "gamma_chamber": 1.228520881443458,
+     "c_star_m_s": 2426.48738226209,
+     "isp_sea_level_optimum_s": 371.19499079242314,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.02837719644745812,
+       "isp_vacuum_s": 402.3860972705836
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.010470027488127736,
+       "isp_vacuum_s": 423.32783485725673
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0028660459828430485,
+       "isp_vacuum_s": 443.0571681348385
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0010828022336328775,
+       "isp_vacuum_s": 453.77074300999413
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0004106667407121276,
+       "isp_vacuum_s": 461.88094933582073
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00015624537868792117,
+       "isp_vacuum_s": 468.042786999486
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.5,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 2720.1867170089995,
+     "molar_mass_kg_per_kmol": 9.041629598028688,
+     "gamma_chamber": 1.228093788286475,
+     "c_star_m_s": 2427.145984271118,
+     "isp_sea_level_optimum_s": 388.2376314710812,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.02833915685851985,
+       "isp_vacuum_s": 402.4680269594888
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.010456834854243096,
+       "isp_vacuum_s": 423.3883055661422
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0028625452840342624,
+       "isp_vacuum_s": 443.0985518606244
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001081493895625078,
+       "isp_vacuum_s": 453.80201249621376
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.00041017572229741647,
+       "isp_vacuum_s": 461.90466814670697
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00015605979465176364,
+       "isp_vacuum_s": 468.06083566047545
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.5,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 2725.629754348874,
+     "molar_mass_kg_per_kmol": 9.046240883047139,
+     "gamma_chamber": 1.2278500285629896,
+     "c_star_m_s": 2427.4909964854105,
+     "isp_sea_level_optimum_s": 398.3487874777133,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.028318344009666423,
+       "isp_vacuum_s": 402.51337083886153
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.010449620732886468,
+       "isp_vacuum_s": 423.4217748954863
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.002860631538649876,
+       "isp_vacuum_s": 443.1214575977055
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0010807787401843712,
+       "isp_vacuum_s": 453.8193205850042
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0004099073510277335,
+       "isp_vacuum_s": 461.9177969884053
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00015595836839567195,
+       "isp_vacuum_s": 468.07082581668993
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.5,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 2733.829795535098,
+     "molar_mass_kg_per_kmol": 9.053196920534742,
+     "gamma_chamber": 1.2274837503708667,
+     "c_star_m_s": 2427.9671635222726,
+     "isp_sea_level_optimum_s": 414.4491177438168,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.02828829266782825,
+       "isp_vacuum_s": 402.579576195461
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01043921029384097,
+       "isp_vacuum_s": 423.4706449796699
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.002857870679796881,
+       "isp_vacuum_s": 443.15490418903767
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0010797471506904632,
+       "isp_vacuum_s": 453.8445936448982
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.00040952028101236233,
+       "isp_vacuum_s": 461.93696772726884
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00015581209054234613,
+       "isp_vacuum_s": 468.08541375953024
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 4.0,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 2901.0005336542486,
+     "molar_mass_kg_per_kmol": 9.958752123672472,
+     "gamma_chamber": 1.2194820131174116,
+     "c_star_m_s": 2411.9949126777965,
+     "isp_sea_level_optimum_s": 344.2308978945084,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.029857485391724996,
+       "isp_vacuum_s": 402.056417816892
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011165469233313852,
+       "isp_vacuum_s": 424.0958982540658
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003113478503249898,
+       "isp_vacuum_s": 445.19793874925386
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0011906110514771624,
+       "isp_vacuum_s": 456.83654108194116
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0004555365497756921,
+       "isp_vacuum_s": 465.74065473112773
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00017444068235047456,
+       "isp_vacuum_s": 472.55663417620514
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 4.0,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 2929.2123125976427,
+     "molar_mass_kg_per_kmol": 9.985566050372562,
+     "gamma_chamber": 1.2183175768794203,
+     "c_star_m_s": 2415.49859278121,
+     "isp_sea_level_optimum_s": 371.48644013246377,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.02969858308001695,
+       "isp_vacuum_s": 402.38295604095407
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01110931270471839,
+       "isp_vacuum_s": 424.34042795626647
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0030982140146563163,
+       "isp_vacuum_s": 445.3684219103744
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0011847940997777044,
+       "isp_vacuum_s": 456.96692957948693
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.00045331382720304646,
+       "isp_vacuum_s": 465.8404296434028
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00017359195764021519,
+       "isp_vacuum_s": 472.6330492659232
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 4.0,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 2947.892292718086,
+     "molar_mass_kg_per_kmol": 10.003396745573038,
+     "gamma_chamber": 1.2175529123861593,
+     "c_star_m_s": 2417.5784291288296,
+     "isp_sea_level_optimum_s": 389.1424574722184,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.029601940846142493,
+       "isp_vacuum_s": 402.5839352381084
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011075190429588754,
+       "isp_vacuum_s": 424.4909507668414
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003088938441086253,
+       "isp_vacuum_s": 445.47337520803376
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0011812590922301658,
+       "isp_vacuum_s": 457.04720074206523
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.00045196309763604784,
+       "isp_vacuum_s": 465.90185529229205
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00017307620050170116,
+       "isp_vacuum_s": 472.680094566714
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 4.0,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 2958.9659776111666,
+     "molar_mass_kg_per_kmol": 10.013995794547471,
+     "gamma_chamber": 1.2171019600811632,
+     "c_star_m_s": 2418.719126414855,
+     "isp_sea_level_optimum_s": 399.6564380620941,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.029547839132086945,
+       "isp_vacuum_s": 402.6974675283027
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011056100180457603,
+       "isp_vacuum_s": 424.57598751522863
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0030837491751401543,
+       "isp_vacuum_s": 445.5326712959731
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0011792813305991103,
+       "isp_vacuum_s": 457.0925524025437
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.00045120741501751435,
+       "isp_vacuum_s": 465.9365589234613
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00017278766482070788,
+       "isp_vacuum_s": 472.70667393885975
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 4.0,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 2976.2499808508146,
+     "molar_mass_kg_per_kmol": 10.03058202601756,
+     "gamma_chamber": 1.2164015531657273,
+     "c_star_m_s": 2420.360428679168,
+     "isp_sea_level_optimum_s": 416.47691902129577,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.029468091700730687,
+       "isp_vacuum_s": 402.86646900117404
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01102797862598012,
+       "isp_vacuum_s": 424.7025810994175
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003076105429746724,
+       "isp_vacuum_s": 445.62094962987163
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0011763680148591646,
+       "isp_vacuum_s": 457.1600711120913
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0004500942878437861,
+       "isp_vacuum_s": 465.98822596545796
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00017236265809544455,
+       "isp_vacuum_s": 472.7462445978388
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 4.5,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3063.189941516108,
+     "molar_mass_kg_per_kmol": 10.855937956045373,
+     "gamma_chamber": 1.2122442038713106,
+     "c_star_m_s": 2387.907200314863,
+     "isp_sea_level_optimum_s": 342.34472288087613,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.031356154603062784,
+       "isp_vacuum_s": 400.23734609511985
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011862043299041015,
+       "isp_vacuum_s": 423.27627446110495
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0033668824569034854,
+       "isp_vacuum_s": 445.65163444272594
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0013043176810563827,
+       "isp_vacuum_s": 458.1904317388698
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005047892622825167,
+       "isp_vacuum_s": 467.9026740929189
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00019496238261678287,
+       "isp_vacuum_s": 475.4125352497742
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 4.5,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3105.964768400513,
+     "molar_mass_kg_per_kmol": 10.900872301600804,
+     "gamma_chamber": 1.2105959269993025,
+     "c_star_m_s": 2394.4517934629466,
+     "isp_sea_level_optimum_s": 370.43017815812,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03106699317516839,
+       "isp_vacuum_s": 400.8457710742855
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01175694665279466,
+       "isp_vacuum_s": 423.7387027081211
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0033378704699421834,
+       "isp_vacuum_s": 445.97989888713994
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001293082685705403,
+       "isp_vacuum_s": 458.4447709892723
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005004166494170727,
+       "isp_vacuum_s": 468.0995354610095
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0001932663972580022,
+       "isp_vacuum_s": 475.56459725683663
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 4.5,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3135.6117837573524,
+     "molar_mass_kg_per_kmol": 10.932214230348784,
+     "gamma_chamber": 1.2094671274668518,
+     "c_star_m_s": 2398.59781200237,
+     "isp_sea_level_optimum_s": 388.6849662765071,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.030883457955845853,
+       "isp_vacuum_s": 401.2328305207833
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011690510322095825,
+       "isp_vacuum_s": 424.0327892496046
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003319524249704637,
+       "isp_vacuum_s": 446.18869515573516
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001285976994649083,
+       "isp_vacuum_s": 458.6065445133321
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0004976510813278639,
+       "isp_vacuum_s": 468.22474547396
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00019219380596640826,
+       "isp_vacuum_s": 475.6613111139479
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 4.5,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3153.7844162849524,
+     "molar_mass_kg_per_kmol": 10.95150651532529,
+     "gamma_chamber": 1.2087805828839635,
+     "c_star_m_s": 2400.9741883425527,
+     "isp_sea_level_optimum_s": 399.5850872240106,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.030777743094890436,
+       "isp_vacuum_s": 401.4565174399118
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011652329554283537,
+       "isp_vacuum_s": 424.2027211926068
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0033089785897766916,
+       "isp_vacuum_s": 446.30935575218433
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001281892158207315,
+       "isp_vacuum_s": 458.70003254754596
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0004960612024939952,
+       "isp_vacuum_s": 468.2971000123392
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00019157722507944517,
+       "isp_vacuum_s": 475.7171976446336
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 4.5,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3183.1953893914874,
+     "molar_mass_kg_per_kmol": 10.98286028028502,
+     "gamma_chamber": 1.2076779317528195,
+     "c_star_m_s": 2404.5449828717487,
+     "isp_sea_level_optimum_s": 417.08657562578793,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.030617498997475397,
+       "isp_vacuum_s": 401.797275436166
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011594567809872764,
+       "isp_vacuum_s": 424.46156478002246
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003293022034302569,
+       "isp_vacuum_s": 446.49316522132
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001275710925351025,
+       "isp_vacuum_s": 458.8424467219041
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.000493655300403083,
+       "isp_vacuum_s": 468.4073204810294
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00019064419174277006,
+       "isp_vacuum_s": 475.8023303678061
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 5.0,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3188.0728916710727,
+     "molar_mass_kg_per_kmol": 11.709240598226662,
+     "gamma_chamber": 1.2068437782974726,
+     "c_star_m_s": 2356.324380289138,
+     "isp_sea_level_optimum_s": 339.3827555693002,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03292107544248975,
+       "isp_vacuum_s": 397.1112070313622
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012591028936131985,
+       "isp_vacuum_s": 421.1075228154572
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0036287005030886765,
+       "isp_vacuum_s": 444.70758956157516
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0014245453564299332,
+       "isp_vacuum_s": 458.12760723473247
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005582356597104918,
+       "isp_vacuum_s": 468.658017407743
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002179720781564037,
+       "isp_vacuum_s": 476.89782714204125
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 5.0,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3245.1305011922364,
+     "molar_mass_kg_per_kmol": 11.774572118737009,
+     "gamma_chamber": 1.2047571747605614,
+     "c_star_m_s": 2365.9703679223585,
+     "isp_sea_level_optimum_s": 368.30119604409407,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03249271625026455,
+       "isp_vacuum_s": 398.08010654593835
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012426334457844593,
+       "isp_vacuum_s": 421.8582875541023
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.00358248296553967,
+       "isp_vacuum_s": 445.24936759824107
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0014064103804821927,
+       "isp_vacuum_s": 458.5529986564642
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005510696125824955,
+       "isp_vacuum_s": 468.99139516768804
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002151428061187483,
+       "isp_vacuum_s": 477.15815372521155
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 5.0,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3286.194176054452,
+     "molar_mass_kg_per_kmol": 11.821977964721565,
+     "gamma_chamber": 1.2032786222480252,
+     "c_star_m_s": 2372.4154588977644,
+     "isp_sea_level_optimum_s": 387.1631455209928,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.032208069340148,
+       "isp_vacuum_s": 398.71525679597386
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01231850302583968,
+       "isp_vacuum_s": 422.3493149009386
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0035522611926665257,
+       "isp_vacuum_s": 445.60371452717106
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0013945460063160152,
+       "isp_vacuum_s": 458.83122281720114
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005463816158742206,
+       "isp_vacuum_s": 469.20941892537684
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00021329225053990004,
+       "isp_vacuum_s": 477.3283833527279
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 5.0,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3312.1051487291697,
+     "molar_mass_kg_per_kmol": 11.852058723583657,
+     "gamma_chamber": 1.2023553040559065,
+     "c_star_m_s": 2376.2565816057468,
+     "isp_sea_level_optimum_s": 398.4495776041807,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.032038888255189094,
+       "isp_vacuum_s": 399.0903969877701
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012254930525194668,
+       "isp_vacuum_s": 422.638983688452
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003534453618931708,
+       "isp_vacuum_s": 445.8127623533668
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001387552936784659,
+       "isp_vacuum_s": 458.99536126491563
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005436185010277415,
+       "isp_vacuum_s": 469.3380347613808
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00021220165042462144,
+       "isp_vacuum_s": 477.4287960101797
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 5.0,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3355.4613029522816,
+     "molar_mass_kg_per_kmol": 11.902684154501097,
+     "gamma_chamber": 1.200826533142061,
+     "c_star_m_s": 2382.2744248479016,
+     "isp_sea_level_optimum_s": 416.6200125572397,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03177404727800315,
+       "isp_vacuum_s": 399.6754155758126
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012156091912784245,
+       "isp_vacuum_s": 423.09027425378974
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003506778041661019,
+       "isp_vacuum_s": 446.1384670395058
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0013766814414159368,
+       "isp_vacuum_s": 459.25109383558515
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005393230158813695,
+       "isp_vacuum_s": 469.53841120883897
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002105063771637258,
+       "isp_vacuum_s": 477.5852231279683
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 5.5,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3280.8746591327767,
+     "molar_mass_kg_per_kmol": 12.516547548059036,
+     "gamma_chamber": 1.2028446761196125,
+     "c_star_m_s": 2319.80412599454,
+     "isp_sea_level_optimum_s": 335.54429728841194,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.0344772777412515,
+       "isp_vacuum_s": 392.9028207910755
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.013351706202517208,
+       "isp_vacuum_s": 417.8006300986493
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0039011194674068565,
+       "isp_vacuum_s": 442.5984711972739
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0015496734704538808,
+       "isp_vacuum_s": 456.8808599453999
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0006151495529780822,
+       "isp_vacuum_s": 468.2294231759739
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002431264350447066,
+       "isp_vacuum_s": 477.2213009603143
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 5.5,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3350.8067456679314,
+     "molar_mass_kg_per_kmol": 12.60295569881386,
+     "gamma_chamber": 1.2003842077743208,
+     "c_star_m_s": 2332.215632029463,
+     "isp_sea_level_optimum_s": 365.2674163511425,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.033941175135977865,
+       "isp_vacuum_s": 394.28641132573057
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.013123796221597801,
+       "isp_vacuum_s": 418.90467398622803
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0038348993209933934,
+       "isp_vacuum_s": 443.40923219149624
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0015234891817754014,
+       "isp_vacuum_s": 457.52513909336744
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0006046453022212286,
+       "isp_vacuum_s": 468.74087828353703
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00023891671599168916,
+       "isp_vacuum_s": 477.62553864337093
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 5.5,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3402.703735849915,
+     "molar_mass_kg_per_kmol": 12.667712539235987,
+     "gamma_chamber": 1.1985921442359113,
+     "c_star_m_s": 2340.867481185257,
+     "isp_sea_level_optimum_s": 384.75367345747196,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.033564870554150555,
+       "isp_vacuum_s": 395.21954267314976
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012969369190853456,
+       "isp_vacuum_s": 419.6441151365109
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0037904269102791324,
+       "isp_vacuum_s": 443.9516575075626
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0015058989301736162,
+       "isp_vacuum_s": 457.9561891880753
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005975885637895836,
+       "isp_vacuum_s": 469.0830104354611
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002360888542764134,
+       "isp_vacuum_s": 477.8958937252792
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 5.5,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3436.2651645918295,
+     "molar_mass_kg_per_kmol": 12.709878141436159,
+     "gamma_chamber": 1.1974479794724775,
+     "c_star_m_s": 2346.19565436554,
+     "isp_sea_level_optimum_s": 396.4385892509167,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.033332800201547684,
+       "isp_vacuum_s": 395.7822767649024
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012876046246891362,
+       "isp_vacuum_s": 420.08832401672913
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003763670800198724,
+       "isp_vacuum_s": 444.2773485790479
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001495313129847749,
+       "isp_vacuum_s": 458.21501053701644
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005933417710509113,
+       "isp_vacuum_s": 469.28842036434685
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00023438713585144022,
+       "isp_vacuum_s": 478.0581871599769
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 5.5,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3494.1136258702477,
+     "molar_mass_kg_per_kmol": 12.783088573194766,
+     "gamma_chamber": 1.1955020313649534,
+     "c_star_m_s": 2354.862061568617,
+     "isp_sea_level_optimum_s": 415.2897821874859,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03295545045861618,
+       "isp_vacuum_s": 396.6802857823774
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012726965995774154,
+       "isp_vacuum_s": 420.794875139668
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0037210763505596987,
+       "isp_vacuum_s": 444.79520396689884
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001478455699519761,
+       "isp_vacuum_s": 458.6265480598193
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005865788306639563,
+       "isp_vacuum_s": 469.61499790691806
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002316773498183326,
+       "isp_vacuum_s": 478.31618109079557
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 6.0,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3346.250738855515,
+     "molar_mass_kg_per_kmol": 13.27632750110363,
+     "gamma_chamber": 1.1999435018633522,
+     "c_star_m_s": 2280.159478129602,
+     "isp_sea_level_optimum_s": 330.98639861026425,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03590868190336093,
+       "isp_vacuum_s": 387.78650391880353
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.014125915802464637,
+       "isp_vacuum_s": 413.4771379020774
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004187294426004822,
+       "isp_vacuum_s": 439.4513186643735
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0016805447443570631,
+       "isp_vacuum_s": 454.5927139579756
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0006751185778594703,
+       "isp_vacuum_s": 466.75712082399184
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002701959347443126,
+       "isp_vacuum_s": 476.5163567932596
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 6.0,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3426.8024289070113,
+     "molar_mass_kg_per_kmol": 13.382916199832227,
+     "gamma_chamber": 1.197185245302702,
+     "c_star_m_s": 2294.7738481756946,
+     "isp_sea_level_optimum_s": 361.42423038575606,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03533726379707155,
+       "isp_vacuum_s": 389.59909126257475
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01384528982282013,
+       "isp_vacuum_s": 414.9874079015441
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004099181762112979,
+       "isp_vacuum_s": 440.58729159610607
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001645276722475803,
+       "isp_vacuum_s": 455.5054761674672
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0006608661370137761,
+       "isp_vacuum_s": 467.49048496761117
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00026439286171212013,
+       "isp_vacuum_s": 477.1032627539396
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 6.0,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3488.071625918333,
+     "molar_mass_kg_per_kmol": 13.464912230343751,
+     "gamma_chamber": 1.1951315112432448,
+     "c_star_m_s": 2305.3139888678734,
+     "isp_sea_level_optimum_s": 381.5439410624124,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.034908740790175634,
+       "isp_vacuum_s": 390.8580417252065
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01364672562429512,
+       "isp_vacuum_s": 416.0218354924347
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.00403860926314882,
+       "isp_vacuum_s": 441.3617629343586
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0016210823993453819,
+       "isp_vacuum_s": 456.12763219503177
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0006510849625235185,
+       "isp_vacuum_s": 467.9902927968374
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00026041140573350744,
+       "isp_vacuum_s": 477.5031275121038
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 6.0,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3528.516863414669,
+     "molar_mass_kg_per_kmol": 13.519476120405717,
+     "gamma_chamber": 1.193795802214991,
+     "c_star_m_s": 2311.9871540180743,
+     "isp_sea_level_optimum_s": 393.6468247133896,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03463209294434862,
+       "isp_vacuum_s": 391.6338058406345
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.013523165930257337,
+       "isp_vacuum_s": 416.65393404375044
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004001491853102018,
+       "isp_vacuum_s": 441.8338912228483
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.00160626886453735,
+       "isp_vacuum_s": 456.5068752841032
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0006450944481204839,
+       "isp_vacuum_s": 468.2949292835717
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002579734391937296,
+       "isp_vacuum_s": 477.74679603374045
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 6.0,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3600.0726252950017,
+     "molar_mass_kg_per_kmol": 13.616857786083619,
+     "gamma_chamber": 1.1914700009676176,
+     "c_star_m_s": 2323.2116010777872,
+     "isp_sea_level_optimum_s": 413.21275384103757,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.034160221080595764,
+       "isp_vacuum_s": 392.9019008111784
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.013319571823093674,
+       "isp_vacuum_s": 417.6794307105017
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.00394109421576716,
+       "isp_vacuum_s": 442.5984256751752
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0015821752535036084,
+       "isp_vacuum_s": 457.12097025352676
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0006353480613608612,
+       "isp_vacuum_s": 468.7881698078285
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002540078047683718,
+       "isp_vacuum_s": 478.14123769418705
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 6.5,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3388.8025878302024,
+     "molar_mass_kg_per_kmol": 13.988213746475651,
+     "gamma_chamber": 1.19790778795613,
+     "c_star_m_s": 2238.855284053575,
+     "isp_sea_level_optimum_s": 325.84758193965007,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.037079202009489526,
+       "isp_vacuum_s": 381.92263801171794
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.014863170519412943,
+       "isp_vacuum_s": 408.2079949110293
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004488311961948616,
+       "isp_vacuum_s": 435.3027109219226
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0018192676160274158,
+       "isp_vacuum_s": 451.3160781696581
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0007384573755846904,
+       "isp_vacuum_s": 464.3092100630026
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002991483530075973,
+       "isp_vacuum_s": 474.8505799200596
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 6.5,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3477.1420035264778,
+     "molar_mass_kg_per_kmol": 14.112548312922943,
+     "gamma_chamber": 1.194936010923243,
+     "c_star_m_s": 2254.955877601379,
+     "isp_sea_level_optimum_s": 356.81741862048307,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03656506826919221,
+       "isp_vacuum_s": 384.120386035926
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.014564279882369505,
+       "isp_vacuum_s": 410.1459810504702
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0043790538153404895,
+       "isp_vacuum_s": 436.81829525698754
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0017741426737730758,
+       "isp_vacuum_s": 452.5492072977461
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0007200632242834092,
+       "isp_vacuum_s": 465.31065302520847
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00029159016233297355,
+       "isp_vacuum_s": 475.6618209159704
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 6.5,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3545.584707130285,
+     "molar_mass_kg_per_kmol": 14.210118395084859,
+     "gamma_chamber": 1.1926862002892362,
+     "c_star_m_s": 2266.873389066439,
+     "isp_sea_level_optimum_s": 377.5444932982962,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03615126668183165,
+       "isp_vacuum_s": 385.6948709558013
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.014339085357378805,
+       "isp_vacuum_s": 411.50634744895945
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004301887287618665,
+       "isp_vacuum_s": 437.86914271703773
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0017426398190041501,
+       "isp_vacuum_s": 453.40293297335745
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0007072339915478691,
+       "isp_vacuum_s": 466.00381953350995
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002863169777419509,
+       "isp_vacuum_s": 476.2231506304085
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 6.5,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3591.496934257917,
+     "molar_mass_kg_per_kmol": 14.276176739336755,
+     "gamma_chamber": 1.191201482421565,
+     "c_star_m_s": 2274.5892540902505,
+     "isp_sea_level_optimum_s": 390.083223100025,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.035869310522239566,
+       "isp_vacuum_s": 386.6879617614278
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.014193030458267208,
+       "isp_vacuum_s": 412.35277983173495
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004253681006030389,
+       "isp_vacuum_s": 438.5185460221749
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0017230684805950485,
+       "isp_vacuum_s": 453.93015493123426
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0006992657246036498,
+       "isp_vacuum_s": 466.4318368619771
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00028304112654011816,
+       "isp_vacuum_s": 476.5696816459575
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 6.5,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3674.4948301205345,
+     "molar_mass_kg_per_kmol": 14.39682794683478,
+     "gamma_chamber": 1.1885650266123824,
+     "c_star_m_s": 2287.9513191563296,
+     "isp_sea_level_optimum_s": 410.4174493595574,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03535829191168603,
+       "isp_vacuum_s": 388.3551470282467
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.013941957882693616,
+       "isp_vacuum_s": 413.7548305413365
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0041734751241962326,
+       "isp_vacuum_s": 439.58809516863727
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0016906376477054622,
+       "isp_vacuum_s": 454.7980487631495
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0006860619644996193,
+       "isp_vacuum_s": 467.13635154686153
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00027761186991033716,
+       "isp_vacuum_s": 477.1399315451953
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 7.0,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3413.1306549719407,
+     "molar_mass_kg_per_kmol": 14.65345508309001,
+     "gamma_chamber": 1.196545690286436,
+     "c_star_m_s": 2197.193819062553,
+     "isp_sea_level_optimum_s": 320.2946628245051,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.0378528245385611,
+       "isp_vacuum_s": 375.50699545779366
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.015459997479655143,
+       "isp_vacuum_s": 402.0646089862259
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004795128568565386,
+       "isp_vacuum_s": 430.0978703687629
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0019681634643381194,
+       "isp_vacuum_s": 446.9978170090639
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0008066525246339756,
+       "isp_vacuum_s": 460.85770042129144
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00033024177345539424,
+       "isp_vacuum_s": 472.2144050607772
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 7.0,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3506.2965940843196,
+     "molar_mass_kg_per_kmol": 14.791971048551508,
+     "gamma_chamber": 1.193444412616238,
+     "c_star_m_s": 2214.040044877741,
+     "isp_sea_level_optimum_s": 351.48175202024464,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.037458767762850065,
+       "isp_vacuum_s": 377.97313042376595
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.015203564569757893,
+       "isp_vacuum_s": 404.38106277635126
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004673553532740247,
+       "isp_vacuum_s": 432.0333494106822
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0019132533135818492,
+       "isp_vacuum_s": 448.60512445543475
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0007837632240624641,
+       "isp_vacuum_s": 462.1775096308815
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00032077093389452807,
+       "isp_vacuum_s": 473.29509496474645
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 7.0,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3579.3375746532065,
+     "molar_mass_kg_per_kmol": 14.902108297552212,
+     "gamma_chamber": 1.1910709533890866,
+     "c_star_m_s": 2226.7195660525786,
+     "isp_sea_level_optimum_s": 372.69348016666777,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.037128998790321076,
+       "isp_vacuum_s": 379.79228485020855
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.014993625955610638,
+       "isp_vacuum_s": 406.05599677041624
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004583439439643537,
+       "isp_vacuum_s": 433.39974215226306
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0018741537519201955,
+       "isp_vacuum_s": 449.73315209195516
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0007676004260272158,
+       "isp_vacuum_s": 463.10279895612575
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00031408579269732404,
+       "isp_vacuum_s": 474.05248465574067
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 7.0,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3628.8619554743586,
+     "molar_mass_kg_per_kmol": 14.977563581855406,
+     "gamma_chamber": 1.189489067321778,
+     "c_star_m_s": 2235.0546224871346,
+     "isp_sea_level_optimum_s": 385.6581782164677,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03689459508352307,
+       "isp_vacuum_s": 380.96736133789153
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.014848835864491589,
+       "isp_vacuum_s": 407.121066082952
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004525469964459629,
+       "isp_vacuum_s": 434.2557210966549
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0018495171081618668,
+       "isp_vacuum_s": 450.4377323254519
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0007574534672412348,
+       "isp_vacuum_s": 463.6804723784435
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.000309888842322383,
+       "isp_vacuum_s": 474.5252321629882
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 7.0,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3719.756415703539,
+     "molar_mass_kg_per_kmol": 15.11769820136179,
+     "gamma_chamber": 1.1866403692219365,
+     "c_star_m_s": 2249.8006222796803,
+     "isp_sea_level_optimum_s": 406.8209974593033,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03644286461188059,
+       "isp_vacuum_s": 382.9984010298949
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.014582931566345157,
+       "isp_vacuum_s": 408.9291032894891
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.00442615726097819,
+       "isp_vacuum_s": 435.68894514520105
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0018079928434280828,
+       "isp_vacuum_s": 451.6148130899754
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.000740392932898505,
+       "isp_vacuum_s": 464.64521274895833
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00030283123754902986,
+       "isp_vacuum_s": 475.31456427692984
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lox_methane",
+   "name": "Liquid oxygen and liquid methane",
+   "mixture_ratios": [
+    2.4,
+    2.7,
+    3.0,
+    3.2,
+    3.4,
+    3.6,
+    3.8,
+    4.0
+   ],
+   "points": [
+    {
+     "mixture_ratio": 2.4,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3009.988124783012,
+     "molar_mass_kg_per_kmol": 17.91509536452487,
+     "gamma_chamber": 1.220249967455753,
+     "c_star_m_s": 1835.6729118822243,
+     "isp_sea_level_optimum_s": 262.51893159508325,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.030825437576535625,
+       "isp_vacuum_s": 306.82558869608494
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011813127014199459,
+       "isp_vacuum_s": 324.3281836654998
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003486803568618454,
+       "isp_vacuum_s": 341.73388901744886
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001424255909513446,
+       "isp_vacuum_s": 351.95533023570164
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005935293309369215,
+       "isp_vacuum_s": 360.38972076813275
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00025224490317448186,
+       "isp_vacuum_s": 367.4822770797972
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.4,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3044.1364684520613,
+     "molar_mass_kg_per_kmol": 17.972227794938956,
+     "gamma_chamber": 1.2190178334027988,
+     "c_star_m_s": 1839.005660808038,
+     "isp_sea_level_optimum_s": 283.7294664699561,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.030633334512734586,
+       "isp_vacuum_s": 307.1412924620886
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011745545935525977,
+       "isp_vacuum_s": 324.5707901714049
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0034687468899836735,
+       "isp_vacuum_s": 341.913000256982
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0014174330393809272,
+       "isp_vacuum_s": 352.10182882272625
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005913983670546435,
+       "isp_vacuum_s": 360.51431296900773
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002535916047187724,
+       "isp_vacuum_s": 367.6183826524564
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.4,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3067.068845478756,
+     "molar_mass_kg_per_kmol": 18.01079681438802,
+     "gamma_chamber": 1.2181965134345365,
+     "c_star_m_s": 1841.0119525971431,
+     "isp_sea_level_optimum_s": 297.59438254993864,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03051545251371453,
+       "isp_vacuum_s": 307.33714608352216
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011704168305154828,
+       "isp_vacuum_s": 324.72132197324834
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0034577188654308687,
+       "isp_vacuum_s": 342.024208267826
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0014134002654571857,
+       "isp_vacuum_s": 352.1931314541002
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005910769320205506,
+       "isp_vacuum_s": 360.5966956336835
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00025562288941223673,
+       "isp_vacuum_s": 367.7335844005959
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.4,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3080.7955447378267,
+     "molar_mass_kg_per_kmol": 18.033981599606523,
+     "gamma_chamber": 1.2177068748091657,
+     "c_star_m_s": 1842.121641120362,
+     "isp_sea_level_optimum_s": 305.92784587442736,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.030449118351867817,
+       "isp_vacuum_s": 307.4483180657043
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011680921078629603,
+       "isp_vacuum_s": 324.8067797777978
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0034515555049568904,
+       "isp_vacuum_s": 342.08739688252695
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0014113371136703966,
+       "isp_vacuum_s": 352.24547908742943
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005918933689474898,
+       "isp_vacuum_s": 360.64958946494664
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00025736845539056527,
+       "isp_vacuum_s": 367.82166206829663
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.4,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3102.4290939644898,
+     "molar_mass_kg_per_kmol": 18.070743908171107,
+     "gamma_chamber": 1.2169369963532142,
+     "c_star_m_s": 1843.7295487720683,
+     "isp_sea_level_optimum_s": 319.4537637385009,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.030350961252347916,
+       "isp_vacuum_s": 307.6144451613242
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011646592829342611,
+       "isp_vacuum_s": 324.9345108798896
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0034426457298098036,
+       "isp_vacuum_s": 342.1821201913304
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001409493496699349,
+       "isp_vacuum_s": 352.32684701093814
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005961103778510289,
+       "isp_vacuum_s": 360.75488313988023
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.000261152935082648,
+       "isp_vacuum_s": 368.01630000181615
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.7,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3219.277858721867,
+     "molar_mass_kg_per_kmol": 19.143306244285217,
+     "gamma_chamber": 1.2111447378998348,
+     "c_star_m_s": 1853.0899747148724,
+     "isp_sea_level_optimum_s": 266.99759519107903,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03314564142146367,
+       "isp_vacuum_s": 312.4522896530857
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012805535395321309,
+       "isp_vacuum_s": 331.5332241736986
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003790790061851889,
+       "isp_vacuum_s": 350.6210033661867
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0015422471352483167,
+       "isp_vacuum_s": 361.82227140523776
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.000637418399468117,
+       "isp_vacuum_s": 371.00751433825263
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002671108767684393,
+       "isp_vacuum_s": 378.6529102723431
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.7,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3279.1238566775546,
+     "molar_mass_kg_per_kmol": 19.25169666649793,
+     "gamma_chamber": 1.2091333296159787,
+     "c_star_m_s": 1860.970410252922,
+     "isp_sea_level_optimum_s": 289.85375731224593,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.032708818576991705,
+       "isp_vacuum_s": 313.2355008924707
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01264029141026882,
+       "isp_vacuum_s": 332.1460826968627
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003745135505568651,
+       "isp_vacuum_s": 351.07552707097824
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0015245927032339693,
+       "isp_vacuum_s": 362.19224201341325
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0006304682199665648,
+       "isp_vacuum_s": 371.3134235073378
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00026431923578492614,
+       "isp_vacuum_s": 378.9093920283306
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.7,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3322.4240301924424,
+     "molar_mass_kg_per_kmol": 19.33068597386855,
+     "gamma_chamber": 1.207697281779501,
+     "c_star_m_s": 1866.2195424617923,
+     "isp_sea_level_optimum_s": 304.8206901423754,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03241945514041625,
+       "isp_vacuum_s": 313.74864151559416
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012532278084648338,
+       "isp_vacuum_s": 332.54684719702374
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0037153348126314836,
+       "isp_vacuum_s": 351.3728722679065
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0015130621397593607,
+       "isp_vacuum_s": 362.4343921936374
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0006259271879360404,
+       "isp_vacuum_s": 371.51374255369046
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00026250372120264386,
+       "isp_vacuum_s": 379.07750215593023
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.7,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3349.837353756816,
+     "molar_mass_kg_per_kmol": 19.380959526198104,
+     "gamma_chamber": 1.206795948447055,
+     "c_star_m_s": 1869.334978912835,
+     "isp_sea_level_optimum_s": 313.81752040222,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.032248019870954006,
+       "isp_vacuum_s": 314.0513642937794
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01246874919137205,
+       "isp_vacuum_s": 332.7830463456128
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003697819883934385,
+       "isp_vacuum_s": 351.548171096965
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0015062834541507458,
+       "isp_vacuum_s": 362.57719620828954
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0006232586479722162,
+       "isp_vacuum_s": 371.631921676534
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00026145168910168414,
+       "isp_vacuum_s": 379.17684833831584
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.7,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3395.8346027040748,
+     "molar_mass_kg_per_kmol": 19.465848272431725,
+     "gamma_chamber": 1.205295869558126,
+     "c_star_m_s": 1874.183649152212,
+     "isp_sea_level_optimum_s": 328.4104917962156,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03198090008146825,
+       "isp_vacuum_s": 314.5223678331027
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012370371329184462,
+       "isp_vacuum_s": 333.15027037721023
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0036707147919137206,
+       "isp_vacuum_s": 351.82079726763624
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.00149579335627313,
+       "isp_vacuum_s": 362.79935872843276
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0006191415944270272,
+       "isp_vacuum_s": 371.8158962521128
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00025992897077274207,
+       "isp_vacuum_s": 379.33251831946154
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.0,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3331.022890471047,
+     "molar_mass_kg_per_kmol": 20.18319210496463,
+     "gamma_chamber": 1.205828920923509,
+     "c_star_m_s": 1845.285071891248,
+     "isp_sea_level_optimum_s": 267.8469110907204,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.035792574746288795,
+       "isp_vacuum_s": 313.7907985422977
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.014058198790341798,
+       "isp_vacuum_s": 334.4908958305183
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004201289695724042,
+       "isp_vacuum_s": 355.46849030020655
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.00171254492371937,
+       "isp_vacuum_s": 367.84621451588345
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0007061842807010897,
+       "isp_vacuum_s": 377.99496797156456
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002942403062455527,
+       "isp_vacuum_s": 386.40770275224554
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.0,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3410.395942919029,
+     "molar_mass_kg_per_kmol": 20.337154522992765,
+     "gamma_chamber": 1.2032439075419132,
+     "c_star_m_s": 1857.16918005724,
+     "isp_sea_level_optimum_s": 292.37838724255374,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03518417633568216,
+       "isp_vacuum_s": 315.2171503546199
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.013779737145568963,
+       "isp_vacuum_s": 335.6619896213633
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004118211394527248,
+       "isp_vacuum_s": 356.35294660732245
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0016798455878369951,
+       "isp_vacuum_s": 368.56806510795786
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0006931801793592648,
+       "isp_vacuum_s": 378.5905403991142
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00028900626411762395,
+       "isp_vacuum_s": 386.90416825710014
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.0,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3471.0176318128947,
+     "molar_mass_kg_per_kmol": 20.455912756173582,
+     "gamma_chamber": 1.2013022071960964,
+     "c_star_m_s": 1865.7625135310464,
+     "isp_sea_level_optimum_s": 308.5669588413987,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.034733344834119516,
+       "isp_vacuum_s": 316.20512248564194
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01358438913149659,
+       "isp_vacuum_s": 336.4639752470481
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004061044744032654,
+       "isp_vacuum_s": 356.95711280021436
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0016573611628236831,
+       "isp_vacuum_s": 369.06134784394317
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0006842299496760643,
+       "isp_vacuum_s": 378.9977599833054
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00028539949706567425,
+       "isp_vacuum_s": 387.2438062928065
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.0,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3511.173548252242,
+     "molar_mass_kg_per_kmol": 20.53515309066784,
+     "gamma_chamber": 1.2000306838153956,
+     "c_star_m_s": 1871.2083475004324,
+     "isp_sea_level_optimum_s": 318.3130853822869,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03444509428549708,
+       "isp_vacuum_s": 316.81259285475215
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.013463454332257808,
+       "isp_vacuum_s": 336.95390986558203
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004026000874358136,
+       "isp_vacuum_s": 357.32576894581695
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001643579411952921,
+       "isp_vacuum_s": 369.3624346358754
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0006787402388452434,
+       "isp_vacuum_s": 379.246409719196
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002831854647510249,
+       "isp_vacuum_s": 387.4512637292157
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.0,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3582.511805668366,
+     "molar_mass_kg_per_kmol": 20.677113601820427,
+     "gamma_chamber": 1.197798691309723,
+     "c_star_m_s": 1880.3615592666274,
+     "isp_sea_level_optimum_s": 334.1188422723936,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.033959010616260554,
+       "isp_vacuum_s": 317.8027253606941
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.013265256195932312,
+       "isp_vacuum_s": 337.74804920522143
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003969009761267958,
+       "isp_vacuum_s": 357.92284484554915
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001621163679374556,
+       "isp_vacuum_s": 369.8502365452175
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0006698051726223227,
+       "isp_vacuum_s": 379.6494092693866
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00027957912702704775,
+       "isp_vacuum_s": 387.7876204446373
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.2,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3369.159095231115,
+     "molar_mass_kg_per_kmol": 20.786420773774182,
+     "gamma_chamber": 1.2036287221870332,
+     "c_star_m_s": 1831.872519227277,
+     "isp_sea_level_optimum_s": 266.7691310193917,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.037268448543512384,
+       "isp_vacuum_s": 312.69151467454407
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01494315271097931,
+       "isp_vacuum_s": 334.3131909313789
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004528257702961569,
+       "isp_vacuum_s": 356.62328569791606
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0018532059136686428,
+       "isp_vacuum_s": 369.8964420290387
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0007652374980260859,
+       "isp_vacuum_s": 380.80832535245094
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00031853960846008045,
+       "isp_vacuum_s": 389.85577853004077
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.2,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3456.2159112538056,
+     "molar_mass_kg_per_kmol": 20.96190050008505,
+     "gamma_chamber": 1.2008177686013364,
+     "c_star_m_s": 1845.2802760145946,
+     "isp_sea_level_optimum_s": 292.2232618782172,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03673183814395544,
+       "isp_vacuum_s": 314.52432561898996
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.014630460480983678,
+       "isp_vacuum_s": 335.9184207110646
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004419321260502731,
+       "isp_vacuum_s": 357.87597100132973
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0018090830142038316,
+       "isp_vacuum_s": 370.92525235280897
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0007475039796670188,
+       "isp_vacuum_s": 381.6586128202362
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00031135989503655863,
+       "isp_vacuum_s": 390.563921792792
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.2,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3524.107702613916,
+     "molar_mass_kg_per_kmol": 21.100356119150007,
+     "gamma_chamber": 1.1986633298758305,
+     "c_star_m_s": 1855.2981082444273,
+     "isp_sea_level_optimum_s": 309.2528182272506,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03629212106244128,
+       "isp_vacuum_s": 315.8451367545559
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.014394605477439164,
+       "isp_vacuum_s": 337.0503282196014
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004342086796461147,
+       "isp_vacuum_s": 358.75012750798345
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0017780723236310652,
+       "isp_vacuum_s": 371.64267929047446
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0007350452953809422,
+       "isp_vacuum_s": 382.2518019169824
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00030631097928116344,
+       "isp_vacuum_s": 391.05821339086094
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.2,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3569.929060947745,
+     "molar_mass_kg_per_kmol": 21.194625068046495,
+     "gamma_chamber": 1.1972267149186293,
+     "c_star_m_s": 1861.8351377880304,
+     "isp_sea_level_optimum_s": 319.5537984503927,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.035989180551138596,
+       "isp_vacuum_s": 316.68183473396505
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.014241543129892991,
+       "isp_vacuum_s": 337.7573209043341
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004293641991753178,
+       "isp_vacuum_s": 359.2931343544481
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0017586982250086308,
+       "isp_vacuum_s": 372.0882360516223
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0007272607624600562,
+       "isp_vacuum_s": 382.620321177103
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0003031540153803979,
+       "isp_vacuum_s": 391.36540499596765
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.2,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3653.4784018144173,
+     "molar_mass_kg_per_kmol": 21.368293910633692,
+     "gamma_chamber": 1.194640857768265,
+     "c_star_m_s": 1873.2672190176745,
+     "isp_sea_level_optimum_s": 336.28420474511813,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03543485843494235,
+       "isp_vacuum_s": 318.09322770030286
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.013978097294499786,
+       "isp_vacuum_s": 338.93403961724516
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.00421258806241348,
+       "isp_vacuum_s": 360.1929480976096
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001726371701955738,
+       "isp_vacuum_s": 372.82654157007835
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0007142670144785744,
+       "isp_vacuum_s": 383.23119264802386
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002978803015662832,
+       "isp_vacuum_s": 391.87480986982524
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.4,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3389.1460917316263,
+     "molar_mass_kg_per_kmol": 21.332300923274783,
+     "gamma_chamber": 1.2021073637256119,
+     "c_star_m_s": 1815.392269866896,
+     "isp_sea_level_optimum_s": 264.8360877050586,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03814485376364712,
+       "isp_vacuum_s": 310.51063778848413
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.015641648474503396,
+       "isp_vacuum_s": 332.66466965244257
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0048767040417376,
+       "isp_vacuum_s": 356.15731785726734
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.002013948391070209,
+       "isp_vacuum_s": 370.39539030516823
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0008346816110214602,
+       "isp_vacuum_s": 382.1710670519703
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0003478846288741628,
+       "isp_vacuum_s": 391.9584540014197
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.4,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3480.5230666358257,
+     "molar_mass_kg_per_kmol": 21.522557933703055,
+     "gamma_chamber": 1.199167634443205,
+     "c_star_m_s": 1829.5508020621617,
+     "isp_sea_level_optimum_s": 290.80940961458947,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03776737827975706,
+       "isp_vacuum_s": 312.6088281573674
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.015387174810955596,
+       "isp_vacuum_s": 334.65139127875943
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004752089858566391,
+       "isp_vacuum_s": 357.8271262084482
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001958311775223932,
+       "isp_vacuum_s": 371.790573698752
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0008117360110077188,
+       "isp_vacuum_s": 383.3301313341787
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0003385032708389057,
+       "isp_vacuum_s": 392.92514680441906
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.4,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3552.611132166201,
+     "molar_mass_kg_per_kmol": 21.674620513757244,
+     "gamma_chamber": 1.1968884709695877,
+     "c_star_m_s": 1840.3123502314625,
+     "isp_sea_level_optimum_s": 308.53642742092774,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.037445663025453504,
+       "isp_vacuum_s": 314.1739705175428
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.015173244237964288,
+       "isp_vacuum_s": 336.10268911917757
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004658856262721721,
+       "isp_vacuum_s": 359.01579975625845
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0019183839764807652,
+       "isp_vacuum_s": 372.77827826984526
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0007954046750763863,
+       "isp_vacuum_s": 384.1502202380912
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0003318286419440055,
+       "isp_vacuum_s": 393.6093780779567
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.4,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3601.781985780527,
+     "molar_mass_kg_per_kmol": 21.779378588816368,
+     "gamma_chamber": 1.1953526071445377,
+     "c_star_m_s": 1847.4469911525982,
+     "isp_sea_level_optimum_s": 319.39015222327606,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.037212781035013576,
+       "isp_vacuum_s": 315.1942498249551
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01502284443285228,
+       "isp_vacuum_s": 337.03275987948285
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004598485567075478,
+       "isp_vacuum_s": 359.7654582915577
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0018930607336137256,
+       "isp_vacuum_s": 373.3995671394743
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0007850835440701827,
+       "isp_vacuum_s": 384.66601219806194
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00032760986020427096,
+       "isp_vacuum_s": 394.0398471385605
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.4,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3692.816046220028,
+     "molar_mass_kg_per_kmol": 21.975655681706417,
+     "gamma_chamber": 1.1925459976875898,
+     "c_star_m_s": 1860.2131346597218,
+     "isp_sea_level_optimum_s": 337.13063114914195,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03675222565310013,
+       "isp_vacuum_s": 316.9775710564264
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.014741183222192698,
+       "isp_vacuum_s": 338.62596749577745
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004494239237435494,
+       "isp_vacuum_s": 361.0311537342279
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0018500202553021576,
+       "isp_vacuum_s": 374.44656470882586
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0007675811033914864,
+       "isp_vacuum_s": 385.53526543476346
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0003204529455446719,
+       "isp_vacuum_s": 394.76554288670894
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.6,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3397.239188605109,
+     "molar_mass_kg_per_kmol": 21.831429529322115,
+     "gamma_chamber": 1.2010465987045698,
+     "c_star_m_s": 1797.6354874708084,
+     "isp_sea_level_optimum_s": 262.46770826753766,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03854741993728641,
+       "isp_vacuum_s": 307.7677572580081
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.015994481843143678,
+       "isp_vacuum_s": 330.04674304067987
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.005156329513695387,
+       "isp_vacuum_s": 354.1804902466995
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0021838367208687616,
+       "isp_vacuum_s": 369.28876571070555
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0009146258970644542,
+       "isp_vacuum_s": 382.0093718549902
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0003826715828682148,
+       "isp_vacuum_s": 392.65196384519476
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.6,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3490.6704127315725,
+     "molar_mass_kg_per_kmol": 22.03134405218081,
+     "gamma_chamber": 1.1980435816358004,
+     "c_star_m_s": 1812.068526202715,
+     "isp_sea_level_optimum_s": 288.5554663808589,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.038264697404420574,
+       "isp_vacuum_s": 309.98269896664476
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.015823808838642383,
+       "isp_vacuum_s": 332.2422160413472
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.005057638837028155,
+       "isp_vacuum_s": 356.2242313421966
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0021232191972786795,
+       "isp_vacuum_s": 371.0949273710334
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0008864025154610551,
+       "isp_vacuum_s": 383.5366327863377
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0003708182413216752,
+       "isp_vacuum_s": 393.9320410105757
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.6,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3564.806818816207,
+     "molar_mass_kg_per_kmol": 22.192194156444643,
+     "gamma_chamber": 1.1957013720455623,
+     "c_star_m_s": 1823.1265337922262,
+     "isp_sea_level_optimum_s": 306.6226505085132,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03803307972430013,
+       "isp_vacuum_s": 311.6656671062634
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.015679704248943983,
+       "isp_vacuum_s": 333.89510842997583
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004973641879897752,
+       "isp_vacuum_s": 357.7256177103875
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0020768095049017218,
+       "isp_vacuum_s": 372.39502867894976
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0008659655827288651,
+       "isp_vacuum_s": 384.6290088377351
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00036231578575021033,
+       "isp_vacuum_s": 394.8470053227593
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.6,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3615.6448180470097,
+     "molar_mass_kg_per_kmol": 22.303686221646554,
+     "gamma_chamber": 1.1941143235347864,
+     "c_star_m_s": 1830.5121828699002,
+     "isp_sea_level_optimum_s": 317.86829568553355,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03786938128505454,
+       "isp_vacuum_s": 312.78161972495536
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.015575498047617556,
+       "isp_vacuum_s": 334.98198432338006
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004914202261669385,
+       "isp_vacuum_s": 358.6927981409023
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.002046381773383548,
+       "isp_vacuum_s": 373.2224759604785
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0008529101203658152,
+       "isp_vacuum_s": 385.3222905896203
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0003569049879619333,
+       "isp_vacuum_s": 395.42759153742816
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.6,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3710.4975087638854,
+     "molar_mass_kg_per_kmol": 22.51444402720428,
+     "gamma_chamber": 1.191191013320405,
+     "c_star_m_s": 1843.871374558588,
+     "isp_sea_level_optimum_s": 336.57420218035327,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03755025787403789,
+       "isp_vacuum_s": 314.7800187111492
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.015367606279095032,
+       "isp_vacuum_s": 336.90538417805647
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004802499794614426,
+       "isp_vacuum_s": 360.3624640769298
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0019931816139651657,
+       "isp_vacuum_s": 374.6364340885536
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0008305032233478017,
+       "isp_vacuum_s": 386.50472995782593
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0003476402265893651,
+       "isp_vacuum_s": 396.4178187891168
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.8,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3397.4468468747236,
+     "molar_mass_kg_per_kmol": 22.291781660736078,
+     "gamma_chamber": 1.2003064899403713,
+     "c_star_m_s": 1779.5766086153062,
+     "isp_sea_level_optimum_s": 259.93082208599196,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.038715129071118556,
+       "isp_vacuum_s": 304.8054717371546
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.016127242582720986,
+       "isp_vacuum_s": 326.99365488407153
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.005271006346091845,
+       "isp_vacuum_s": 351.21163773652825
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0022932047472572423,
+       "isp_vacuum_s": 366.6787274180847
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0009948501425122527,
+       "isp_vacuum_s": 380.1378354472048
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00042350599317706345,
+       "isp_vacuum_s": 391.715285581519
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.8,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3491.482578245415,
+     "molar_mass_kg_per_kmol": 22.49769942644817,
+     "gamma_chamber": 1.1972822599258073,
+     "c_star_m_s": 1794.016042740511,
+     "isp_sea_level_optimum_s": 285.9023192303654,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.0384670401777098,
+       "isp_vacuum_s": 307.04917335055063
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.0159899998560718,
+       "isp_vacuum_s": 329.2518518853576
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.005206478358232362,
+       "isp_vacuum_s": 353.41803253844796
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.002253653640330894,
+       "isp_vacuum_s": 368.78585685626945
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0009681339756367037,
+       "isp_vacuum_s": 382.0617291024516
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0004092893323429938,
+       "isp_vacuum_s": 393.3724536261674
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.8,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3566.28439683292,
+     "molar_mass_kg_per_kmol": 22.66387732800573,
+     "gamma_chamber": 1.1949169717379025,
+     "c_star_m_s": 1805.114980519089,
+     "isp_sea_level_optimum_s": 303.99089063889517,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03826963848332361,
+       "isp_vacuum_s": 308.7656959622444
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.015879556569555496,
+       "isp_vacuum_s": 330.97248578758786
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.005153123370469569,
+       "isp_vacuum_s": 355.0846589403088
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.002219716350729895,
+       "isp_vacuum_s": 370.35703737138044
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0009462714490958166,
+       "isp_vacuum_s": 383.46463844236797
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00039885729974901106,
+       "isp_vacuum_s": 394.5669933834343
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.8,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3617.6964865277146,
+     "molar_mass_kg_per_kmol": 22.779381815985523,
+     "gamma_chamber": 1.1933102258932344,
+     "c_star_m_s": 1812.5501297907963,
+     "isp_sea_level_optimum_s": 315.3426986833669,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.038133693343451916,
+       "isp_vacuum_s": 309.91125422179266
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01580274544957054,
+       "isp_vacuum_s": 332.11693531981524
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0051151288223439,
+       "isp_vacuum_s": 356.1847687962753
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0021950114252088397,
+       "isp_vacuum_s": 371.3819899862596
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0009314310694275937,
+       "isp_vacuum_s": 384.3653342026843
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0003921457663535457,
+       "isp_vacuum_s": 395.3300469917427
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.8,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3713.9411298128343,
+     "molar_mass_kg_per_kmol": 22.998607573894514,
+     "gamma_chamber": 1.1903398285393132,
+     "c_star_m_s": 1826.0569941947153,
+     "isp_sea_level_optimum_s": 334.560198502987,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.037877945749569146,
+       "isp_vacuum_s": 311.98236796032177
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.015656282324067336,
+       "isp_vacuum_s": 334.176929292443
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.005040381263373911,
+       "isp_vacuum_s": 358.144100422289
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.002146154076423281,
+       "isp_vacuum_s": 373.17832024628234
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0009048186867426459,
+       "isp_vacuum_s": 385.9198741445172
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00038053986223836875,
+       "isp_vacuum_s": 396.6427618383996
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 4.0,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3392.304287702273,
+     "molar_mass_kg_per_kmol": 22.71922815502344,
+     "gamma_chamber": 1.199797239860448,
+     "c_star_m_s": 1761.7172851726693,
+     "isp_sea_level_optimum_s": 257.3604082533033,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.038772963718792346,
+       "isp_vacuum_s": 301.79500409354586
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.016165497153301383,
+       "isp_vacuum_s": 323.8018739910094
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.005296287596486601,
+       "isp_vacuum_s": 347.85722977129547
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0023153177298381013,
+       "isp_vacuum_s": 363.27281216383494
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0010188555706589569,
+       "isp_vacuum_s": 376.8015443141145
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0004484009406346301,
+       "isp_vacuum_s": 388.71566381842877
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 4.0,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3486.02010085193,
+     "molar_mass_kg_per_kmol": 22.928556838857475,
+     "gamma_chamber": 1.1967787952589581,
+     "c_star_m_s": 1776.013506272906,
+     "isp_sea_level_optimum_s": 283.10914172480693,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03853289236899405,
+       "isp_vacuum_s": 304.0228878298472
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.016034926929413666,
+       "isp_vacuum_s": 326.0509735687332
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.005238152556502219,
+       "isp_vacuum_s": 350.0730053364338
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0022833920604497086,
+       "isp_vacuum_s": 365.42267604084066
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0010009813321493696,
+       "isp_vacuum_s": 378.8494076985615
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0004382270596547558,
+       "isp_vacuum_s": 390.6208113954007
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 4.0,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3560.6115818830585,
+     "molar_mass_kg_per_kmol": 23.097630171169364,
+     "gamma_chamber": 1.194415947670738,
+     "c_star_m_s": 1787.0115105365876,
+     "isp_sea_level_optimum_s": 301.06389019733456,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03834306215941053,
+       "isp_vacuum_s": 305.7299143973779
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01593103680645154,
+       "isp_vacuum_s": 327.76881112542884
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.00519148838631032,
+       "isp_vacuum_s": 351.75582752460014
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0022576020525211945,
+       "isp_vacuum_s": 367.0457676438495
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.000986494622590933,
+       "isp_vacuum_s": 380.38313123829323
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00043004008415299075,
+       "isp_vacuum_s": 392.0326515302094
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 4.0,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3611.9084490212417,
+     "molar_mass_kg_per_kmol": 23.215243670057173,
+     "gamma_chamber": 1.1928095560858722,
+     "c_star_m_s": 1794.384561912194,
+     "isp_sea_level_optimum_s": 312.3498111842199,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03821308646284225,
+       "isp_vacuum_s": 306.87073143349085
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.015859546033479756,
+       "isp_vacuum_s": 328.9139870156072
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.005159166771564082,
+       "isp_vacuum_s": 352.87256141089574
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0022396680453196744,
+       "isp_vacuum_s": 368.11770115303153
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0009764183231865738,
+       "isp_vacuum_s": 381.3895594853618
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0004243995773467049,
+       "isp_vacuum_s": 392.9516121389532
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 4.0,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3708.0194193493685,
+     "molar_mass_kg_per_kmol": 23.43874763243441,
+     "gamma_chamber": 1.1898363512677528,
+     "c_star_m_s": 1807.7926797918897,
+     "isp_sea_level_optimum_s": 331.5300617691423,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03797064537093744,
+       "isp_vacuum_s": 308.9374602313078
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.015725359542983403,
+       "isp_vacuum_s": 330.98221823481606
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.005098053573078092,
+       "isp_vacuum_s": 354.87794758242933
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0022056482418811203,
+       "isp_vacuum_s": 370.031089145921
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0009573592563851915,
+       "isp_vacuum_s": 383.17192407294095
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0004138981587278588,
+       "isp_vacuum_s": 394.5638267110023
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lox_kerosene",
+   "name": "Liquid oxygen and kerosene",
+   "mixture_ratios": [
+    1.8,
+    2.0,
+    2.2,
+    2.4,
+    2.56,
+    2.7,
+    2.9,
+    3.1
+   ],
+   "points": [
+    {
+     "mixture_ratio": 1.8,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3022.111003687489,
+     "molar_mass_kg_per_kmol": 19.682286968245695,
+     "gamma_chamber": 1.2417171643207068,
+     "c_star_m_s": 1744.062954541861,
+     "isp_sea_level_optimum_s": 248.42301214815743,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.029410174062943644,
+       "isp_vacuum_s": 290.0583896946411
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011171791671402935,
+       "isp_vacuum_s": 305.8529954626958
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0032758302991321834,
+       "isp_vacuum_s": 321.43643425759285
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001336072927627081,
+       "isp_vacuum_s": 330.55043236166824
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005674521678650648,
+       "isp_vacuum_s": 338.11124634551584
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002525690023862377,
+       "isp_vacuum_s": 344.6991490310801
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.8,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3053.9668883304253,
+     "molar_mass_kg_per_kmol": 19.73793747465685,
+     "gamma_chamber": 1.2405755647735965,
+     "c_star_m_s": 1746.614752532974,
+     "isp_sea_level_optimum_s": 267.9222265902664,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.029250947075127223,
+       "isp_vacuum_s": 290.30247119249157
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011117162109824875,
+       "isp_vacuum_s": 306.0386885549952
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0032618982695015093,
+       "isp_vacuum_s": 321.5729993878998
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0013353879839063702,
+       "isp_vacuum_s": 330.6709618085113
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005749284982596136,
+       "isp_vacuum_s": 338.2918928227251
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00025671676129630284,
+       "isp_vacuum_s": 344.9910041443182
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.8,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3075.1438759732,
+     "molar_mass_kg_per_kmol": 19.775151667741227,
+     "gamma_chamber": 1.23981996631334,
+     "c_star_m_s": 1748.111691192488,
+     "isp_sea_level_optimum_s": 280.60369089102886,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.029154496003189936,
+       "isp_vacuum_s": 290.45261502639374
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011084172933710218,
+       "isp_vacuum_s": 306.1529758465286
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003254309983430078,
+       "isp_vacuum_s": 321.65792520312107
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0013403945277427828,
+       "isp_vacuum_s": 330.7598887799704
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005820437572363001,
+       "isp_vacuum_s": 338.45484466247177
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002601629376755407,
+       "isp_vacuum_s": 345.24806553727666
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.8,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3087.728122099955,
+     "molar_mass_kg_per_kmol": 19.79738182974457,
+     "gamma_chamber": 1.239371651631804,
+     "c_star_m_s": 1748.9245919087932,
+     "isp_sea_level_optimum_s": 288.20121859999864,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.029100702927098262,
+       "isp_vacuum_s": 290.5373445029677
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011065864261088985,
+       "isp_vacuum_s": 306.21751890546125
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0032512351188348594,
+       "isp_vacuum_s": 321.7070966005007
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001346934694294175,
+       "isp_vacuum_s": 330.8244822755331
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005873403223269176,
+       "isp_vacuum_s": 338.58098860153547
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002625851082274558,
+       "isp_vacuum_s": 345.44082775494786
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.8,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3107.407658837912,
+     "molar_mass_kg_per_kmol": 19.832435161162852,
+     "gamma_chamber": 1.2386696797192476,
+     "c_star_m_s": 1750.0800718566118,
+     "isp_sea_level_optimum_s": 300.4983540299138,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.029021899150290374,
+       "isp_vacuum_s": 290.6631941389711
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011039514029942889,
+       "isp_vacuum_s": 306.3136353640222
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0032529665262711264,
+       "isp_vacuum_s": 321.7874794012291
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0013647469743281906,
+       "isp_vacuum_s": 330.96912942870745
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005978758396178034,
+       "isp_vacuum_s": 338.8575039863974
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.000267197595634167,
+       "isp_vacuum_s": 345.84488619896143
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.0,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3247.4145372518874,
+     "molar_mass_kg_per_kmol": 20.7808468802933,
+     "gamma_chamber": 1.2310982183574357,
+     "c_star_m_s": 1776.1951412984693,
+     "isp_sea_level_optimum_s": 254.6452803151599,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.0314246897576211,
+       "isp_vacuum_s": 297.718183548685
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012010818811156532,
+       "isp_vacuum_s": 314.962859823768
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0035269453576710482,
+       "isp_vacuum_s": 332.0473185947433
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0014335040651559064,
+       "isp_vacuum_s": 342.02797065754623
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005944637039998793,
+       "isp_vacuum_s": 350.22189431449215
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002508393489955881,
+       "isp_vacuum_s": 357.076492945457
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.0,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3303.3320775546517,
+     "molar_mass_kg_per_kmol": 20.884963208348005,
+     "gamma_chamber": 1.2292240597418165,
+     "c_star_m_s": 1782.5106474008455,
+     "isp_sea_level_optimum_s": 275.6693741271633,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03105611897104549,
+       "isp_vacuum_s": 298.3105401076865
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011878058274408866,
+       "isp_vacuum_s": 315.4186529964916
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003491313204911014,
+       "isp_vacuum_s": 332.38228354677887
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001419938747991595,
+       "isp_vacuum_s": 342.30036563362677
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005892414748768984,
+       "isp_vacuum_s": 350.4481590634903
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002495412091726618,
+       "isp_vacuum_s": 357.2739753989675
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.0,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3343.061768400568,
+     "molar_mass_kg_per_kmol": 20.95948580858122,
+     "gamma_chamber": 1.227904172651064,
+     "c_star_m_s": 1786.5889267980294,
+     "isp_sea_level_optimum_s": 289.3589886520355,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03081846815136487,
+       "isp_vacuum_s": 298.6926040519918
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011793007046990774,
+       "isp_vacuum_s": 315.71250531169335
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.00346849114226184,
+       "isp_vacuum_s": 332.5983891249065
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.00141126208269847,
+       "isp_vacuum_s": 342.47623150256845
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005860502963286343,
+       "isp_vacuum_s": 350.5949369349921
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002496590067094004,
+       "isp_vacuum_s": 357.41253928765514
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.0,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3367.859307074519,
+     "molar_mass_kg_per_kmol": 21.00626713597548,
+     "gamma_chamber": 1.2270846319837063,
+     "c_star_m_s": 1788.954822456937,
+     "isp_sea_level_optimum_s": 297.5613960077529,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03068020657294568,
+       "isp_vacuum_s": 298.9154604101847
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011743702655403565,
+       "isp_vacuum_s": 315.8838793542673
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0034552669466323903,
+       "isp_vacuum_s": 332.72448162614506
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0014062566423540322,
+       "isp_vacuum_s": 342.57893176745
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.000584421979197413,
+       "isp_vacuum_s": 350.6815900035837
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00025035953960699496,
+       "isp_vacuum_s": 357.50410227969616
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.0,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3408.782926060097,
+     "molar_mass_kg_per_kmol": 21.08404540979479,
+     "gamma_chamber": 1.2257373999226795,
+     "c_star_m_s": 1792.5475390693332,
+     "isp_sea_level_optimum_s": 310.8275991231363,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.030468722668537142,
+       "isp_vacuum_s": 299.2579762413389
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011668524914366332,
+       "isp_vacuum_s": 316.1472487523406
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003435132340103702,
+       "isp_vacuum_s": 332.91837491439145
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001398787603496396,
+       "isp_vacuum_s": 342.73725906713304
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005831369504398112,
+       "isp_vacuum_s": 350.8207210342382
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00025275600987648497,
+       "isp_vacuum_s": 357.680312040272
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.2,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3384.6285009735807,
+     "molar_mass_kg_per_kmol": 21.72407904935312,
+     "gamma_chamber": 1.2240307986850185,
+     "c_star_m_s": 1785.0938432307098,
+     "isp_sea_level_optimum_s": 257.7781415728421,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03380513056792909,
+       "isp_vacuum_s": 301.74638830784164
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.013055588411356196,
+       "isp_vacuum_s": 320.4956959427711
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0038527297284817797,
+       "isp_vacuum_s": 339.21504659749473
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0015641303115668307,
+       "isp_vacuum_s": 350.16986124595496
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.000645749425509321,
+       "isp_vacuum_s": 359.137655121997
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002709613219976457,
+       "isp_vacuum_s": 366.60125833650716
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.2,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3461.9082667378566,
+     "molar_mass_kg_per_kmol": 21.87625581753558,
+     "gamma_chamber": 1.2215280656800254,
+     "c_star_m_s": 1795.4049255152233,
+     "isp_sea_level_optimum_s": 280.3739325328211,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03321605079420642,
+       "isp_vacuum_s": 302.84736153265806
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012818999529870641,
+       "isp_vacuum_s": 321.3661515690201
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003786666949585419,
+       "isp_vacuum_s": 339.86012565433685
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0015386824102594104,
+       "isp_vacuum_s": 350.693967994356
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0006358022771390425,
+       "isp_vacuum_s": 359.57060464105086
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002670130451353371,
+       "isp_vacuum_s": 366.96475958690445
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.2,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3519.8439001877273,
+     "molar_mass_kg_per_kmol": 21.991394627874694,
+     "gamma_chamber": 1.2196741899045045,
+     "c_star_m_s": 1802.610751185247,
+     "isp_sea_level_optimum_s": 295.1418677735457,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.032805538996164244,
+       "isp_vacuum_s": 303.59044480051904
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012658947111864917,
+       "isp_vacuum_s": 321.9505653277684
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003742237518295993,
+       "isp_vacuum_s": 340.29319435393523
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001521555006636668,
+       "isp_vacuum_s": 351.0460709123399
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0006291002474537061,
+       "isp_vacuum_s": 359.86168247441594
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00026435201811196004,
+       "isp_vacuum_s": 367.2093447372252
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.2,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3557.5941503096897,
+     "molar_mass_kg_per_kmol": 22.066939006159792,
+     "gamma_chamber": 1.218475687651486,
+     "c_star_m_s": 1807.0480101655137,
+     "isp_sea_level_optimum_s": 303.993947411259,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.032553765559285706,
+       "isp_vacuum_s": 304.03860284242324
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012562383893107472,
+       "isp_vacuum_s": 322.3020504966964
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0037155074331788216,
+       "isp_vacuum_s": 340.55368695895334
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0015112454023325935,
+       "isp_vacuum_s": 351.2579610612886
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.000625063826483094,
+       "isp_vacuum_s": 360.036935123671
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00026275247824847895,
+       "isp_vacuum_s": 367.3567130256329
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.2,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3623.1953721877962,
+     "molar_mass_kg_per_kmol": 22.199315253382064,
+     "gamma_chamber": 1.216408577460366,
+     "c_star_m_s": 1814.2444303928528,
+     "isp_sea_level_optimum_s": 318.30261246204986,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03214716236780378,
+       "isp_vacuum_s": 304.7531637125255
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012408590411339683,
+       "isp_vacuum_s": 322.8612200194374
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0036730253040303034,
+       "isp_vacuum_s": 340.9681938791838
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001494853146200168,
+       "isp_vacuum_s": 351.59528723654296
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0006186460854305172,
+       "isp_vacuum_s": 360.3160861511743
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002602388485322032,
+       "isp_vacuum_s": 367.5918437344135
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.4,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3459.0575770260693,
+     "molar_mass_kg_per_kmol": 22.529315677805293,
+     "gamma_chamber": 1.2193492851760053,
+     "c_star_m_s": 1778.4662006906758,
+     "isp_sea_level_optimum_s": 258.3222177132653,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03613344461023087,
+       "isp_vacuum_s": 302.6735086558995
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.014249672908457025,
+       "isp_vacuum_s": 322.86109029985397
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004254594955922033,
+       "isp_vacuum_s": 343.35338922239646
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0017312045865236125,
+       "isp_vacuum_s": 355.42337257521376
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0007134547840379307,
+       "isp_vacuum_s": 365.30696245096874
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002977802714082802,
+       "isp_vacuum_s": 373.5033107528408
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.4,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3550.607034997524,
+     "molar_mass_kg_per_kmol": 22.718723201571173,
+     "gamma_chamber": 1.2164271921322691,
+     "c_star_m_s": 1791.5735413016548,
+     "isp_sea_level_optimum_s": 282.382781820525,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03549346585384457,
+       "isp_vacuum_s": 304.3442824167638
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.013925731144902042,
+       "isp_vacuum_s": 324.2646222148011
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004153151882941485,
+       "isp_vacuum_s": 344.42006226022596
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0016912465160602832,
+       "isp_vacuum_s": 356.29314104531414
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0006976710936327127,
+       "isp_vacuum_s": 366.0243251324992
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002914948142500825,
+       "isp_vacuum_s": 374.10245120292683
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.4,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3621.6963582485228,
+     "molar_mass_kg_per_kmol": 22.867492824114127,
+     "gamma_chamber": 1.2141879464764893,
+     "c_star_m_s": 1801.2550332383776,
+     "isp_sea_level_optimum_s": 298.2972899849252,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.034994736371221906,
+       "isp_vacuum_s": 305.52639944377756
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.013691100358847522,
+       "isp_vacuum_s": 325.240901156654
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004082316446984842,
+       "isp_vacuum_s": 345.15789645693746
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001663438028157127,
+       "isp_vacuum_s": 356.8949091170674
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0006866790957111177,
+       "isp_vacuum_s": 366.5210375981043
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002871118734709395,
+       "isp_vacuum_s": 374.517670303486
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.4,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3669.453160640048,
+     "molar_mass_kg_per_kmol": 22.968305647212986,
+     "gamma_chamber": 1.212697072770602,
+     "c_star_m_s": 1807.5032443762818,
+     "isp_sea_level_optimum_s": 307.86722043275125,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.034664367611722674,
+       "isp_vacuum_s": 306.26477016907364
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.013542738496869008,
+       "isp_vacuum_s": 325.8445126841164
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004038378598297549,
+       "isp_vacuum_s": 345.61283460668346
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0016462113501497632,
+       "isp_vacuum_s": 357.26605305224183
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0006798655781946179,
+       "isp_vacuum_s": 366.82755377926145
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00028439256827851806,
+       "isp_vacuum_s": 374.7740494734146
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.4,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3755.87952147162,
+     "molar_mass_kg_per_kmol": 23.152651573630628,
+     "gamma_chamber": 1.2100237056055803,
+     "c_star_m_s": 1818.2562609439713,
+     "isp_sea_level_optimum_s": 323.3434739424259,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.034086015822794,
+       "isp_vacuum_s": 307.4900133448324
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.013294051758377569,
+       "isp_vacuum_s": 326.8370589179439
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0039658554353204515,
+       "isp_vacuum_s": 346.3593924480522
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001617796669376788,
+       "isp_vacuum_s": 357.87532543395315
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.000668618635892804,
+       "isp_vacuum_s": 367.3310156962718
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002798995953655264,
+       "isp_vacuum_s": 375.1954154177207
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.56,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3490.42520907993,
+     "molar_mass_kg_per_kmol": 23.09537260047818,
+     "gamma_chamber": 1.2166930356330077,
+     "c_star_m_s": 1767.2288940197438,
+     "isp_sea_level_optimum_s": 257.39719941970293,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03744495380987791,
+       "isp_vacuum_s": 301.72837735851033
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.015135505317010717,
+       "isp_vacuum_s": 322.7646295189785
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004616261505949944,
+       "isp_vacuum_s": 344.6493920039682
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0018891834017056154,
+       "isp_vacuum_s": 357.70509165505706
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0007797084075979368,
+       "isp_vacuum_s": 368.4330421413472
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.000324881607756963,
+       "isp_vacuum_s": 377.328920483928
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.56,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3588.6613742212094,
+     "molar_mass_kg_per_kmol": 23.30558107364021,
+     "gamma_chamber": 1.2135720530498468,
+     "c_star_m_s": 1781.5391046789744,
+     "isp_sea_level_optimum_s": 282.297653995124,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03694459616947428,
+       "isp_vacuum_s": 303.7637483170275
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.014816308431895468,
+       "isp_vacuum_s": 324.60916392758975
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0044898382094869845,
+       "isp_vacuum_s": 346.1245847140527
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0018366096076607766,
+       "isp_vacuum_s": 358.9203772582334
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0007585755982875112,
+       "isp_vacuum_s": 369.43761894807847
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0003163908772893361,
+       "isp_vacuum_s": 378.16658966225947
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.56,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3666.171041254768,
+     "molar_mass_kg_per_kmol": 23.47361608411355,
+     "gamma_chamber": 1.2111422094013604,
+     "c_star_m_s": 1792.3680710159551,
+     "isp_sea_level_optimum_s": 299.07418695747964,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03652020924748561,
+       "isp_vacuum_s": 305.2596528648687
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.014562805101790413,
+       "isp_vacuum_s": 325.9322924210189
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.00439834885805203,
+       "isp_vacuum_s": 347.1641319501194
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0017993303629953207,
+       "isp_vacuum_s": 359.77476616593907
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0007436372749475421,
+       "isp_vacuum_s": 370.14409588482187
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0003103859100642471,
+       "isp_vacuum_s": 378.7561697757349
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.56,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3718.997375954811,
+     "molar_mass_kg_per_kmol": 23.589295522844463,
+     "gamma_chamber": 1.2095011487249663,
+     "c_star_m_s": 1799.5120323377314,
+     "isp_sea_level_optimum_s": 309.2465549653445,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03621805400314106,
+       "isp_vacuum_s": 306.22190206923847
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01439258786728955,
+       "isp_vacuum_s": 326.7687552006232
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004340235257205485,
+       "isp_vacuum_s": 347.8147959794126
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001775881455327617,
+       "isp_vacuum_s": 360.3090201100774
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0007342513463798935,
+       "isp_vacuum_s": 370.5860096560491
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0003066108637465208,
+       "isp_vacuum_s": 379.1251750796433
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.56,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3816.564356364289,
+     "molar_mass_kg_per_kmol": 23.805565116212897,
+     "gamma_chamber": 1.2064987708064148,
+     "c_star_m_s": 1812.1897919911935,
+     "isp_sea_level_optimum_s": 325.75440556370046,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03564097522334093,
+       "isp_vacuum_s": 307.87437908297545
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.014089612735104163,
+       "isp_vacuum_s": 328.17963979056856
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004241723991304271,
+       "isp_vacuum_s": 348.9031626836035
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0017364170970258562,
+       "isp_vacuum_s": 361.20216614175
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.00071846213829521,
+       "isp_vacuum_s": 371.3251059529172
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0003002558616093748,
+       "isp_vacuum_s": 379.7427110338221
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.7,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3505.0647834344068,
+     "molar_mass_kg_per_kmol": 23.546044515408756,
+     "gamma_chamber": 1.2148909590654113,
+     "c_star_m_s": 1755.3703513594046,
+     "isp_sea_level_optimum_s": 256.01151029089016,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03809095295425583,
+       "isp_vacuum_s": 300.1632320989161
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01566862217938742,
+       "isp_vacuum_s": 321.58173944498174
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004925103742630202,
+       "isp_vacuum_s": 344.42288250886963
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.002040587720428231,
+       "isp_vacuum_s": 358.3542370249305
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0008459870516709947,
+       "isp_vacuum_s": 369.89397238999777
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00035281292140175685,
+       "isp_vacuum_s": 379.48766611010774
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.7,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3606.759843815685,
+     "molar_mass_kg_per_kmol": 23.76927320550348,
+     "gamma_chamber": 1.211665239159176,
+     "c_star_m_s": 1770.2239455585877,
+     "isp_sea_level_optimum_s": 281.2923224823986,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.037721003139046826,
+       "isp_vacuum_s": 302.39147896241474
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01542376830556514,
+       "isp_vacuum_s": 323.7250631320819
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0047943215874585035,
+       "isp_vacuum_s": 346.2775705382853
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0019781742420789524,
+       "isp_vacuum_s": 359.92001593063975
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0008198129042743483,
+       "isp_vacuum_s": 371.19753791969794
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0003421448180724884,
+       "isp_vacuum_s": 380.5760351663822
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.7,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3687.661160821885,
+     "molar_mass_kg_per_kmol": 23.94938597987631,
+     "gamma_chamber": 1.2091328281711884,
+     "c_star_m_s": 1781.5942745936618,
+     "isp_sea_level_optimum_s": 298.62572500142585,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03740536943389652,
+       "isp_vacuum_s": 304.0702358857477
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.015213398569502778,
+       "isp_vacuum_s": 325.31050100512607
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004692953813656274,
+       "isp_vacuum_s": 347.6095077756913
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0019328007048244988,
+       "isp_vacuum_s": 361.0337450950144
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0008011140510840129,
+       "isp_vacuum_s": 372.1232252317374
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00033454235189335973,
+       "isp_vacuum_s": 381.3492303514034
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.7,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3743.2138961881137,
+     "molar_mass_kg_per_kmol": 24.074431982491195,
+     "gamma_chamber": 1.2074094637608215,
+     "c_star_m_s": 1789.175404512001,
+     "isp_sea_level_optimum_s": 309.27782696812665,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.037175942265515086,
+       "isp_vacuum_s": 305.17349250436587
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.015062121425851336,
+       "isp_vacuum_s": 326.33617924012236
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004625992450743029,
+       "isp_vacuum_s": 348.4542256302704
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0019038274197942767,
+       "isp_vacuum_s": 361.7367054448054
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0007892678310510647,
+       "isp_vacuum_s": 372.70716101479513
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0003297298489707593,
+       "isp_vacuum_s": 381.8371629364892
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.7,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3846.928469508826,
+     "molar_mass_kg_per_kmol": 24.31105710003953,
+     "gamma_chamber": 1.2042220488385722,
+     "c_star_m_s": 1802.83667118449,
+     "isp_sea_level_optimum_s": 326.71917116296606,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.036717473034290904,
+       "isp_vacuum_s": 307.1214914744975
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01477013112636506,
+       "isp_vacuum_s": 328.111671337257
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004508377776511517,
+       "isp_vacuum_s": 349.88861099718434
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0018542859743870981,
+       "isp_vacuum_s": 362.9261118349562
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0007691224998287661,
+       "isp_vacuum_s": 373.6949530459171
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0003215478943679955,
+       "isp_vacuum_s": 382.66295114466527
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.9,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3512.783896498637,
+     "molar_mass_kg_per_kmol": 24.13196835260831,
+     "gamma_chamber": 1.2128958509908472,
+     "c_star_m_s": 1737.1232715650747,
+     "isp_sea_level_optimum_s": 253.60048094084567,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.038536248609003204,
+       "isp_vacuum_s": 297.37167814418484
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01603165006905793,
+       "isp_vacuum_s": 318.9182985683026
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.005212855210640684,
+       "isp_vacuum_s": 342.3733481463006
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.002239751460964945,
+       "isp_vacuum_s": 357.2288145340884
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0009498954987318131,
+       "isp_vacuum_s": 369.92304463267885
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0003992972015802612,
+       "isp_vacuum_s": 380.63232311169975
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.9,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3616.9464195509163,
+     "molar_mass_kg_per_kmol": 24.36782520736252,
+     "gamma_chamber": 1.2095926721275922,
+     "c_star_m_s": 1752.2810948910942,
+     "isp_sea_level_optimum_s": 279.0065626861459,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.0382613000936333,
+       "isp_vacuum_s": 299.72212243337003
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.015872309029648486,
+       "isp_vacuum_s": 321.2738319422536
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.005126774686081126,
+       "isp_vacuum_s": 344.6334213453942
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0021818321956383097,
+       "isp_vacuum_s": 359.30702665832297
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0009181262297339792,
+       "isp_vacuum_s": 371.72645786301285
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00038527210937298466,
+       "isp_vacuum_s": 382.1556825196043
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.9,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3700.339778128479,
+     "molar_mass_kg_per_kmol": 24.559550856050805,
+     "gamma_chamber": 1.2069822464122832,
+     "c_star_m_s": 1763.9796687784933,
+     "isp_sea_level_optimum_s": 296.6860891199233,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03803704558388845,
+       "isp_vacuum_s": 301.52443151112436
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.015738718020632817,
+       "isp_vacuum_s": 323.06784523461647
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.005051466562788979,
+       "isp_vacuum_s": 346.3237973389538
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.002133824525514825,
+       "isp_vacuum_s": 360.8256031884537
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0008944185173261144,
+       "isp_vacuum_s": 373.0243479771537
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0003751482441641391,
+       "isp_vacuum_s": 383.2483262286213
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.9,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3757.93689851614,
+     "molar_mass_kg_per_kmol": 24.69356286445953,
+     "gamma_chamber": 1.2051950742347075,
+     "c_star_m_s": 1771.8384454324537,
+     "isp_sea_level_optimum_s": 307.7487631831495,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03787906733105407,
+       "isp_vacuum_s": 302.7283689479108
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.015642421675338018,
+       "isp_vacuum_s": 324.2588635583147
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004996164016923159,
+       "isp_vacuum_s": 347.42767250724506
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.002100822088562669,
+       "isp_vacuum_s": 361.80062255674744
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.000879062933553075,
+       "isp_vacuum_s": 373.85124108901476
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00036868515077589437,
+       "isp_vacuum_s": 383.9435455844454
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 2.9,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3866.372092787515,
+     "molar_mass_kg_per_kmol": 24.949632053700096,
+     "gamma_chamber": 1.2018609803294455,
+     "c_star_m_s": 1786.154815134066,
+     "isp_sea_level_optimum_s": 326.3046314589427,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.037572121550407594,
+       "isp_vacuum_s": 304.90451456727186
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01545000293711209,
+       "isp_vacuum_s": 326.3926107547385
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.004886325053433629,
+       "isp_vacuum_s": 349.36168624452347
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.002040831607160086,
+       "isp_vacuum_s": 363.4800400273284
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0008524342215814438,
+       "isp_vacuum_s": 375.26735527471914
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0003575864969388981,
+       "isp_vacuum_s": 385.1332994674109
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.1,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3510.645642103015,
+     "molar_mass_kg_per_kmol": 24.662421824845815,
+     "gamma_chamber": 1.2113768549100847,
+     "c_star_m_s": 1718.5883668462643,
+     "isp_sea_level_optimum_s": 251.01362418172937,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03873156057634841,
+       "isp_vacuum_s": 294.35164947355327
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01617140960890056,
+       "isp_vacuum_s": 315.8104075895587
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0053143236100926675,
+       "isp_vacuum_s": 339.3175063295801
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.002329743303878173,
+       "isp_vacuum_s": 354.42770432821686
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0010265505781218841,
+       "isp_vacuum_s": 367.72006192252684
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0004483291230428983,
+       "isp_vacuum_s": 379.40116044497375
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.1,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3615.487849359466,
+     "molar_mass_kg_per_kmol": 24.906089968966402,
+     "gamma_chamber": 1.2080488062883956,
+     "c_star_m_s": 1733.7521841569487,
+     "isp_sea_level_optimum_s": 276.3063172783588,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03849048552292789,
+       "isp_vacuum_s": 296.73102268847583
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.016041662121084023,
+       "isp_vacuum_s": 318.22575083758716
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0052562840820370394,
+       "isp_vacuum_s": 341.71867766301034
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.002296387057417562,
+       "isp_vacuum_s": 356.77263619416016
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0010051027266425826,
+       "isp_vacuum_s": 369.95265624051126
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0004337811794703887,
+       "isp_vacuum_s": 381.42609624792715
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.1,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3699.6662829689126,
+     "molar_mass_kg_per_kmol": 25.10486837046692,
+     "gamma_chamber": 1.2054105785790215,
+     "c_star_m_s": 1745.4955469799797,
+     "isp_sea_level_optimum_s": 294.00097968405515,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03829917993223967,
+       "isp_vacuum_s": 298.567380053305
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.015937625543575473,
+       "isp_vacuum_s": 320.08456387593725
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.005208595400391037,
+       "isp_vacuum_s": 343.555770091863
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.002267952845326894,
+       "isp_vacuum_s": 358.5521841639411
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.000986054048354687,
+       "isp_vacuum_s": 371.6194848027136
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0004220640098260039,
+       "isp_vacuum_s": 382.9025923796559
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.1,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3757.957677166034,
+     "molar_mass_kg_per_kmol": 25.244257666796663,
+     "gamma_chamber": 1.2035992988062083,
+     "c_star_m_s": 1753.4088915576503,
+     "isp_sea_level_optimum_s": 305.15350801792744,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03816767940234076,
+       "isp_vacuum_s": 299.80145162294764
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.015865431770422163,
+       "isp_vacuum_s": 321.3307752685878
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.005174758696037139,
+       "isp_vacuum_s": 344.78105538840873
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.002247143597817437,
+       "isp_vacuum_s": 359.7300560288068
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0009720006226021872,
+       "isp_vacuum_s": 372.7064008559656
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0004142118379895921,
+       "isp_vacuum_s": 383.8510680990572
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 3.1,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3868.1135003064896,
+     "molar_mass_kg_per_kmol": 25.51183365687024,
+     "gamma_chamber": 1.2002066507295792,
+     "c_star_m_s": 1767.888565093138,
+     "isp_sea_level_optimum_s": 324.1599239665667,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.037920764307679086,
+       "isp_vacuum_s": 302.0517677134599
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.0157280212325336,
+       "isp_vacuum_s": 323.59613689857315
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.005108296409808349,
+       "isp_vacuum_s": 346.99216593484385
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0022047904179546677,
+       "isp_vacuum_s": 361.83175797474735
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.000944364926880095,
+       "isp_vacuum_s": 374.60877798893057
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0004002701055994623,
+       "isp_vacuum_s": 385.49043913108045
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "n2o4_hydrazine",
+   "name": "Nitrogen tetroxide and hydrazine",
+   "mixture_ratios": [
+    0.9,
+    1.0,
+    1.1,
+    1.2,
+    1.36,
+    1.5,
+    1.7
+   ],
+   "points": [
+    {
+     "mixture_ratio": 0.9,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 2888.6902358908833,
+     "molar_mass_kg_per_kmol": 18.2012655351176,
+     "gamma_chamber": 1.2336047951530564,
+     "c_star_m_s": 1773.469138876451,
+     "isp_sea_level_optimum_s": 252.3432824958825,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.028898585408083686,
+       "isp_vacuum_s": 294.52977888826126
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.010737407313638056,
+       "isp_vacuum_s": 310.16568164641006
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0029708728595973658,
+       "isp_vacuum_s": 325.0303873044802
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0011289733506393191,
+       "isp_vacuum_s": 333.1721856302934
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0004289575353926676,
+       "isp_vacuum_s": 339.3598313006118
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00016328300794583522,
+       "isp_vacuum_s": 344.06404794240666
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 0.9,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 2913.8389238754226,
+     "molar_mass_kg_per_kmol": 18.24150556551762,
+     "gamma_chamber": 1.2326430812687375,
+     "c_star_m_s": 1775.2255296723179,
+     "isp_sea_level_optimum_s": 271.91933308979543,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.028781552923886542,
+       "isp_vacuum_s": 294.7082089755805
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.010696620681847785,
+       "isp_vacuum_s": 310.2983542060045
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0029599078233159253,
+       "isp_vacuum_s": 325.1221981189629
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0011248284842679734,
+       "isp_vacuum_s": 333.2420556401109
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0004274382047577065,
+       "isp_vacuum_s": 339.41332672985
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.000162979306220073,
+       "isp_vacuum_s": 344.1077450009099
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 0.9,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 2930.2869693474545,
+     "molar_mass_kg_per_kmol": 18.26800146003054,
+     "gamma_chamber": 1.2320165333981488,
+     "c_star_m_s": 1776.216088409356,
+     "isp_sea_level_optimum_s": 284.5664379448332,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.02871190755741876,
+       "isp_vacuum_s": 294.81645193526947
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.0106723803737745,
+       "isp_vacuum_s": 310.3788570540023
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.002953402015049557,
+       "isp_vacuum_s": 325.177940681435
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0011223851692558774,
+       "isp_vacuum_s": 333.2845553864171
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0004265911241803647,
+       "isp_vacuum_s": 339.4462118994836
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00016302187070150486,
+       "isp_vacuum_s": 344.1370045052895
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 0.9,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 2939.9561093001535,
+     "molar_mass_kg_per_kmol": 18.28370668901495,
+     "gamma_chamber": 1.2316479811875074,
+     "c_star_m_s": 1776.7390329160262,
+     "isp_sea_level_optimum_s": 292.0832706861696,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.028673530903919733,
+       "isp_vacuum_s": 294.8769276768107
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.010659040829457265,
+       "isp_vacuum_s": 310.42384320717235
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0029498311060588765,
+       "isp_vacuum_s": 325.20911788249697
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0011210583158401143,
+       "isp_vacuum_s": 333.3083953500272
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.00042617399753775,
+       "isp_vacuum_s": 339.46496288879524
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00016321720021707562,
+       "isp_vacuum_s": 344.15563902177047
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 0.9,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 2954.9293770070713,
+     "molar_mass_kg_per_kmol": 18.30845923786068,
+     "gamma_chamber": 1.2310726840783996,
+     "c_star_m_s": 1777.4592726753606,
+     "isp_sea_level_optimum_s": 304.08349021259954,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.02861803173178028,
+       "isp_vacuum_s": 294.965656888731
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.010639794097143324,
+       "isp_vacuum_s": 310.48986850863395
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0029447114529093737,
+       "isp_vacuum_s": 325.2549731053318
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0011192080882532313,
+       "isp_vacuum_s": 333.3437134430033
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.00042574678095117223,
+       "isp_vacuum_s": 339.49383946462603
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00016399857139806357,
+       "isp_vacuum_s": 344.1905068132848
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.0,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 2990.956393440948,
+     "molar_mass_kg_per_kmol": 18.865374780559133,
+     "gamma_chamber": 1.2288924917869983,
+     "c_star_m_s": 1781.6908414383643,
+     "isp_sea_level_optimum_s": 254.15094715042707,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.02976304098542598,
+       "isp_vacuum_s": 296.8334082661678
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011136191364515923,
+       "isp_vacuum_s": 313.06401011317314
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0031143851553691497,
+       "isp_vacuum_s": 328.62962970483574
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.00119324455056598,
+       "isp_vacuum_s": 337.23805218668724
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0004565119300441697,
+       "isp_vacuum_s": 343.8310989065328
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00017438446253478627,
+       "isp_vacuum_s": 348.87150962917406
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.0,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3026.023854665432,
+     "molar_mass_kg_per_kmol": 18.92336228300923,
+     "gamma_chamber": 1.2276112163893411,
+     "c_star_m_s": 1784.8816230037312,
+     "isp_sea_level_optimum_s": 274.2825987622247,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.029569634671755725,
+       "isp_vacuum_s": 297.12546182230403
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011068130261009597,
+       "isp_vacuum_s": 313.2828218537193
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0030958820626817217,
+       "isp_vacuum_s": 328.78264163476564
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0011861616923543635,
+       "isp_vacuum_s": 337.35532636323046
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0004537972999460466,
+       "isp_vacuum_s": 343.9209165559315
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00017338450558074335,
+       "isp_vacuum_s": 348.94061121741237
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.0,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3049.7989746115354,
+     "molar_mass_kg_per_kmol": 18.96283392894127,
+     "gamma_chamber": 1.226750208379973,
+     "c_star_m_s": 1786.773471295305,
+     "isp_sea_level_optimum_s": 287.3131059510165,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.029451344030149994,
+       "isp_vacuum_s": 297.3068749920247
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011026548772349468,
+       "isp_vacuum_s": 313.4187668580813
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003084579735180203,
+       "isp_vacuum_s": 328.8777271037161
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0011818380656358832,
+       "isp_vacuum_s": 337.42822434522327
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0004521488786607551,
+       "isp_vacuum_s": 343.97682014595114
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00017281113491609556,
+       "isp_vacuum_s": 348.9840404546701
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.0,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3064.1353131095975,
+     "molar_mass_kg_per_kmol": 18.986737032828298,
+     "gamma_chamber": 1.2262332877664233,
+     "c_star_m_s": 1787.8055087386876,
+     "isp_sea_level_optimum_s": 295.070908078832,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.029384978371043556,
+       "isp_vacuum_s": 297.409901742809
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011003240931439602,
+       "isp_vacuum_s": 313.4959815017671
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0030782472126837743,
+       "isp_vacuum_s": 328.931745900217
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0011794185793643716,
+       "isp_vacuum_s": 337.4696567148322
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0004512342041223214,
+       "isp_vacuum_s": 344.0086589814742
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00017252263387528325,
+       "isp_vacuum_s": 349.0091442051155
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.0,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3086.9255037486805,
+     "molar_mass_kg_per_kmol": 19.025052424288376,
+     "gamma_chamber": 1.225412396295828,
+     "c_star_m_s": 1789.2738957248087,
+     "isp_sea_level_optimum_s": 307.4839002244193,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.02928718359950829,
+       "isp_vacuum_s": 297.56380249505634
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.010968936799755986,
+       "isp_vacuum_s": 313.61133823275736
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003068937663411785,
+       "isp_vacuum_s": 329.0124819463745
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0011758732546799798,
+       "isp_vacuum_s": 337.53164930812625
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.00044992254746684286,
+       "isp_vacuum_s": 344.05653943869044
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00017221389952791358,
+       "isp_vacuum_s": 349.0482265975855
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.1,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3067.4422686652356,
+     "molar_mass_kg_per_kmol": 19.479697180992282,
+     "gamma_chamber": 1.2252874874418416,
+     "c_star_m_s": 1784.101035744905,
+     "isp_sea_level_optimum_s": 255.30518526609225,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.030725241224899245,
+       "isp_vacuum_s": 298.3660996004335
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011565450994844729,
+       "isp_vacuum_s": 315.190676620147
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.00326619190340424,
+       "isp_vacuum_s": 331.44992530758606
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001261325273991188,
+       "isp_vacuum_s": 340.52418549441063
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.00048621577158096076,
+       "isp_vacuum_s": 347.5287569055637
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0001868034007070573,
+       "isp_vacuum_s": 352.9202422548772
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.1,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3112.7059480296316,
+     "molar_mass_kg_per_kmol": 19.557070624107705,
+     "gamma_chamber": 1.2236877446116712,
+     "c_star_m_s": 1789.1896523310734,
+     "isp_sea_level_optimum_s": 276.00711748022263,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03042964755522968,
+       "isp_vacuum_s": 298.8132600468795
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011460307653541153,
+       "isp_vacuum_s": 315.5280934939672
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003237404378800989,
+       "isp_vacuum_s": 331.6882090514465
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0012502122642707066,
+       "isp_vacuum_s": 340.7082313679922
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.00048189718788784267,
+       "isp_vacuum_s": 347.6706632897829
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0001851375600705614,
+       "isp_vacuum_s": 353.02936526027435
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.1,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3144.5445390108134,
+     "molar_mass_kg_per_kmol": 19.611618155791202,
+     "gamma_chamber": 1.2225772135556936,
+     "c_star_m_s": 1792.3749659146886,
+     "isp_sea_level_optimum_s": 289.4246866453382,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.030242818212958666,
+       "isp_vacuum_s": 299.09851084128087
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011393973185365242,
+       "isp_vacuum_s": 315.74336340532864
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0032192339927780878,
+       "isp_vacuum_s": 331.84026680925945
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001243197080276642,
+       "isp_vacuum_s": 340.82568365565777
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0004791725685240647,
+       "isp_vacuum_s": 347.76123488768025
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00018409189023640735,
+       "isp_vacuum_s": 353.0990850923076
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.1,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3164.2822255212427,
+     "molar_mass_kg_per_kmol": 19.645503047390353,
+     "gamma_chamber": 1.2218943875032726,
+     "c_star_m_s": 1794.1775302861745,
+     "isp_sea_level_optimum_s": 297.42258351078266,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03013565320254448,
+       "isp_vacuum_s": 299.263571240816
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011355967378203694,
+       "isp_vacuum_s": 315.8679417460958
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0032088217892472233,
+       "isp_vacuum_s": 331.9282770732238
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0012391773702982915,
+       "isp_vacuum_s": 340.89366944152493
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.000477612788489542,
+       "isp_vacuum_s": 347.8136743476184
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00018349798845276045,
+       "isp_vacuum_s": 353.1395183904305
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.1,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3196.63807321315,
+     "molar_mass_kg_per_kmol": 19.701253457152124,
+     "gamma_chamber": 1.2207827242733447,
+     "c_star_m_s": 1796.8362258787784,
+     "isp_sea_level_optimum_s": 310.24175311555064,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.029974194155727683,
+       "isp_vacuum_s": 299.5150835752814
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01129877553382251,
+       "isp_vacuum_s": 316.05778818906305
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003193154475721356,
+       "isp_vacuum_s": 332.06242003390827
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0012331310205511824,
+       "isp_vacuum_s": 340.9973101296226
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.00047527211382671894,
+       "isp_vacuum_s": 347.89366937641717
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00018262418842051353,
+       "isp_vacuum_s": 353.2014491160804
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.2,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3118.112193284544,
+     "molar_mass_kg_per_kmol": 20.03955941727831,
+     "gamma_chamber": 1.2226974459039013,
+     "c_star_m_s": 1780.2952626054487,
+     "isp_sea_level_optimum_s": 255.78974600951082,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.031857189886547635,
+       "isp_vacuum_s": 299.1140387611122
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.0120534321578087,
+       "isp_vacuum_s": 316.56316751395195
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003433131307434781,
+       "isp_vacuum_s": 333.5370813137693
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0013358752184525022,
+       "isp_vacuum_s": 343.0893129598936
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005189334046935882,
+       "isp_vacuum_s": 350.51954003009104
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00020071663937217557,
+       "isp_vacuum_s": 356.2807827178193
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.2,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3172.3199465957127,
+     "molar_mass_kg_per_kmol": 20.135548609208897,
+     "gamma_chamber": 1.22082087403831,
+     "c_star_m_s": 1787.528416336942,
+     "isp_sea_level_optimum_s": 277.1048725362538,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03143586358624354,
+       "isp_vacuum_s": 299.7630018240047
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011901340337365528,
+       "isp_vacuum_s": 317.0563525523389
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003391278860179386,
+       "isp_vacuum_s": 333.8884274589353
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0013196081038714504,
+       "isp_vacuum_s": 343.3627435377922
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005125552757928466,
+       "isp_vacuum_s": 350.731965494388
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00019822139834035842,
+       "isp_vacuum_s": 356.44511296972036
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.2,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3211.8064512545034,
+     "molar_mass_kg_per_kmol": 20.20557164562583,
+     "gamma_chamber": 1.2194765102386182,
+     "c_star_m_s": 1792.3501159810342,
+     "isp_sea_level_optimum_s": 290.93385452501235,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.031158391846543673,
+       "isp_vacuum_s": 300.1899307336298
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01180162957684006,
+       "isp_vacuum_s": 317.3807222298755
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0033638172673707036,
+       "isp_vacuum_s": 334.11957971142846
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0013089304957918013,
+       "isp_vacuum_s": 343.5426378876062
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005083686140556091,
+       "isp_vacuum_s": 350.87171392977467
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00019658461772326737,
+       "isp_vacuum_s": 356.55322178760144
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.2,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3236.9900806698083,
+     "molar_mass_kg_per_kmol": 20.250269852473195,
+     "gamma_chamber": 1.2186287212702458,
+     "c_star_m_s": 1795.2088807057728,
+     "isp_sea_level_optimum_s": 299.1833664927868,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.030994429700276844,
+       "isp_vacuum_s": 300.4427369222923
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.011742848239449445,
+       "isp_vacuum_s": 317.57278647647274
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0033476199603734496,
+       "isp_vacuum_s": 334.2564755419659
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0013026313462880445,
+       "isp_vacuum_s": 343.6491787784806
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005058988283808327,
+       "isp_vacuum_s": 350.9544769684241
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00019561987844257463,
+       "isp_vacuum_s": 356.61725450152824
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.2,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3279.7158494176965,
+     "molar_mass_kg_per_kmol": 20.326191025389722,
+     "gamma_chamber": 1.2172065959614862,
+     "c_star_m_s": 1799.6397745039385,
+     "isp_sea_level_optimum_s": 312.42143936808714,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.030739488441646874,
+       "isp_vacuum_s": 300.83788768059463
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.01165163510369461,
+       "isp_vacuum_s": 317.87299504835886
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0033224761616047036,
+       "isp_vacuum_s": 334.4704938519475
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0012928514052916128,
+       "isp_vacuum_s": 343.81574622208564
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005020650082667127,
+       "isp_vacuum_s": 351.0838748103837
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00019412519400132676,
+       "isp_vacuum_s": 356.7174077818059
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.36,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3150.8759634103185,
+     "molar_mass_kg_per_kmol": 20.818193882896008,
+     "gamma_chamber": 1.2203647185217308,
+     "c_star_m_s": 1761.3944359851857,
+     "isp_sea_level_optimum_s": 254.78266671748054,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03422199250514867,
+       "isp_vacuum_s": 298.2889023326686
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.013068070009873547,
+       "isp_vacuum_s": 316.92668534788834
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0037630016794342512,
+       "isp_vacuum_s": 335.22272292701837
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0014802622943974714,
+       "isp_vacuum_s": 345.63401755680275
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005819418515997686,
+       "isp_vacuum_s": 353.82643389966387
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00022776740517591038,
+       "isp_vacuum_s": 360.25553432045297
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.36,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3212.801245291369,
+     "molar_mass_kg_per_kmol": 20.934323341149014,
+     "gamma_chamber": 1.218242682363748,
+     "c_star_m_s": 1770.889531843537,
+     "isp_sea_level_optimum_s": 277.2407976081073,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03362881241337631,
+       "isp_vacuum_s": 299.3436436218629
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012831462645684273,
+       "isp_vacuum_s": 317.744399173991
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0036973321348892896,
+       "isp_vacuum_s": 335.8122664844533
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0014545939240556754,
+       "isp_vacuum_s": 346.0978727990239
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005717607757716182,
+       "isp_vacuum_s": 354.1911206380799
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00022371899183671085,
+       "isp_vacuum_s": 360.5409654056266
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.36,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3259.526060864423,
+     "molar_mass_kg_per_kmol": 21.022193160318306,
+     "gamma_chamber": 1.2166715090155582,
+     "c_star_m_s": 1777.75734769264,
+     "isp_sea_level_optimum_s": 291.8647410894142,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.0332016647315124,
+       "isp_vacuum_s": 300.07423952676896
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012667295134337305,
+       "isp_vacuum_s": 318.3082419497618
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003651822432171406,
+       "isp_vacuum_s": 336.21887899595436
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0014367885921765396,
+       "isp_vacuum_s": 346.41782461865176
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005646970655579011,
+       "isp_vacuum_s": 354.44263527256754
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002209109005166482,
+       "isp_vacuum_s": 360.73777243521556
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.36,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3290.284007115289,
+     "molar_mass_kg_per_kmol": 21.080129602293443,
+     "gamma_chamber": 1.2156510185800442,
+     "c_star_m_s": 1782.132355801087,
+     "isp_sea_level_optimum_s": 300.5953078053178,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.032932325601684555,
+       "isp_vacuum_s": 300.52549762248367
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012565717250360422,
+       "isp_vacuum_s": 318.65573740467397
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003623667372460844,
+       "isp_vacuum_s": 336.46953086998747
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.001425766259960323,
+       "isp_vacuum_s": 346.61506530178633
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005603238105304989,
+       "isp_vacuum_s": 354.59767174547216
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00021917271030622533,
+       "isp_vacuum_s": 360.8590669707421
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.36,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3344.7863559711004,
+     "molar_mass_kg_per_kmol": 21.18293159509762,
+     "gamma_chamber": 1.2138690743184926,
+     "c_star_m_s": 1789.5821340499656,
+     "isp_sea_level_optimum_s": 314.6192702761138,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.032480908412967385,
+       "isp_vacuum_s": 301.2689397733157
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012397981233106469,
+       "isp_vacuum_s": 319.22729552553926
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0035771607170663323,
+       "isp_vacuum_s": 336.88191452703063
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0014075481715496777,
+       "isp_vacuum_s": 346.93958986165535
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005530948828197937,
+       "isp_vacuum_s": 354.85273222065126
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00021630017318944873,
+       "isp_vacuum_s": 361.05858505246374
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.5,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3143.2388692092986,
+     "molar_mass_kg_per_kmol": 21.391841653405084,
+     "gamma_chamber": 1.2196919951127831,
+     "c_star_m_s": 1735.8567769253705,
+     "isp_sea_level_optimum_s": 251.24638537018419,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03475432409548496,
+       "isp_vacuum_s": 294.2314875698025
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.013445786813357632,
+       "isp_vacuum_s": 313.0133794081135
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003898189427606144,
+       "isp_vacuum_s": 331.6361214290247
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0015383548459904908,
+       "isp_vacuum_s": 342.2813420136413
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.000606935684769757,
+       "isp_vacuum_s": 350.68597704679235
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00023844666917788567,
+       "isp_vacuum_s": 357.3058823373403
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.5,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3204.536592184377,
+     "molar_mass_kg_per_kmol": 21.5117732435057,
+     "gamma_chamber": 1.2175787295038913,
+     "c_star_m_s": 1745.1330129243822,
+     "isp_sea_level_optimum_s": 273.67180955275717,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.034236197359085695,
+       "isp_vacuum_s": 295.3318178373722
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.013206377375091744,
+       "isp_vacuum_s": 313.9009073699785
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003827576188886544,
+       "isp_vacuum_s": 332.2843796331894
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0015106056395881766,
+       "isp_vacuum_s": 342.79319302636605
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005958948969261747,
+       "isp_vacuum_s": 351.08984113186017
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00023403833261975937,
+       "isp_vacuum_s": 357.6231667618819
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.5,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3250.805674395717,
+     "molar_mass_kg_per_kmol": 21.602716059058405,
+     "gamma_chamber": 1.216011710514069,
+     "c_star_m_s": 1751.858260048997,
+     "isp_sea_level_optimum_s": 288.39591870059155,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03385193654866178,
+       "isp_vacuum_s": 296.10547072985406
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.013037076742308631,
+       "isp_vacuum_s": 314.5190107164079
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0037783218025516613,
+       "isp_vacuum_s": 332.73507481027895
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0014912486107070474,
+       "isp_vacuum_s": 343.14905233055134
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005881912208075383,
+       "isp_vacuum_s": 351.37058428996085
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00023096285640603677,
+       "isp_vacuum_s": 357.84366745625834
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.5,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3281.282586364971,
+     "molar_mass_kg_per_kmol": 21.662809281710835,
+     "gamma_chamber": 1.2149923045510957,
+     "c_star_m_s": 1756.154465230867,
+     "isp_sea_level_optimum_s": 297.21498838275664,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03360388415005284,
+       "isp_vacuum_s": 296.5888805263505
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012930977592207266,
+       "isp_vacuum_s": 314.9030593780775
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0037476761598711304,
+       "isp_vacuum_s": 333.0148659797639
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0014792029193228728,
+       "isp_vacuum_s": 343.3699710949884
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005833965287293623,
+       "isp_vacuum_s": 351.54485367736845
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00022904892044297562,
+       "isp_vacuum_s": 357.98051761013653
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.5,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3335.355425576528,
+     "molar_mass_kg_per_kmol": 21.769799748859757,
+     "gamma_chamber": 1.2132076893705737,
+     "c_star_m_s": 1763.5065287144423,
+     "isp_sea_level_optimum_s": 311.4056255401165,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.033176783080678084,
+       "isp_vacuum_s": 297.3964840953124
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012753286014507962,
+       "isp_vacuum_s": 315.5414369655411
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0036966520255811634,
+       "isp_vacuum_s": 333.47963335997713
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0014591422955709623,
+       "isp_vacuum_s": 343.7369485892761
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005754103175771239,
+       "isp_vacuum_s": 351.8343099827482
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002258614045909189,
+       "isp_vacuum_s": 358.20778009220794
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.7,
+     "chamber_pressure_pa": 2000000.0,
+     "chamber_temperature_k": 3099.9471495802404,
+     "molar_mass_kg_per_kmol": 22.07760088427148,
+     "gamma_chamber": 1.2200431508546439,
+     "c_star_m_s": 1694.6781721836917,
+     "isp_sea_level_optimum_s": 244.66244291557183,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03371149430273142,
+       "isp_vacuum_s": 286.38448961535585
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012924843572470679,
+       "isp_vacuum_s": 304.08450451429394
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0037229799072731576,
+       "isp_vacuum_s": 321.50507716166237
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0014617619816607488,
+       "isp_vacuum_s": 331.4071768546162
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005733980026101557,
+       "isp_vacuum_s": 339.1824802211892
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.0002239415674680615,
+       "isp_vacuum_s": 345.2708862758901
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.7,
+     "chamber_pressure_pa": 4000000.0,
+     "chamber_temperature_k": 3154.3291805294143,
+     "molar_mass_kg_per_kmol": 22.188429199825134,
+     "gamma_chamber": 1.2181345780977768,
+     "c_star_m_s": 1702.2716066102862,
+     "isp_sea_level_optimum_s": 265.89251983340665,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03324968724929964,
+       "isp_vacuum_s": 287.1978224050798
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012736123788388122,
+       "isp_vacuum_s": 304.72322698524823
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003669132867605728,
+       "isp_vacuum_s": 321.9670052284902
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0014406823846407177,
+       "isp_vacuum_s": 331.7699844347861
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005650556155746176,
+       "isp_vacuum_s": 339.46709732611714
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00022063341905146234,
+       "isp_vacuum_s": 345.4931765472308
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.7,
+     "chamber_pressure_pa": 6895000.0,
+     "chamber_temperature_k": 3194.4793729705666,
+     "molar_mass_kg_per_kmol": 22.270641812239578,
+     "gamma_chamber": 1.2167462978817014,
+     "c_star_m_s": 1707.5866706973782,
+     "isp_sea_level_optimum_s": 279.7709968745403,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03292723580224905,
+       "isp_vacuum_s": 287.7542319871933
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012606985353402928,
+       "isp_vacuum_s": 305.1586164766184
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0036324216452243057,
+       "isp_vacuum_s": 322.2817641653821
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0014263058984269503,
+       "isp_vacuum_s": 332.0172053854238
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.000559365213176648,
+       "isp_vacuum_s": 339.6610166647016
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00021837726014684635,
+       "isp_vacuum_s": 345.64460156077394
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.7,
+     "chamber_pressure_pa": 10000000.0,
+     "chamber_temperature_k": 3220.4272875822894,
+     "molar_mass_kg_per_kmol": 22.323957049399407,
+     "gamma_chamber": 1.2158579415149902,
+     "c_star_m_s": 1710.8840425618218,
+     "isp_sea_level_optimum_s": 288.0765391739979,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03272770955358726,
+       "isp_vacuum_s": 288.09480962128936
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012527984736793311,
+       "isp_vacuum_s": 305.4245868113592
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.0036100063714806937,
+       "isp_vacuum_s": 322.47401055408034
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0014175256209312981,
+       "isp_vacuum_s": 332.1682022086728
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005558895414459776,
+       "isp_vacuum_s": 339.77944881526867
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00021699934574990643,
+       "isp_vacuum_s": 345.73706921093253
+      }
+     ]
+    },
+    {
+     "mixture_ratio": 1.7,
+     "chamber_pressure_pa": 20000000.0,
+     "chamber_temperature_k": 3265.3214271259203,
+     "molar_mass_kg_per_kmol": 22.416583900239075,
+     "gamma_chamber": 1.2143359657532689,
+     "c_star_m_s": 1716.3229726466886,
+     "isp_sea_level_optimum_s": 301.4387048161254,
+     "exits": [
+      {
+       "area_ratio": 5.0,
+       "exit_pressure_ratio": 0.03239945908654269,
+       "isp_vacuum_s": 288.6504299877402
+      },
+      {
+       "area_ratio": 10.0,
+       "exit_pressure_ratio": 0.012399296685423717,
+       "isp_vacuum_s": 305.85775885037594
+      },
+      {
+       "area_ratio": 25.0,
+       "exit_pressure_ratio": 0.003573548720806993,
+       "isp_vacuum_s": 322.78707636494073
+      },
+      {
+       "area_ratio": 50.0,
+       "exit_pressure_ratio": 0.0014032409725938028,
+       "isp_vacuum_s": 332.4140963592072
+      },
+      {
+       "area_ratio": 100.0,
+       "exit_pressure_ratio": 0.0005502344311048198,
+       "isp_vacuum_s": 339.97229733709975
+      },
+      {
+       "area_ratio": 200.0,
+       "exit_pressure_ratio": 0.00021475760866288994,
+       "isp_vacuum_s": 345.8876194432391
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
