@@ -3,8 +3,11 @@
 //! A rails orbit is evaluated at an absolute time, never stepped, so time warp
 //! of 100,000 times costs the same as real time and never drifts. Handover to
 //! full physics takes the rails state at one tick; handover back builds an
-//! orbit from the physics state. Elliptic orbits only in the spike; escape
-//! trajectories come with sphere-of-influence handover in phase 2.
+//! orbit from the physics state. Orbits are ellipses or, for a craft leaving
+//! a body, hyperbolas; the [`system`] module moves a craft between Earth's
+//! and the Moon's spheres of influence.
+
+pub mod system;
 
 use sandbox_core::det_math;
 use sandbox_core::vec3::Vec3;
@@ -26,25 +29,27 @@ pub fn circular_speed(mu: f64, r: f64) -> f64 {
 /// Why a state cannot be put on rails.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RailsError {
-    /// Eccentricity of 1 or more: the craft escapes. Handled in phase 2.
-    NotElliptic,
+    /// Exactly parabolic (eccentricity 1 within 1e-9), which has no finite
+    /// semi-major axis. A real flight never stays on this knife edge.
+    Parabolic,
     /// Position or velocity is zero or not finite.
     Degenerate,
 }
 
-/// An elliptic Kepler orbit, stored as its perifocal frame and timing.
+/// A Kepler orbit, stored as its perifocal frame and timing: an ellipse
+/// (0 <= e < 1, `a` > 0) or a hyperbola (e > 1, `a` < 0).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Orbit {
     pub mu: f64,
-    /// Semi-major axis, m.
+    /// Semi-major axis, m. Negative for a hyperbola.
     pub a: f64,
-    /// Eccentricity, 0 <= e < 1.
+    /// Eccentricity.
     pub e: f64,
     /// Unit vector to periapsis.
     pub p: Vec3,
     /// Unit vector 90 degrees ahead of periapsis in the orbit plane.
     pub q: Vec3,
-    /// Mean anomaly at `epoch`, radians.
+    /// Mean anomaly at `epoch`, radians (hyperbolic mean anomaly for e > 1).
     pub mean_anomaly_at_epoch: f64,
     /// Time of the state the orbit was built from, s.
     pub epoch: f64,
@@ -63,15 +68,12 @@ impl Orbit {
             return Err(RailsError::Degenerate);
         }
         let energy = v.dot(v) * 0.5 - mu / rl;
-        if energy >= 0.0 {
-            return Err(RailsError::NotElliptic);
-        }
-        let a = -mu / (2.0 * energy);
         let e_vec = v.cross(h) * (1.0 / mu) - r * (1.0 / rl);
         let e = e_vec.length();
-        if e >= 1.0 {
-            return Err(RailsError::NotElliptic);
+        if energy >= 0.0 || e >= 1.0 {
+            return Self::hyperbola(mu, r, rl, h, hl, energy, e_vec, e, epoch);
         }
+        let a = -mu / (2.0 * energy);
         let w = h * (1.0 / hl);
         // A circular orbit has no periapsis: measure from the current position.
         let p = if e > 1e-11 {
@@ -99,9 +101,51 @@ impl Orbit {
         })
     }
 
-    /// Orbital period, s.
+    #[allow(clippy::too_many_arguments)]
+    fn hyperbola(
+        mu: f64,
+        r: Vec3,
+        rl: f64,
+        h: Vec3,
+        hl: f64,
+        energy: f64,
+        e_vec: Vec3,
+        e: f64,
+        epoch: f64,
+    ) -> Result<Self, RailsError> {
+        if (e - 1.0).abs() < 1e-9 || energy.abs() < 1e-12 {
+            return Err(RailsError::Parabolic);
+        }
+        let a = -mu / (2.0 * energy);
+        let p = e_vec * (1.0 / e);
+        let q = (h * (1.0 / hl)).cross(p);
+        let nu = det_math::atan2(r.dot(q), r.dot(p));
+        let _ = rl;
+        let f = 2.0 * det_math::atanh(((e - 1.0) / (e + 1.0)).sqrt() * det_math::tan(nu * 0.5));
+        let m = e * det_math::sinh(f) - f;
+        Ok(Orbit {
+            mu,
+            a,
+            e,
+            p,
+            q,
+            mean_anomaly_at_epoch: m,
+            epoch,
+        })
+    }
+
+    /// Whether this is a hyperbola: the craft is leaving the body for good.
+    #[must_use]
+    pub fn is_hyperbolic(&self) -> bool {
+        self.e > 1.0
+    }
+
+    /// Orbital period, s. Infinite for a hyperbola.
     #[must_use]
     pub fn period(&self) -> f64 {
+        if self.is_hyperbolic() {
+            return f64::INFINITY;
+        }
         TAU * (self.a * self.a * self.a / self.mu).sqrt()
     }
 
@@ -114,6 +158,9 @@ impl Orbit {
     /// Position and velocity at absolute time `t`.
     #[must_use]
     pub fn state_at(&self, t: f64) -> (Vec3, Vec3) {
+        if self.is_hyperbolic() {
+            return self.hyperbolic_state_at(t);
+        }
         let n = (self.mu / (self.a * self.a * self.a)).sqrt();
         // Whole orbits since the epoch are removed before multiplying, so a
         // long warp does not lose precision in the angle.
@@ -130,6 +177,39 @@ impl Orbit {
         let vel = self.p * (-k * s) + self.q * (k * b * c);
         (pos, vel)
     }
+}
+
+impl Orbit {
+    fn hyperbolic_state_at(&self, t: f64) -> (Vec3, Vec3) {
+        let neg_a = -self.a;
+        let n = (self.mu / (neg_a * neg_a * neg_a)).sqrt();
+        let m = self.mean_anomaly_at_epoch + n * (t - self.epoch);
+        let f = solve_kepler_hyperbolic(m, self.e);
+        let (sh, ch) = (det_math::sinh(f), det_math::cosh(f));
+        let b = (self.e * self.e - 1.0).sqrt();
+        let r_len = neg_a * (self.e * ch - 1.0);
+        let pos = self.p * (neg_a * (self.e - ch)) + self.q * (neg_a * b * sh);
+        let k = (self.mu * neg_a).sqrt() / r_len;
+        let vel = self.p * (-k * sh) + self.q * (k * b * ch);
+        (pos, vel)
+    }
+}
+
+/// Solves the hyperbolic Kepler equation e sinh F - F = M with a capped
+/// number of Newton steps.
+#[must_use]
+pub fn solve_kepler_hyperbolic(m: f64, e: f64) -> f64 {
+    let mut f = det_math::asinh(m / e);
+    for _ in 0..60 {
+        let g = e * det_math::sinh(f) - f - m;
+        let gp = e * det_math::cosh(f) - 1.0;
+        let step = g / gp;
+        f -= step;
+        if step.abs() < 1e-15 * f.abs().max(1.0) {
+            break;
+        }
+    }
+    f
 }
 
 /// Wraps an angle into [0, 2π).
@@ -305,18 +385,65 @@ mod tests {
     ];
 
     #[test]
-    fn escape_and_degenerate_states_are_refused() {
+    fn escape_speed_gives_a_hyperbola_that_obeys_vis_viva() {
         let r = EARTH_MEAN_RADIUS_M + 300_000.0;
         let v_escape = (2.0 * EARTH_MU / r).sqrt();
-        assert_eq!(
-            Orbit::from_state(
-                EARTH_MU,
-                Vec3::new(r, 0.0, 0.0),
-                Vec3::new(0.0, v_escape * 1.01, 0.0),
-                0.0
-            ),
-            Err(RailsError::NotElliptic)
-        );
+        let orbit = Orbit::from_state(
+            EARTH_MU,
+            Vec3::new(r, 0.0, 0.0),
+            Vec3::new(0.0, v_escape * 1.2, 500.0),
+            0.0,
+        )
+        .unwrap();
+        assert!(orbit.is_hyperbolic() && orbit.a < 0.0, "e = {}", orbit.e);
+        assert_eq!(orbit.period(), f64::INFINITY);
+        let mut last = 0.0;
+        for t in [0.0, 600.0, 3_600.0, 86_400.0, 864_000.0] {
+            let (p, vel) = orbit.state_at(t);
+            let viva = (EARTH_MU * (2.0 / p.length() - 1.0 / orbit.a)).sqrt();
+            assert!(
+                (vel.length() - viva).abs() < 1e-6 * viva,
+                "vis-viva at t={t}"
+            );
+            assert!(
+                p.length() >= last,
+                "a hyperbola only moves away after periapsis"
+            );
+            last = p.length();
+            let again = Orbit::from_state(EARTH_MU, p, vel, t).unwrap();
+            assert!(
+                (again.e - orbit.e).abs() < 1e-9 && ((again.a - orbit.a) / orbit.a).abs() < 1e-9
+            );
+            let (p2, v2) = again.state_at(t + 100.0);
+            let (p3, v3) = orbit.state_at(t + 100.0);
+            assert!(
+                (p2 - p3).length() < 1e-3 * p3.length().max(1.0)
+                    && (v2 - v3).length() < 1e-6 * v3.length()
+            );
+        }
+        // Before periapsis too: the inbound leg.
+        let (p, _) = orbit.state_at(-3_600.0);
+        assert!(p.length() > r);
+    }
+
+    #[test]
+    fn hyperbolic_kepler_solver_converges() {
+        for e in [1.01, 1.5, 3.0, 20.0] {
+            for i in -50..=50 {
+                let m = f64::from(i) * 2.0;
+                let f = solve_kepler_hyperbolic(m, e);
+                let g = e * det_math::sinh(f) - f - m;
+                assert!(
+                    g.abs() < 1e-9 * m.abs().max(1.0),
+                    "e={e} m={m} residual {g}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn degenerate_states_are_refused() {
+        let r = EARTH_MEAN_RADIUS_M + 300_000.0;
         assert_eq!(
             Orbit::from_state(
                 EARTH_MU,
