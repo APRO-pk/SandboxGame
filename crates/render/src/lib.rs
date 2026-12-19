@@ -11,6 +11,8 @@
 //! [`scenes`] holds the saved frames the glass HUD is tested against.
 
 pub mod assembly;
+pub mod demo;
 pub mod gpu;
 pub mod pixel;
 pub mod scenes;
+pub mod world;

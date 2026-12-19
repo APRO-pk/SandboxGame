@@ -17,6 +17,16 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 sandbox-core.workspace = true
+sandbox-render.workspace = true
+wgpu.workspace = true
+pollster.workspace = true
+serde.workspace = true
+raw-window-handle = "0.6"
 
-[lints]
-workspace = true
+# The workspace forbids unsafe code. This crate only denies it, so that the one
+# audited line in surface_target (a cached X display handle) can be allowed.
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+dbg_macro = "warn"

@@ -3344,9 +3344,14 @@ dependencies = [
 name = "sandbox-desktop"
 version = "0.1.0"
 dependencies = [
+ "pollster",
+ "raw-window-handle",
  "sandbox-core",
+ "sandbox-render",
+ "serde",
  "tauri",
  "tauri-build",
+ "wgpu",
 ]
 
 [[package]]

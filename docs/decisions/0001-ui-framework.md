@@ -1,6 +1,6 @@
 # 0001: UI framework for the panels
 
-Status: **proposed**. Decided at the end of the phase 1 spike.
+Status: **accepted** after the phase 1 spike: keep Svelte 5. See `docs/spike/RESULTS.md`.
 
 ## Context
 

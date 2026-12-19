@@ -20,7 +20,7 @@ and tests every push on Windows, macOS and Linux.
 | Phase | What |
 | --- | --- |
 | 0 | Setup (done) |
-| 1 | Spike |
+| 1 | Spike (built; two checks on your laptop, see [spike results](spike/RESULTS.md)) |
 | 2 | Foundations |
 | 3 | Core flight game |
 | 4 | Classroom features |
@@ -37,7 +37,7 @@ and tests every push on Windows, macOS and Linux.
 | Simulation crates never depend on Tauri, wgpu or network crates | `tools/depcheck.sh`, run in CI | Done |
 | CI on Windows x64, macOS ARM, macOS x64 and Linux x64 with tests, clippy and benchmarks | `.github/workflows/ci.yml` | Done; green on all four |
 | Clippy bans platform maths, the wall clock and hash maps in the simulation crates | `crates/*/clippy.toml`, `crates/core/src/det_math.rs` | Done |
-| UI framework set up for the first choice | `apps/desktop/ui` (Svelte 5, TypeScript), `docs/decisions/0001-ui-framework.md` | Done; final decision after the spike |
+| UI framework set up for the first choice | `apps/desktop/ui` (Svelte 5, TypeScript), `docs/decisions/0001-ui-framework.md` | Done; kept after the spike |
 | Art bible with five reference frames and what is banned | `docs/art/ART_BIBLE.md` | Written; images come in phases 1 to 3 |
 | One colour-token file for Rust, the UI and pixel art | `assets/tokens/colors.json`, `crates/tokens`, `apps/desktop/ui/scripts/gen-tokens.mjs`, `tools/pixelcore/export-palette.mjs` | Done, with contrast tests |
 | HUD test backgrounds: three scenes at noon and dusk | `assets/test-scenes/hud_backgrounds.json`, `crates/render/src/scenes.rs` | Done as camera data; rendered in phase 2 |

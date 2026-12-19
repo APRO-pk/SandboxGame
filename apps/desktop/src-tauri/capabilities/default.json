@@ -1,7 +1,11 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The main window gets the core defaults only: no shell, no file system, no network plugins. Each later command is added here by name.",
-  "windows": ["main"],
-  "permissions": ["core:default"]
+  "description": "The main window gets the core defaults (which include listening to events) and the app's own commands. No shell, file system or network plugins.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default"
+  ]
 }
