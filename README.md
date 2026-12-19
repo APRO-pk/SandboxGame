@@ -24,7 +24,7 @@ apps/desktop/
   ui/         glass HUD panels (Svelte 5, TypeScript)
 tools/        depcheck, pixelcore toolchain, tablegen, replaycheck
 assets/       colour tokens, HUD test scenes
-docs/         plans, reference PC, art bible, decisions, owners
+docs/         plans, spec, art bible, decisions
 ```
 
 The simulation crates (`core`, `orbits`, `chem`, `formats`) may not depend on Tauri,
