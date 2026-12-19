@@ -1,0 +1,39 @@
+{
+ "format": "sandbox-mission",
+ "schema": 1,
+ "title": "First orbit",
+ "brief": "Build a rocket that reaches a stable orbit 300 km above Earth.",
+ "build": {
+  "vehicle": "rocket",
+  "allowed_parts": [],
+  "allowed_propellants": [
+   "lox_kerosene"
+  ],
+  "mass_limit_kg": 80000.0,
+  "budget": null,
+  "start_craft": "test_rocket.json"
+ },
+ "place": {
+  "world": "compact",
+  "body": "Earth",
+  "site": "equator_pad"
+ },
+ "laws": {
+  "gravity_scale": 1.0,
+  "air_density_scale": 1.0
+ },
+ "goal": {
+  "template": "reach_orbit",
+  "altitude_m": 300000.0,
+  "tolerance_m": 20000.0
+ },
+ "judge": {
+  "kind": "pass_fail"
+ },
+ "share": "replay",
+ "hints": [
+  "An orbit is falling around Earth fast enough to keep missing it.",
+  "Turn east as you climb: orbit needs about 7.7 km/s sideways.",
+  "Raise the high point to 300 km, coast up to it, then burn sideways to lift the low point."
+ ]
+}

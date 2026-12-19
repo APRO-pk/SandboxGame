@@ -1,0 +1,264 @@
+{
+ "format": "sandbox-craft",
+ "schema": 1,
+ "name": "Test rocket",
+ "description": "Two kerosene stages and a 500 kg payload. The scripted flight in CI flies this layout.",
+ "game_version": "0.1.0",
+ "parts": [
+  {
+   "parent": null,
+   "attach_m": [
+    0,
+    1.5,
+    0
+   ],
+   "rotation_mdeg": [
+    0,
+    0,
+    0
+   ],
+   "material": "steel",
+   "symmetry": 1,
+   "kind": "engine",
+   "propellant": "lox_kerosene",
+   "mixture_ratio": 2.4,
+   "chamber_pressure_pa": 7000000.0,
+   "area_ratio": 16.0,
+   "throat_area_m2": 0.053,
+   "dry_mass_kg": 1200.0
+  },
+  {
+   "parent": 0,
+   "attach_m": [
+    0,
+    9.5,
+    0
+   ],
+   "rotation_mdeg": [
+    0,
+    0,
+    0
+   ],
+   "material": "aluminium",
+   "symmetry": 1,
+   "kind": "tank",
+   "radius_m": 1.6,
+   "length_m": 16.0,
+   "fill": 1.0,
+   "propellant": "lox_kerosene"
+  },
+  {
+   "parent": 1,
+   "attach_m": [
+    2.4,
+    -6,
+    0
+   ],
+   "rotation_mdeg": [
+    0,
+    0,
+    0
+   ],
+   "material": "composite",
+   "symmetry": 1,
+   "kind": "fin",
+   "span_m": 1.8,
+   "root_chord_m": 3.2
+  },
+  {
+   "parent": 1,
+   "attach_m": [
+    -2.4,
+    -6,
+    0
+   ],
+   "rotation_mdeg": [
+    0,
+    0,
+    0
+   ],
+   "material": "composite",
+   "symmetry": 1,
+   "kind": "fin",
+   "span_m": 1.8,
+   "root_chord_m": 3.2
+  },
+  {
+   "parent": 1,
+   "attach_m": [
+    0,
+    -6,
+    2.4
+   ],
+   "rotation_mdeg": [
+    0,
+    0,
+    0
+   ],
+   "material": "composite",
+   "symmetry": 1,
+   "kind": "fin",
+   "span_m": 1.8,
+   "root_chord_m": 3.2
+  },
+  {
+   "parent": 1,
+   "attach_m": [
+    0,
+    -6,
+    -2.4
+   ],
+   "rotation_mdeg": [
+    0,
+    0,
+    0
+   ],
+   "material": "composite",
+   "symmetry": 1,
+   "kind": "fin",
+   "span_m": 1.8,
+   "root_chord_m": 3.2
+  },
+  {
+   "parent": 1,
+   "attach_m": [
+    0,
+    8.6,
+    0
+   ],
+   "rotation_mdeg": [
+    0,
+    0,
+    0
+   ],
+   "material": "composite",
+   "symmetry": 1,
+   "kind": "decoupler",
+   "radius_m": 1.6
+  },
+  {
+   "parent": 6,
+   "attach_m": [
+    0,
+    1.4,
+    0
+   ],
+   "rotation_mdeg": [
+    0,
+    0,
+    0
+   ],
+   "material": "steel",
+   "symmetry": 1,
+   "kind": "engine",
+   "propellant": "lox_kerosene",
+   "mixture_ratio": 2.4,
+   "chamber_pressure_pa": 4000000.0,
+   "area_ratio": 100.0,
+   "throat_area_m2": 0.012,
+   "dry_mass_kg": 300.0
+  },
+  {
+   "parent": 7,
+   "attach_m": [
+    0,
+    4.3,
+    0
+   ],
+   "rotation_mdeg": [
+    0,
+    0,
+    0
+   ],
+   "material": "aluminium",
+   "symmetry": 1,
+   "kind": "tank",
+   "radius_m": 1.6,
+   "length_m": 7.0,
+   "fill": 1.0,
+   "propellant": "lox_kerosene"
+  },
+  {
+   "parent": 8,
+   "attach_m": [
+    0,
+    5.0,
+    0
+   ],
+   "rotation_mdeg": [
+    0,
+    0,
+    0
+   ],
+   "material": "aluminium",
+   "symmetry": 1,
+   "kind": "payload",
+   "mass_kg": 500.0,
+   "radius_m": 1.6,
+   "length_m": 3.0
+  },
+  {
+   "parent": 9,
+   "attach_m": [
+    0,
+    2.3,
+    0
+   ],
+   "rotation_mdeg": [
+    0,
+    0,
+    0
+   ],
+   "material": "composite",
+   "symmetry": 1,
+   "kind": "nose_cone",
+   "radius_m": 0.9,
+   "length_m": 1.6
+  },
+  {
+   "parent": 9,
+   "attach_m": [
+    0,
+    0.5,
+    1.7
+   ],
+   "rotation_mdeg": [
+    0,
+    0,
+    0
+   ],
+   "material": "aluminium",
+   "symmetry": 1,
+   "kind": "fin",
+   "span_m": 0.4,
+   "root_chord_m": 0.6
+  },
+  {
+   "parent": 9,
+   "attach_m": [
+    0,
+    0.5,
+    -1.7
+   ],
+   "rotation_mdeg": [
+    0,
+    0,
+    0
+   ],
+   "material": "aluminium",
+   "symmetry": 1,
+   "kind": "fin",
+   "span_m": 0.4,
+   "root_chord_m": 0.6
+  }
+ ],
+ "stages": [
+  [
+   0
+  ],
+  [
+   6,
+   7
+  ]
+ ]
+}

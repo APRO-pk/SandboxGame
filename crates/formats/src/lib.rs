@@ -1,10 +1,20 @@
 //! Craft, mission, replay and pack files: read and write, versioned.
 //!
-//! Phase 2 defines the formats. Phase 0 fixes the version rule: every file
-//! starts with a format name and a schema version, and a reader refuses a
-//! version newer than it knows.
+//! Every file starts with a format name and a schema version, and a reader
+//! refuses a version newer than it knows. Each reader also checks the file's
+//! size before parsing it, and its rules after, and says what to fix.
+//! This crate only converts between bytes and types; it never opens files.
 
+pub mod craft;
+pub mod mission;
 pub mod replay;
+
+/// The two fields every file starts with, read first to pick the reader.
+#[derive(serde::Deserialize)]
+pub(crate) struct Header {
+    pub format: String,
+    pub schema: u32,
+}
 
 /// Kinds of file the game reads and writes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -19,8 +29,8 @@ pub enum FileKind {
 #[must_use]
 pub fn newest_schema(kind: FileKind) -> u32 {
     match kind {
-        FileKind::Replay => 1,
-        FileKind::Craft | FileKind::Mission | FileKind::Pack => 0,
+        FileKind::Replay | FileKind::Craft | FileKind::Mission => 1,
+        FileKind::Pack => 0,
     }
 }
 
