@@ -369,6 +369,9 @@ mod tests {
         assert!(matches!(Tables::parse(&bad), Err(ChemError::Malformed(_))));
     }
 
+    /// Pinned to the bit. These changed in the last bit of c* when JSON
+    /// floats started being parsed exactly (serde_json `float_roundtrip`):
+    /// the table's numbers are now read as the nearest double, as written.
     #[test]
     fn lookups_are_pinned() {
         let t = tables();
@@ -377,7 +380,7 @@ mod tests {
         assert_eq!(
             bits,
             [
-                0x409c_30a5_b2d1_b0fc,
+                0x409c_30a5_b2d1_b0fd,
                 0x4075_c2c7_19ed_c96e,
                 0x4073_6b29_39f2_95fe
             ],
