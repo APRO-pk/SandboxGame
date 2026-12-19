@@ -1,42 +1,119 @@
 <!--
-  Phase 1 spike HUD: glass panels over the native wgpu world.
-  - Clicks on empty space go to the world (`pick`), never to the panels.
-  - The inspector follows the selected part's screen anchor every frame.
+  The HUD over the native wgpu world, built from the glass kit.
+  - A click on empty space picks a part; a drag on empty space turns the view,
+    and the wheel zooms. Neither ever lands on a panel.
+  - The inspector follows the selected part every frame (`frame` event).
+  - The flight gauges update from the 20 Hz `summary` event.
   - Panel rectangles are reported so wgpu can blur the world under them.
 -->
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import Panel from './glass/Panel.svelte';
-  import { call, inApp, onFrame, reportPanels, type Frame } from './world/bridge';
+  import Button from './glass/Button.svelte';
+  import Toolbar from './glass/Toolbar.svelte';
+  import Gauge from './glass/Gauge.svelte';
+  import List from './glass/List.svelte';
+  import Tooltip from './glass/Tooltip.svelte';
+  import TierRow from './glass/TierRow.svelte';
+  import Inspector from './glass/Inspector.svelte';
+  import { MATERIALS } from './materials';
+  import { call, inApp, on, reportPanels, type FlightSummary, type FrameInfo, type View } from './world/bridge';
 
-  let frame: Frame | null = $state(null);
+  let frame = $state<FrameInfo | null>(null);
+  let summary = $state<FlightSummary | null>(null);
   let blur = $state(true);
+  let lowDetail = $state(false);
   let fps = $state(0);
+  let crafts = $state<string[]>([]);
+  let saveName = $state('My rocket');
+  let message = $state('');
+  let material = $state(0);
+  let viewport = $state({ width: window.innerWidth, height: window.innerHeight, rtl: false });
+  let view: View = { yaw_deg: 37, pitch_deg: 2, distance_m: 70 };
 
-  const km = (m: number) => (m / 1000).toFixed(1);
+  async function refreshCrafts() {
+    crafts = (await call('list_crafts')) ?? [];
+  }
+
+  async function save() {
+    try {
+      const info = await call('save_craft', { name: saveName.trim() });
+      if (info) message = `Saved “${info.name}” (${info.parts} parts).`;
+      await refreshCrafts();
+    } catch (e) {
+      message = String(e);
+    }
+  }
+
+  async function load(name: string) {
+    try {
+      const info = await call('load_craft', { name });
+      if (info) message = `Loaded “${info.name}”.`;
+    } catch (e) {
+      message = String(e);
+    }
+  }
 
   onMount(() => {
     let times: number[] = [];
-    const stop = onFrame((f) => {
-      frame = f;
-      times.push(f.frame_ms);
-      if (times.length > 30) times = times.slice(-30);
-      fps = Math.round(1000 / (times.reduce((a, b) => a + b, 0) / times.length));
-    });
+    const stops = [
+      on('frame', (f) => {
+        frame = f;
+        times.push(f.frame_ms);
+        if (times.length > 30) times = times.slice(-30);
+        fps = Math.round(1000 / (times.reduce((a, b) => a + b, 0) / times.length));
+      }),
+      on('summary', (s) => (summary = s)),
+      on('autosaved', (c) => (message = `Autosaved ${c.parts} parts.`)),
+    ];
+    void refreshCrafts();
+
     const observer = new ResizeObserver(reportPanels);
     document.querySelectorAll('.panel').forEach((p) => observer.observe(p));
-    window.addEventListener('resize', reportPanels);
+    const resize = () => {
+      viewport = { ...viewport, width: window.innerWidth, height: window.innerHeight };
+      reportPanels();
+    };
+    window.addEventListener('resize', resize);
     reportPanels();
-    // A click that lands on no panel belongs to the 3D world.
+
+    // Empty space belongs to the 3D world: a click picks, a drag turns the
+    // view, the wheel zooms.
+    let drag: { x: number; y: number; moved: boolean } | null = null;
+    const onWorld = (e: Event) => !(e.target as Element).closest('.panel');
     const down = (e: PointerEvent) => {
-      if ((e.target as Element).closest('.panel')) return;
-      void call<string | null>('pick', { x: e.clientX, y: e.clientY });
+      if (onWorld(e)) drag = { x: e.clientX, y: e.clientY, moved: false };
+    };
+    const move = async (e: PointerEvent) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      const dy = e.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+      drag = { x: e.clientX, y: e.clientY, moved: true };
+      view = { ...view, yaw_deg: view.yaw_deg - dx * 0.4, pitch_deg: view.pitch_deg + dy * 0.3 };
+      view = (await call('set_view', view)) ?? view;
+    };
+    const up = (e: PointerEvent) => {
+      if (drag && !drag.moved) void call('pick', { x: e.clientX, y: e.clientY });
+      drag = null;
+    };
+    const wheel = async (e: WheelEvent) => {
+      if (!onWorld(e)) return;
+      view = { ...view, distance_m: view.distance_m * Math.exp(e.deltaY * 0.001) };
+      view = (await call('set_view', view)) ?? view;
     };
     window.addEventListener('pointerdown', down);
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('wheel', wheel, { passive: true });
     return () => {
-      stop();
+      stops.forEach((s) => s());
       observer.disconnect();
+      window.removeEventListener('resize', resize);
       window.removeEventListener('pointerdown', down);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('wheel', wheel);
     };
   });
 
@@ -46,47 +123,57 @@
     void tick().then(reportPanels);
   });
 
-  function toggleBlur() {
-    blur = !blur;
-    void call('set_blur', { on: blur });
-  }
-
-  const inspectorStyle = $derived.by(() => {
-    const a = frame?.anchor;
-    if (!a) return 'display: none';
-    // Sit to the right of the part, kept on screen.
-    const x = Math.min(Math.max(a[0] + 24, 8), window.innerWidth - 248);
-    const y = Math.min(Math.max(a[1] - 40, 80), window.innerHeight - 160);
-    return `left: ${x}px; top: ${y}px`;
-  });
+  const phase = $derived(summary?.phase ?? 'building');
+  const apsides = $derived(summary?.apsides_km ?? null);
+  const inOrbit = $derived(apsides !== null && apsides[0] > 140);
 </script>
 
 <main>
-  <div class="toolbar">
+  <div class="top">
     <Panel title="Build">
-      <button type="button" disabled={frame?.phase !== 'ready'} onclick={() => call('launch')}>Launch</button>
-      <button type="button" aria-pressed={blur} onclick={toggleBlur}>Blur {blur ? 'on' : 'off'}</button>
+      <Toolbar label="Build">
+        <Button primary disabled={phase !== 'ready'} onclick={() => call('launch')}>Launch</Button>
+        <Tooltip text="Blurs the world behind the panels. Off is faster on slow computers.">
+          <Button pressed={blur} onclick={() => { blur = !blur; void call('set_blur', { on: blur }); }}>Blur</Button>
+        </Tooltip>
+        <Tooltip text="No shadows and no blur, for slow computers.">
+          <Button pressed={lowDetail} onclick={() => { lowDetail = !lowDetail; void call('set_low_detail', { on: lowDetail }); }}>Low detail</Button>
+        </Tooltip>
+      </Toolbar>
+    </Panel>
+  </div>
+
+  <div class="library">
+    <Panel title="Crafts">
+      <List label="Saved crafts" items={crafts.map((c) => ({ id: c, label: c }))} onpick={(c) => load(c.id)} empty="No saved crafts yet." />
+      <form class="save" onsubmit={(e) => { e.preventDefault(); void save(); }}>
+        <input aria-label="Craft name" bind:value={saveName} maxlength="64" />
+        <Button onclick={save}>Save</Button>
+      </form>
+      {#if message}<p class="message" role="status">{message}</p>{/if}
     </Panel>
   </div>
 
   {#if frame?.selected}
-    <div class="inspector" style={inspectorStyle}>
-      <Panel title="Inspector">
-        <p class="name">{frame.selected}</p>
-        <p class="hint">Click empty space to deselect.</p>
-      </Panel>
-    </div>
+    <Inspector anchor={frame.anchor} visible={frame.anchor_visible} title="Inspector" {viewport}>
+      <p class="name">{frame.selected}</p>
+      <TierRow
+        current={MATERIALS[material]}
+        next={MATERIALS[material + 1] ?? null}
+        onprev={material > 0 ? () => material-- : undefined}
+        onnext={() => material++}
+      />
+    </Inspector>
   {/if}
 
   <div class="gauges">
     <Panel title="Flight">
-      {#if frame}
-        <dl>
-          <dt>Phase</dt><dd>{frame.phase}</dd>
-          <dt>Altitude</dt><dd>{km(frame.altitude_m)} km</dd>
-          <dt>Speed</dt><dd>{frame.speed_m_s.toFixed(0)} m/s</dd>
-          <dt>Frame rate</dt><dd>{fps} fps</dd>
-        </dl>
+      {#if summary}
+        <p class="phase" data-bad={phase === 'crashed' || phase === 'failed'}><span>Phase</span><span>{phase}</span></p>
+        <Gauge label="Altitude" value={summary.altitude_m / 1000} unit="km" digits={1} min={0} max={300} />
+        <Gauge label="Speed" value={summary.speed_m_s} unit="m/s" min={0} max={7800} />
+        <Gauge label="Orbit low point" value={apsides ? apsides[0] : null} unit="km" status={inOrbit ? 'good' : 'normal'} />
+        <Gauge label="Frame rate" value={fps} unit="fps" status={fps > 0 && fps < 30 ? 'warning' : 'normal'} />
       {:else}
         <p class="hint">{inApp ? 'Starting the world…' : 'Open in the app to see the world.'}</p>
       {/if}
@@ -99,56 +186,74 @@
     position: relative;
     height: 100%;
   }
-  .toolbar {
+  .top {
     position: absolute;
-    top: 16px;
-    left: 16px;
+    inset-block-start: 16px;
+    inset-inline-start: 16px;
+  }
+  .library {
+    position: absolute;
+    inset-block-start: 16px;
+    inset-inline-end: 16px;
+    inline-size: 240px;
   }
   .gauges {
     position: absolute;
-    left: 16px;
-    bottom: 16px;
-    min-width: 240px;
-  }
-  .inspector {
-    position: absolute;
-    width: 240px;
-  }
-  dl {
+    inset-inline-start: 16px;
+    inset-block-end: 16px;
+    inline-size: 260px;
     display: grid;
-    grid-template-columns: auto auto;
-    gap: 4px 16px;
+    gap: 4px;
+  }
+  .gauges :global(.panel) {
+    display: grid;
+    gap: 6px;
+  }
+  .phase {
+    display: flex;
+    justify-content: space-between;
     margin: 0;
   }
-  dt {
+  .phase span:first-child {
     color: var(--text-secondary);
   }
-  dd {
-    margin: 0;
-    font-variant-numeric: tabular-nums;
-    text-align: end;
+  .phase span:last-child {
+    text-transform: capitalize;
   }
-  .name {
-    margin: 0 0 4px;
+  .phase[data-bad='true'] span:last-child {
+    color: var(--status-critical);
     font-weight: 600;
   }
-  .hint {
+  .name {
+    margin: 0 0 6px;
+    font-weight: 600;
+  }
+  .hint,
+  .message {
     margin: 0;
     font-size: 13px;
     color: var(--text-secondary);
   }
-  button {
+  .message {
+    margin-block-start: 8px;
+  }
+  .save {
+    display: flex;
+    gap: 8px;
+    margin-block-start: 8px;
+  }
+  input {
+    flex: 1;
+    min-inline-size: 0;
     font: inherit;
     color: inherit;
-    background: transparent;
+    background: rgba(0, 0, 0, 0.25);
     border: 1px solid var(--glass-edge);
     border-radius: 6px;
-    padding: 6px 12px;
-    margin-inline-end: 8px;
-    cursor: pointer;
+    padding: 4px 8px;
   }
-  button:disabled {
-    color: var(--text-disabled);
-    cursor: default;
+  input:focus-visible {
+    outline: 2px solid var(--glass-focus);
+    outline-offset: 2px;
   }
 </style>

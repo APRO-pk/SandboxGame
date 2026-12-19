@@ -336,6 +336,61 @@ fn from_poses(
     }
 }
 
+/// The player's view: the camera orbits the rocket's middle.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Orbit {
+    /// Around the rocket, in degrees; 0 looks from +z.
+    pub yaw_deg: f64,
+    /// Up from the horizon, in degrees.
+    pub pitch_deg: f64,
+    pub distance_m: f64,
+}
+
+impl Orbit {
+    pub const MIN_PITCH_DEG: f64 = -10.0;
+    pub const MAX_PITCH_DEG: f64 = 80.0;
+    pub const MIN_DISTANCE_M: f64 = 15.0;
+    pub const MAX_DISTANCE_M: f64 = 400.0;
+
+    /// The view the app opens with.
+    pub const START: Orbit = Orbit {
+        yaw_deg: 37.0,
+        pitch_deg: 2.0,
+        distance_m: 70.0,
+    };
+
+    /// The same view kept inside the allowed range.
+    #[must_use]
+    pub fn clamped(self) -> Self {
+        Orbit {
+            yaw_deg: self.yaw_deg.rem_euclid(360.0),
+            pitch_deg: self
+                .pitch_deg
+                .clamp(Self::MIN_PITCH_DEG, Self::MAX_PITCH_DEG),
+            distance_m: self
+                .distance_m
+                .clamp(Self::MIN_DISTANCE_M, Self::MAX_DISTANCE_M),
+        }
+    }
+
+    /// The camera for this view with the rocket lifted by `lift_m`.
+    #[must_use]
+    pub fn camera(self, lift_m: f64) -> Camera {
+        let o = self.clamped();
+        let (y, p) = (o.yaw_deg.to_radians(), o.pitch_deg.to_radians());
+        let look_at = [0.0, 12.0 + lift_m, 0.0];
+        Camera {
+            position: [
+                look_at[0] + o.distance_m * p.cos() * y.sin(),
+                look_at[1] + o.distance_m * p.sin(),
+                look_at[2] + o.distance_m * p.cos() * y.cos(),
+            ],
+            look_at,
+            fov_deg: 50.0,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -394,6 +449,64 @@ mod tests {
             scene(Backdrop::Pad, cam, 70.0, 0.5, 0.0),
             loaded_scene(Backdrop::Pad, cam, 70.0, 0.0)
         );
+    }
+
+    #[test]
+    fn the_inspector_anchor_stays_on_its_part_while_the_camera_orbits() {
+        // The inspector follows the part's projected centre. From the side and
+        // not too close, the part must be the one seen at that pixel from
+        // every direction. Close up from above or below, a part can be hidden
+        // behind another (reported as hidden, never pointing at the wrong
+        // thing) or be behind the camera (no anchor, so no inspector).
+        let size = (1280, 720);
+        let (_, looks) = rocket();
+        let mut hidden = 0;
+        for part in ["Stage 1 tank", "Stage 2 tank", "Nose cone"] {
+            let idx = looks.iter().position(|l| l.name == part).expect("part");
+            for yaw in (0..360).step_by(15) {
+                for pitch in [-10.0, 0.0, 30.0, 60.0, 80.0] {
+                    for distance in [20.0, 70.0, 300.0] {
+                        let view = Orbit {
+                            yaw_deg: f64::from(yaw),
+                            pitch_deg: pitch,
+                            distance_m: distance,
+                        };
+                        let s = scene(Backdrop::Space, view.camera(0.0), 60.0, 1.0, 0.0);
+                        let Some((px, visible)) = s.anchor(size, idx) else {
+                            assert!(distance < 70.0, "{part} off screen at {view:?}");
+                            continue;
+                        };
+                        if (0.0..=30.0).contains(&pitch) && distance >= 70.0 {
+                            assert!(visible, "{part} at {view:?}");
+                        }
+                        if visible {
+                            assert_eq!(s.pick(size, px), Some(idx));
+                        } else {
+                            hidden += 1;
+                            let front = s.pick(size, px).expect("something is in front");
+                            assert!(looks[front].name != part);
+                        }
+                    }
+                }
+            }
+        }
+        assert!(
+            hidden > 0,
+            "the view from above should hide the lower tanks"
+        );
+    }
+
+    #[test]
+    fn the_orbit_stays_in_range() {
+        let o = Orbit {
+            yaw_deg: -30.0,
+            pitch_deg: 120.0,
+            distance_m: 1.0,
+        }
+        .clamped();
+        assert_eq!(o.yaw_deg, 330.0);
+        assert_eq!(o.pitch_deg, Orbit::MAX_PITCH_DEG);
+        assert_eq!(o.distance_m, Orbit::MIN_DISTANCE_M);
     }
 
     #[test]

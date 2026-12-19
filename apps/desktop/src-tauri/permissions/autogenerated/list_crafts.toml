@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-list-crafts"
+description = "Enables the list_crafts command without any pre-configured scope."
+commands.allow = ["list_crafts"]
+
+[[permission]]
+identifier = "deny-list-crafts"
+description = "Denies the list_crafts command without any pre-configured scope."
+commands.deny = ["list_crafts"]

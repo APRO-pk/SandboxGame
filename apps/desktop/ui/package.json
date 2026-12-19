@@ -8,12 +8,16 @@
     "dev": "npm run tokens && vite",
     "build": "npm run tokens && vite build",
     "check": "npm run tokens && svelte-check --tsconfig ./tsconfig.json",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "test:visual": "playwright test --trace off",
+    "test:visual:approve": "playwright test --trace off --update-snapshots",
+    "test:unit": "node --experimental-strip-types --no-warnings --test 'tests/unit/*.test.ts'"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tauri-apps/cli": "^2.13.1",
     "@tsconfig/svelte": "^5.0.9",

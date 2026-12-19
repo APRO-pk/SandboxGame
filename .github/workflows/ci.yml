@@ -54,6 +54,7 @@ jobs:
           npm ci
           npm run build
           npm run check
+          npm run test:unit
 
       - name: Format
         if: runner.os == 'Linux'
@@ -91,6 +92,33 @@ jobs:
         with:
           name: replay-${{ strategy.job-index }}
           path: replay-*.json
+
+  # The glass kit over the six HUD test frames, in English and Urdu: text
+  # contrast with no blur, keyboard focus, and screenshots against the
+  # approved baselines in apps/desktop/ui/tests/visual/baselines. The fonts
+  # are bundled, so the baselines made on Linux hold on any Linux runner.
+  glass:
+    name: Glass kit visual tests
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: apps/desktop/ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/ui/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run tokens
+      - run: npm run test:visual
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: glass-test-results
+          path: apps/desktop/ui/test-results
 
   # A replay recorded on one OS is re-run by the server binary on every other OS.
   cross-replay:

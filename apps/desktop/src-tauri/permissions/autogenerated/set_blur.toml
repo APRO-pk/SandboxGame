@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-blur"
+description = "Enables the set_blur command without any pre-configured scope."
+commands.allow = ["set_blur"]
+
+[[permission]]
+identifier = "deny-set-blur"
+description = "Denies the set_blur command without any pre-configured scope."
+commands.deny = ["set_blur"]

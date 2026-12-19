@@ -41,19 +41,19 @@
     "reddish_purple": "#CC79A7"
   },
   "status": {
-    "about": "Okabe-Ito hues for markers in the 3D world. Panels use the variants below, which keep 3:1 contrast on their glass.",
+    "about": "Okabe-Ito hues for markers in the 3D world. Panels use the variants below, which keep 4.5:1 text contrast on their glass.",
     "good": "#009E73",
     "warning": "#E69F00",
     "critical": "#D55E00"
   },
   "status_on_panel": {
-    "good": "#3CC79A",
-    "warning": "#E69F00",
-    "critical": "#FF8A5C"
+    "good": "#5FE0B0",
+    "warning": "#F5B83A",
+    "critical": "#FFAA88"
   },
   "status_on_panel_solid": {
-    "good": "#007A59",
-    "warning": "#A86F00",
-    "critical": "#C24F00"
+    "good": "#006B4E",
+    "warning": "#8C5C00",
+    "critical": "#A84200"
   }
 }

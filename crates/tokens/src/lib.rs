@@ -242,7 +242,8 @@ mod tests {
             assert_eq!(set.len(), 3, "{label}: good, warning and critical");
             for (name, h) in set {
                 let c = worst_on(h, tint);
-                assert!(c >= 3.0, "status {name} on {label}: contrast {c:.2} < 3");
+                // Status colours are used for words, so they need text contrast.
+                assert!(c >= 4.5, "status {name} on {label}: contrast {c:.2} < 4.5");
             }
         }
     }

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-panels"
+description = "Enables the set_panels command without any pre-configured scope."
+commands.allow = ["set_panels"]
+
+[[permission]]
+identifier = "deny-set-panels"
+description = "Denies the set_panels command without any pre-configured scope."
+commands.deny = ["set_panels"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-save-craft"
+description = "Enables the save_craft command without any pre-configured scope."
+commands.allow = ["save_craft"]
+
+[[permission]]
+identifier = "deny-save-craft"
+description = "Denies the save_craft command without any pre-configured scope."
+commands.deny = ["save_craft"]

@@ -1,11 +1,20 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The main window gets the core defaults (which include listening to events) and the app's own commands. No shell, file system or network plugins.",
-  "windows": [
-    "main"
-  ],
+  "description": "The main window may listen to the app's events and call the app's own commands, nothing else: no shell, file system, network, window or app plugins. Files go through save_craft and load_craft, which only touch Documents/Sandbox.",
+  "windows": ["main"],
   "permissions": [
-    "core:default"
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-sim-step-seconds",
+    "allow-set-panels",
+    "allow-set-blur",
+    "allow-set-low-detail",
+    "allow-launch",
+    "allow-pick",
+    "allow-set-view",
+    "allow-list-crafts",
+    "allow-save-craft",
+    "allow-load-craft"
   ]
 }

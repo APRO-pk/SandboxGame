@@ -182,6 +182,15 @@ impl Camera {
 }
 
 impl Scene {
+    /// Where the inspector for object `index` points: the object's centre on
+    /// screen, and whether the object is the first thing seen there (false
+    /// when another part is in front of it). None when it is off screen.
+    #[must_use]
+    pub fn anchor(&self, size: (u32, u32), index: usize) -> Option<((f64, f64), bool)> {
+        let px = self.camera.project(size, self.objects.get(index)?.center)?;
+        Some((px, self.pick(size, px) == Some(index)))
+    }
+
     /// Index of the nearest pickable object under a pixel.
     #[must_use]
     pub fn pick(&self, size: (u32, u32), px: (f64, f64)) -> Option<usize> {

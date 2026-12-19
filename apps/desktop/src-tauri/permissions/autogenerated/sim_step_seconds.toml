@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-sim-step-seconds"
+description = "Enables the sim_step_seconds command without any pre-configured scope."
+commands.allow = ["sim_step_seconds"]
+
+[[permission]]
+identifier = "deny-sim-step-seconds"
+description = "Denies the sim_step_seconds command without any pre-configured scope."
+commands.deny = ["sim_step_seconds"]

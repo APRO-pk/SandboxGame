@@ -22,6 +22,7 @@ wgpu.workspace = true
 pollster.workspace = true
 serde.workspace = true
 raw-window-handle = "0.6"
+sandbox-formats.workspace = true
 
 # The workspace forbids unsafe code. This crate only denies it, so that the one
 # audited line in surface_target (a cached X display handle) can be allowed.
@@ -30,3 +31,8 @@ unsafe_code = "deny"
 
 [lints.clippy]
 dbg_macro = "warn"
+
+[dev-dependencies]
+serde_json = "1"
+tempfile = "3.27.0"
+ts-rs = "11"
