@@ -1,0 +1,7 @@
+Build Launch Blur Stage Low detail No shadows and no blur, for slow computers.
+No shadows and no blur, for slow computers.
+Crafts First rocket 13 Orbit try 2 21 Broken file 8
+Flight Altitude 212.4km Speed 7612m/s Good Fuel 9% Warning Heat shield 1840K Critical Orbit low point —
+Mission Reach a 300 km orbit with fuel to spare.
+Inspector Stage 1 tank ‹ Aluminium → Composite › Mass 270 kg −41% better Strength 276 MPa +117% better Cost 180 +233% worse
+Inspector Stage 1 engine Behind another part. Turn the view to see it.

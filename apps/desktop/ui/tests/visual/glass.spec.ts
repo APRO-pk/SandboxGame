@@ -112,6 +112,17 @@ for (const frame of FRAMES) {
   }
 }
 
+// The words on every panel, exactly, in both languages.
+for (const dir of DIRS) {
+  test(`text ${dir}`, async ({ page }) => {
+    await open(page, 'space_dark_noon', dir);
+    const text = await page.locator('.panel').evaluateAll((els) =>
+      els.map((e) => (e as HTMLElement).innerText.replace(/\s+/g, ' ').trim()).join('\n'),
+    );
+    expect(text + '\n').toMatchSnapshot(`text-${dir}.txt`);
+  });
+}
+
 test('focus is always visible', async ({ page }) => {
   await open(page, 'pad_bright_noon', 'ltr');
   // Tab to the first toolbar button, then the list.
