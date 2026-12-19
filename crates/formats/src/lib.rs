@@ -4,6 +4,8 @@
 //! starts with a format name and a schema version, and a reader refuses a
 //! version newer than it knows.
 
+pub mod replay;
+
 /// Kinds of file the game reads and writes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FileKind {
@@ -17,7 +19,8 @@ pub enum FileKind {
 #[must_use]
 pub fn newest_schema(kind: FileKind) -> u32 {
     match kind {
-        FileKind::Craft | FileKind::Mission | FileKind::Replay | FileKind::Pack => 0,
+        FileKind::Replay => 1,
+        FileKind::Craft | FileKind::Mission | FileKind::Pack => 0,
     }
 }
 
@@ -33,7 +36,7 @@ mod tests {
 
     #[test]
     fn refuses_newer_schemas() {
-        assert!(can_read(FileKind::Replay, 0));
-        assert!(!can_read(FileKind::Replay, 1));
+        assert!(can_read(FileKind::Replay, 1));
+        assert!(!can_read(FileKind::Replay, 2));
     }
 }

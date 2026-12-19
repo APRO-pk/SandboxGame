@@ -70,3 +70,50 @@ jobs:
 
       - name: Benchmarks compile
         run: cargo bench --workspace --no-run
+
+      # Every runner re-runs the golden replay recorded on Linux. The pinned
+      # hash test in sandbox-core checks the same thing from inside the tests.
+      - name: Golden replay verifies on this OS
+        run: cargo run -q -p sandbox-server -- verify assets/replays/golden_ascent.json
+
+      # Each runner records its own replay with its own seed, for the
+      # cross-OS job below.
+      - name: Record a replay on this OS
+        run: cargo run -q -p replaycheck -- record "replay-${{ runner.os }}-${{ runner.arch }}.json" ${{ strategy.job-index }}1a2b 12000
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: replay-${{ strategy.job-index }}
+          path: replay-*.json
+
+  # A replay recorded on one OS is re-run by the server binary on every other OS.
+  cross-replay:
+    name: Replays from every OS verify on ${{ matrix.name }}
+    needs: build
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows x64, os: windows-latest }
+          - { name: macOS ARM, os: macos-latest }
+          - { name: macOS x64, os: macos-15-intel }
+          - { name: Linux x64, os: ubuntu-24.04 }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: replay-*
+          path: replays
+          merge-multiple: true
+      - name: Verify all four replays
+        run: |
+          ls replays
+          test "$(ls replays/*.json | wc -l)" -eq 4
+          cargo run -q -p sandbox-server -- verify replays/*.json

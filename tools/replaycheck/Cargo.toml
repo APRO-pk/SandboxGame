@@ -1,5 +1,6 @@
 [package]
 name = "replaycheck"
+description = "Records the scripted ascent as a replay file, or verifies replay files."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -7,6 +8,9 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+sandbox-core.workspace = true
+sandbox-formats.workspace = true
+sandbox-server.workspace = true
 
 [lints]
 workspace = true
