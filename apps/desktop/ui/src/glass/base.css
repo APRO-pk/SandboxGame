@@ -1,0 +1,16 @@
+/* The webview is transparent: the wgpu world shows through wherever no panel is drawn. */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: system-ui, 'Segoe UI', 'Noto Sans', 'Noto Nastaliq Urdu', sans-serif;
+  font-size: 15px;
+}
+
+/* Empty overlay space must not take clicks: they belong to the 3D world. */
+#app {
+  height: 100%;
+  pointer-events: none;
+}

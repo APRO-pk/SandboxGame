@@ -1,0 +1,14 @@
+[package]
+name = "sandbox-orbits"
+description = "Rails orbit solver, sphere-of-influence handover and reference orbit tests. Simulation crate: no UI, file or network I/O."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+sandbox-core.workspace = true
+
+[lints]
+workspace = true

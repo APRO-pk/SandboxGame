@@ -1,0 +1,21 @@
+[package]
+name = "sandbox-core"
+description = "Deterministic simulation core: world state, fixed step, replay. No UI, no file or network I/O."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+libm.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+
+[[bench]]
+name = "det_math"
+harness = false
+
+[lints]
+workspace = true

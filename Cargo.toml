@@ -1,0 +1,44 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/core",
+    "crates/orbits",
+    "crates/chem",
+    "crates/formats",
+    "crates/render",
+    "crates/server",
+    "crates/tokens",
+    "apps/desktop/src-tauri",
+    "tools/tablegen",
+    "tools/replaycheck",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+license = "UNLICENSED"
+publish = false
+
+[workspace.dependencies]
+sandbox-core = { path = "crates/core" }
+sandbox-orbits = { path = "crates/orbits" }
+sandbox-chem = { path = "crates/chem" }
+sandbox-formats = { path = "crates/formats" }
+sandbox-render = { path = "crates/render" }
+sandbox-server = { path = "crates/server" }
+sandbox-tokens = { path = "crates/tokens" }
+libm = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+criterion = { version = "0.5", default-features = false, features = ["cargo_bench_support"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

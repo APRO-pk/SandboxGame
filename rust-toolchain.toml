@@ -1,0 +1,5 @@
+# Pinned so every CI runner compiles the simulation with the same compiler.
+# Cross-platform state hashes depend on this (see the desktop build plan, phase 1).
+[toolchain]
+channel = "1.97.0"
+components = ["clippy", "rustfmt"]

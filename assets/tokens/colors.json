@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "about": "The one colour source for the 3D materials, the glass HUD and pixel art. Read by crates/tokens (Rust), apps/desktop/ui (generated CSS) and tools/pixelcore (palette export). Ramps run dark to light, five steps each.",
+  "ramps": {
+    "aluminium": ["#3B4452", "#5E6B7D", "#8796AA", "#B3C0D0", "#DDE5EE"],
+    "steel": ["#2E3238", "#4A5059", "#6B737E", "#949CA6", "#C2C8CF"],
+    "titanium": ["#3A3640", "#5A5563", "#7E7889", "#A7A1B2", "#D3CEDC"],
+    "composite": ["#14171C", "#23282F", "#363D47", "#4E5764", "#6E7887"],
+    "ceramic_tile": ["#1C1A19", "#2E2B29", "#45413E", "#625D59", "#857F7A"],
+    "ablative": ["#3A2418", "#5C3A26", "#82553A", "#A97752", "#CFA078"],
+    "paint_white": ["#8C929C", "#B4BAC3", "#D3D8DF", "#E9EDF2", "#F8FAFC"],
+    "paint_accent": ["#7A2E0B", "#A8420F", "#D55E00", "#EE8A3C", "#F8B67E"],
+    "ground_pad": ["#3D3B37", "#59564F", "#7A766C", "#9D988C", "#C2BDB0"],
+    "sand_coast": ["#6E5A3C", "#937A52", "#B89B6A", "#D6BC8A", "#EEDCB4"],
+    "sky_day": ["#2A6FB0", "#4A8BC8", "#73A9DB", "#A2C8EA", "#D2E6F6"],
+    "sky_dusk": ["#2B2140", "#5A3A5E", "#9A5A62", "#D9855C", "#F4BC7C"],
+    "space": ["#03050A", "#070B14", "#0C1220", "#141C2E", "#1F2A40"],
+    "plume_kerolox": ["#7A2A06", "#C4500E", "#F28A1E", "#FFC15A", "#FFF1C2"],
+    "plume_methalox": ["#1B2A6B", "#2E4FB0", "#4F86E8", "#8CB9F7", "#DCEBFF"],
+    "plume_hydrolox": ["#3A2E66", "#5C4FA0", "#8A80CC", "#BDB6EC", "#F0EEFF"],
+    "flame_bench": ["#5A1400", "#9C2A00", "#E0560A", "#FF9A2E", "#FFE08A"]
+  },
+  "glass": {
+    "panel": { "color": "#0E1A2B", "alpha": 0.78 },
+    "panel_solid": { "color": "#F4F6FA", "alpha": 0.94 },
+    "edge_highlight": { "color": "#FFFFFF", "alpha": 0.22 },
+    "focus_ring": "#56B4E9"
+  },
+  "text": {
+    "on_panel": { "primary": "#FFFFFF", "secondary": "#C9D3E2", "disabled": "#8592A6" },
+    "on_panel_solid": { "primary": "#14202E", "secondary": "#46546A", "disabled": "#8A95A5" }
+  },
+  "accents": {
+    "about": "Okabe-Ito palette, chosen because it stays distinct for the common forms of colour blindness.",
+    "orange": "#E69F00",
+    "sky_blue": "#56B4E9",
+    "bluish_green": "#009E73",
+    "yellow": "#F0E442",
+    "blue": "#0072B2",
+    "vermillion": "#D55E00",
+    "reddish_purple": "#CC79A7"
+  },
+  "status": {
+    "about": "Okabe-Ito hues for markers in the 3D world. Panels use the variants below, which keep 3:1 contrast on their glass.",
+    "good": "#009E73",
+    "warning": "#E69F00",
+    "critical": "#D55E00"
+  },
+  "status_on_panel": {
+    "good": "#3CC79A",
+    "warning": "#E69F00",
+    "critical": "#FF8A5C"
+  },
+  "status_on_panel_solid": {
+    "good": "#007A59",
+    "warning": "#A86F00",
+    "critical": "#C24F00"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "about": "Saved camera positions for tuning and testing the glass HUD (design-glass-game-hud skill). Three scenes, each at noon and dusk. Positions are metres from the launch pad centre, y up. Space frames sit 300 km up, so the planet's day and night sides are both in view.",
+  "frames": [
+    { "id": "pad_bright_noon", "scene": "launch_pad_bright", "sun_elevation_deg": 70.0, "camera": { "position_m": [42.0, 9.0, 55.0], "look_at_m": [0.0, 12.0, 0.0], "fov_deg": 50.0 }, "tests": "Bright concrete and white rocket paint behind the panels" },
+    { "id": "pad_bright_dusk", "scene": "launch_pad_bright", "sun_elevation_deg": 4.0, "camera": { "position_m": [42.0, 9.0, 55.0], "look_at_m": [0.0, 12.0, 0.0], "fov_deg": 50.0 }, "tests": "Low warm light and long shadows on the same view" },
+    { "id": "space_dark_noon", "scene": "space_night_side", "sun_elevation_deg": 70.0, "camera": { "position_m": [0.0, 300000.0, -40.0], "look_at_m": [0.0, 300000.0, 0.0], "fov_deg": 60.0 }, "tests": "Black space with a sunlit limb crossing the panels" },
+    { "id": "space_dark_dusk", "scene": "space_night_side", "sun_elevation_deg": 4.0, "camera": { "position_m": [0.0, 300000.0, -40.0], "look_at_m": [0.0, 300000.0, 0.0], "fov_deg": 60.0 }, "tests": "Night side and the terminator behind the panels" },
+    { "id": "busy_rocket_noon", "scene": "busy_rocket_on_pad", "sun_elevation_deg": 70.0, "camera": { "position_m": [12.0, 20.0, 14.0], "look_at_m": [0.0, 22.0, 0.0], "fov_deg": 45.0 }, "tests": "Many small parts, fins and labels close behind the inspector" },
+    { "id": "busy_rocket_dusk", "scene": "busy_rocket_on_pad", "sun_elevation_deg": 4.0, "camera": { "position_m": [12.0, 20.0, 14.0], "look_at_m": [0.0, 22.0, 0.0], "fov_deg": 45.0 }, "tests": "The same parts half in shadow" }
+  ]
+}

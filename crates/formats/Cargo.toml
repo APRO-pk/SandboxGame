@@ -1,0 +1,14 @@
+[package]
+name = "sandbox-formats"
+description = "Versioned craft, mission, replay and pack formats. Simulation crate: no UI, file or network I/O."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+
+[lints]
+workspace = true

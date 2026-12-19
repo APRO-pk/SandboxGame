@@ -1,0 +1,15 @@
+[package]
+name = "sandbox-server"
+description = "School server: assign missions, collect replays, re-run them with sandbox-core. axum and SQLite arrive in phase 4."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+sandbox-core.workspace = true
+sandbox-formats.workspace = true
+
+[lints]
+workspace = true

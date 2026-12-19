@@ -1,0 +1,14 @@
+[package]
+name = "sandbox-chem"
+description = "Substance database, reaction levels and chemistry table loader. Simulation crate: no UI, file or network I/O."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+sandbox-core.workspace = true
+
+[lints]
+workspace = true
