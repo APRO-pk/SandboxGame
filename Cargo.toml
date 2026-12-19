@@ -5,6 +5,7 @@ members = [
     "crates/orbits",
     "crates/chem",
     "crates/formats",
+    "crates/parts",
     "crates/render",
     "crates/server",
     "crates/tokens",
@@ -27,6 +28,7 @@ sandbox-core = { path = "crates/core" }
 sandbox-orbits = { path = "crates/orbits" }
 sandbox-chem = { path = "crates/chem" }
 sandbox-formats = { path = "crates/formats" }
+sandbox-parts = { path = "crates/parts" }
 sandbox-render = { path = "crates/render" }
 sandbox-server = { path = "crates/server" }
 sandbox-tokens = { path = "crates/tokens" }
@@ -34,7 +36,7 @@ libm = "0.2"
 wgpu = "31"
 pollster = "1"
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1", features = ["float_roundtrip"] }
 criterion = { version = "0.5", default-features = false, features = ["cargo_bench_support"] }
 
 [workspace.lints.rust]

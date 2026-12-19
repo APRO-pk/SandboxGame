@@ -33,6 +33,6 @@ unsafe_code = "deny"
 dbg_macro = "warn"
 
 [dev-dependencies]
-serde_json = "1"
+serde_json = { workspace = true }
 tempfile = "3.27.0"
 ts-rs = "11"

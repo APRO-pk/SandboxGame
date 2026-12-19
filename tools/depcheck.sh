@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 
 crates=("$@")
 if [ ${#crates[@]} -eq 0 ]; then
-  crates=(sandbox-core sandbox-orbits sandbox-chem sandbox-formats)
+  crates=(sandbox-core sandbox-orbits sandbox-chem sandbox-formats sandbox-parts)
 fi
 
 # Whole crate names, matched exactly.
@@ -28,7 +28,7 @@ for c in "${crates[@]}"; do
 done
 
 # The determinism clippy rules must be the same file in every simulation crate.
-for c in orbits chem formats; do
+for c in orbits chem formats parts; do
   if ! cmp -s crates/core/clippy.toml "crates/$c/clippy.toml"; then
     echo "FAIL crates/$c/clippy.toml differs from crates/core/clippy.toml"
     status=1

@@ -5,12 +5,14 @@
 //! platforms goes through [`det_math`]; clippy bans the standard versions
 //! in this crate (see `clippy.toml`).
 
+pub mod atmosphere;
 pub mod det_math;
 pub mod hash;
 pub mod replay;
 pub mod rng;
 pub mod rocket;
 pub mod vec3;
+pub mod vehicle;
 
 /// The fixed simulation step, in seconds. The sim never reads the wall clock.
 pub const STEP_SECONDS: f64 = 1.0 / 60.0;

@@ -95,7 +95,7 @@ jobs:
 
       - name: Simulation tests (this CPU)
         if: '!matrix.app'
-        run: cargo test -p sandbox-core -p sandbox-orbits -p sandbox-chem -p sandbox-formats
+        run: cargo test -p sandbox-core -p sandbox-orbits -p sandbox-chem -p sandbox-formats -p sandbox-parts
 
       - name: Benchmarks compile
         if: runner.os == 'Linux'

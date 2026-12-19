@@ -3415,6 +3415,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "sandbox-parts"
+version = "0.1.0"
+dependencies = [
+ "sandbox-chem",
+ "sandbox-core",
+ "sandbox-formats",
+ "serde_json",
+]
+
+[[package]]
 name = "sandbox-render"
 version = "0.1.0"
 dependencies = [
