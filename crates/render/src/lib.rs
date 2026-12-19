@@ -13,6 +13,7 @@
 pub mod assembly;
 pub mod demo;
 pub mod gpu;
+pub mod interp;
 pub mod pixel;
 pub mod scenes;
 pub mod world;

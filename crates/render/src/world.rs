@@ -4,8 +4,11 @@
 //! - Floating origin: positions are made camera-relative in f64 on the CPU and
 //!   sent to the GPU as f32, so a craft 300 km up is as precise as one on the pad.
 //! - Reversed-Z depth with an infinite far plane.
-//! - One sun, a sky gradient from the colour tokens, boxes and spheres.
+//! - One sun with a shadow map, a sky that fades from the day or dusk ramp to
+//!   the space ramp with altitude, boxes and spheres with a stylised shine.
 //! - A composite pass that blurs the world under the glass panels' rectangles.
+//! - [`RenderOptions::low_detail`] turns off shadows, blur and the sky fade,
+//!   for slow lab PCs.
 
 use sandbox_tokens::{Rgb, ramp};
 
@@ -26,6 +29,10 @@ pub struct Object {
     pub color: Rgb,
     /// Whether clicks can select it.
     pub pickable: bool,
+    /// 0 for matte paint up to 1 for bare metal.
+    pub shine: f32,
+    /// Whether it is drawn into the shadow map.
+    pub casts_shadow: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -41,9 +48,51 @@ pub struct Scene {
     pub camera: Camera,
     pub sun_elevation_deg: f64,
     pub objects: Vec<Object>,
-    /// Space scenes use the space ramp for the sky.
-    pub in_space: bool,
+    /// Camera height above the surface, m: the sky fades to space with it.
+    pub altitude_m: f64,
+    /// Where the shadow map is centred, in world metres, and how far it
+    /// reaches. Shadows matter near the craft, not across the whole planet.
+    pub shadow_focus: [f64; 3],
+    pub shadow_radius_m: f64,
 }
+
+/// Which costly effects a frame uses.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RenderOptions {
+    /// Blur the world under the glass panels.
+    pub blur: bool,
+    pub shadows: bool,
+    /// The sky fades with altitude; off, it switches at the edge of space.
+    pub atmosphere: bool,
+}
+
+impl RenderOptions {
+    /// Every effect on.
+    #[must_use]
+    pub fn full() -> Self {
+        RenderOptions {
+            blur: true,
+            shadows: true,
+            atmosphere: true,
+        }
+    }
+
+    /// The low-detail mode: no shadows, no blur, no sky fade.
+    #[must_use]
+    pub fn low_detail() -> Self {
+        RenderOptions {
+            blur: false,
+            shadows: false,
+            atmosphere: false,
+        }
+    }
+}
+
+/// Height at which the sky has become space, m. The Kármán line.
+pub const SPACE_ALTITUDE_M: f64 = 100_000.0;
+
+/// Shadow map size, texels a side.
+pub const SHADOW_MAP_SIZE: u32 = 2048;
 
 /// A glass panel's rectangle in physical pixels: x, y, width, height.
 pub type Rect = [f32; 4];
@@ -228,6 +277,9 @@ struct Mesh {
 pub struct WorldRenderer {
     frame_buf: wgpu::Buffer,
     frame_bind: wgpu::BindGroup,
+    shadow_bind: wgpu::BindGroup,
+    shadow_view: wgpu::TextureView,
+    shadow_pipeline: wgpu::RenderPipeline,
     mesh_pipeline: wgpu::RenderPipeline,
     sky_pipeline: wgpu::RenderPipeline,
     composite: wgpu::RenderPipeline,
@@ -245,13 +297,16 @@ pub struct WorldRenderer {
 
 const SCENE_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8UnormSrgb;
 const DEPTH_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth32Float;
+const SHADOW_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth32Float;
+/// Bytes in the frame uniform: three matrices of 64 and five vec4s of 16.
+const FRAME_BYTES: u64 = 64 * 3 + 16 * 5;
 
 impl WorldRenderer {
     #[must_use]
     pub fn new(device: &wgpu::Device, output: wgpu::TextureFormat) -> Self {
         let frame_buf = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("frame"),
-            size: 16 * 4 * 2 + 16 * 4,
+            size: FRAME_BYTES,
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
@@ -259,22 +314,77 @@ impl WorldRenderer {
             label: Some("world"),
             source: wgpu::ShaderSource::Wgsl(include_str!("shaders/world.wgsl").into()),
         });
+        let uniform_entry = wgpu::BindGroupLayoutEntry {
+            binding: 0,
+            visibility: wgpu::ShaderStages::VERTEX_FRAGMENT,
+            ty: wgpu::BindingType::Buffer {
+                ty: wgpu::BufferBindingType::Uniform,
+                has_dynamic_offset: false,
+                min_binding_size: None,
+            },
+            count: None,
+        };
         let frame_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
             label: Some("frame"),
-            entries: &[wgpu::BindGroupLayoutEntry {
-                binding: 0,
-                visibility: wgpu::ShaderStages::VERTEX_FRAGMENT,
-                ty: wgpu::BindingType::Buffer {
-                    ty: wgpu::BufferBindingType::Uniform,
-                    has_dynamic_offset: false,
-                    min_binding_size: None,
+            entries: &[
+                uniform_entry,
+                wgpu::BindGroupLayoutEntry {
+                    binding: 1,
+                    visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Texture {
+                        sample_type: wgpu::TextureSampleType::Depth,
+                        view_dimension: wgpu::TextureViewDimension::D2,
+                        multisampled: false,
+                    },
+                    count: None,
                 },
-                count: None,
-            }],
+                wgpu::BindGroupLayoutEntry {
+                    binding: 2,
+                    visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Comparison),
+                    count: None,
+                },
+            ],
+        });
+        // The shadow pass writes the map, so it binds only the uniform.
+        let shadow_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("shadow"),
+            entries: &[uniform_entry],
+        });
+        let shadow_tex = device.create_texture(&target_desc(
+            (SHADOW_MAP_SIZE, SHADOW_MAP_SIZE),
+            SHADOW_FORMAT,
+            true,
+        ));
+        let shadow_view = shadow_tex.create_view(&Default::default());
+        let shadow_sampler = device.create_sampler(&wgpu::SamplerDescriptor {
+            label: Some("shadow"),
+            mag_filter: wgpu::FilterMode::Linear,
+            min_filter: wgpu::FilterMode::Linear,
+            compare: Some(wgpu::CompareFunction::LessEqual),
+            ..Default::default()
         });
         let frame_bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: Some("frame"),
             layout: &frame_layout,
+            entries: &[
+                wgpu::BindGroupEntry {
+                    binding: 0,
+                    resource: frame_buf.as_entire_binding(),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 1,
+                    resource: wgpu::BindingResource::TextureView(&shadow_view),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 2,
+                    resource: wgpu::BindingResource::Sampler(&shadow_sampler),
+                },
+            ],
+        });
+        let shadow_bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("shadow"),
+            layout: &shadow_layout,
             entries: &[wgpu::BindGroupEntry {
                 binding: 0,
                 resource: frame_buf.as_entire_binding(),
@@ -295,6 +405,53 @@ impl WorldRenderer {
         let vertex_attrs = wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x3];
         let instance_attrs =
             wgpu::vertex_attr_array![2 => Float32x3, 3 => Float32x3, 4 => Float32x4];
+        let mesh_buffers = [
+            Some(wgpu::VertexBufferLayout {
+                array_stride: 24,
+                step_mode: wgpu::VertexStepMode::Vertex,
+                attributes: &vertex_attrs,
+            }),
+            Some(wgpu::VertexBufferLayout {
+                array_stride: 40,
+                step_mode: wgpu::VertexStepMode::Instance,
+                attributes: &instance_attrs,
+            }),
+        ];
+        let shadow_pipeline_layout =
+            device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+                label: Some("shadow"),
+                bind_group_layouts: &[Some(&shadow_layout)],
+                immediate_size: 0,
+            });
+        let shadow_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("shadow"),
+            layout: Some(&shadow_pipeline_layout),
+            vertex: wgpu::VertexState {
+                module: &world,
+                entry_point: Some("vs_shadow"),
+                compilation_options: Default::default(),
+                buffers: &mesh_buffers,
+            },
+            fragment: None,
+            primitive: wgpu::PrimitiveState {
+                cull_mode: None,
+                ..Default::default()
+            },
+            depth_stencil: Some(wgpu::DepthStencilState {
+                format: SHADOW_FORMAT,
+                depth_write_enabled: Some(true),
+                depth_compare: Some(wgpu::CompareFunction::LessEqual),
+                stencil: wgpu::StencilState::default(),
+                bias: wgpu::DepthBiasState {
+                    constant: 2,
+                    slope_scale: 2.0,
+                    clamp: 0.0,
+                },
+            }),
+            multisample: wgpu::MultisampleState::default(),
+            multiview_mask: None,
+            cache: None,
+        });
         let mesh_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
             label: Some("mesh"),
             layout: Some(&layout),
@@ -302,18 +459,7 @@ impl WorldRenderer {
                 module: &world,
                 entry_point: Some("vs_mesh"),
                 compilation_options: Default::default(),
-                buffers: &[
-                    Some(wgpu::VertexBufferLayout {
-                        array_stride: 24,
-                        step_mode: wgpu::VertexStepMode::Vertex,
-                        attributes: &vertex_attrs,
-                    }),
-                    Some(wgpu::VertexBufferLayout {
-                        array_stride: 40,
-                        step_mode: wgpu::VertexStepMode::Instance,
-                        attributes: &instance_attrs,
-                    }),
-                ],
+                buffers: &mesh_buffers,
             },
             fragment: Some(wgpu::FragmentState {
                 module: &world,
@@ -401,6 +547,9 @@ impl WorldRenderer {
         WorldRenderer {
             frame_buf,
             frame_bind,
+            shadow_bind,
+            shadow_view,
+            shadow_pipeline,
             mesh_pipeline,
             sky_pipeline,
             composite,
@@ -412,8 +561,9 @@ impl WorldRenderer {
         }
     }
 
-    /// Draws `scene` into `output` (any view of the output format), blurring
-    /// the world under `panels` when `blur` is set.
+    /// Draws `scene` into `output` (any view of the output format), with the
+    /// effects `options` turns on. `panels` are the glass rectangles to blur
+    /// under, in the output's pixels.
     #[allow(clippy::too_many_arguments)]
     pub fn render(
         &mut self,
@@ -423,8 +573,9 @@ impl WorldRenderer {
         size: (u32, u32),
         scene: &Scene,
         panels: &[Rect],
-        blur: bool,
+        options: RenderOptions,
     ) {
+        let blur = options.blur;
         if self.targets.as_ref().is_none_or(|t| t.0 != size) {
             let color = device.create_texture(&target_desc(size, SCENE_FORMAT, true));
             let depth = device.create_texture(&target_desc(size, DEPTH_FORMAT, false));
@@ -436,7 +587,7 @@ impl WorldRenderer {
             return;
         };
 
-        queue.write_buffer(&self.frame_buf, 0, &frame_uniform(scene, size));
+        queue.write_buffer(&self.frame_buf, 0, &frame_uniform(scene, size, options));
         let mut panel_bytes = Vec::with_capacity(16 + 256);
         let count = if blur { panels.len().min(16) as u32 } else { 0 };
         panel_bytes.extend_from_slice(&count.to_le_bytes());
@@ -453,6 +604,8 @@ impl WorldRenderer {
         let cam = scene.camera.position;
         let mut boxes = Vec::new();
         let mut spheres = Vec::new();
+        let mut box_casters = Vec::new();
+        let mut sphere_casters = Vec::new();
         for o in &scene.objects {
             let rel = sub(o.center, cam);
             let lin = o.color.to_linear();
@@ -466,19 +619,60 @@ impl WorldRenderer {
                 lin[0],
                 lin[1],
                 lin[2],
-                1.0,
+                o.shine,
             ];
             match o.shape {
                 Shape::Box => boxes.extend_from_slice(&row),
                 Shape::Sphere => spheres.extend_from_slice(&row),
             }
+            if o.casts_shadow && options.shadows {
+                match o.shape {
+                    Shape::Box => box_casters.extend_from_slice(&row),
+                    Shape::Sphere => sphere_casters.extend_from_slice(&row),
+                }
+            }
         }
+        let caster_bufs =
+            [(&self.cube, &box_casters), (&self.sphere, &sphere_casters)].map(|(mesh, rows)| {
+                (!rows.is_empty()).then(|| {
+                    (
+                        mesh,
+                        init(device, &f32s(rows), wgpu::BufferUsages::VERTEX),
+                        rows.len() / 10,
+                    )
+                })
+            });
         let box_buf =
             (!boxes.is_empty()).then(|| init(device, &f32s(&boxes), wgpu::BufferUsages::VERTEX));
         let sphere_buf = (!spheres.is_empty())
             .then(|| init(device, &f32s(&spheres), wgpu::BufferUsages::VERTEX));
 
         let mut enc = device.create_command_encoder(&Default::default());
+        {
+            // The shadow map is always cleared, so turning shadows off leaves
+            // nothing behind; it is only drawn into when shadows are on.
+            let mut pass = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("shadow"),
+                color_attachments: &[],
+                depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+                    view: &self.shadow_view,
+                    depth_ops: Some(wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(1.0),
+                        store: wgpu::StoreOp::Store,
+                    }),
+                    stencil_ops: None,
+                }),
+                ..Default::default()
+            });
+            pass.set_pipeline(&self.shadow_pipeline);
+            pass.set_bind_group(0, &self.shadow_bind, &[]);
+            for (mesh, buf, n) in caster_bufs.iter().flatten() {
+                pass.set_vertex_buffer(0, mesh.vertices.slice(..));
+                pass.set_vertex_buffer(1, buf.slice(..));
+                pass.set_index_buffer(mesh.indices.slice(..), wgpu::IndexFormat::Uint16);
+                pass.draw_indexed(0..mesh.count, 0, 0..*n as u32);
+            }
+        }
         {
             let mut pass = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("world"),
@@ -686,26 +880,109 @@ fn columns(m: &Mat4) -> Vec<u8> {
     out
 }
 
-fn frame_uniform(scene: &Scene, size: (u32, u32)) -> Vec<u8> {
-    let vp = scene
-        .camera
-        .view_proj(f64::from(size.0) / f64::from(size.1.max(1)));
-    let el = scene.sun_elevation_deg.to_radians();
-    let sun = [0.35 * el.cos(), el.sin(), -0.94 * el.cos()];
-    let dusk = scene.sun_elevation_deg < 15.0;
+/// Sky colours for a camera height and sun elevation: the day or dusk ramp
+/// near the ground, fading to the space ramp by 100 km. Without the
+/// atmosphere effect the sky switches at 100 km instead of fading.
+#[must_use]
+pub fn sky_colors(
+    altitude_m: f64,
+    sun_elevation_deg: f64,
+    atmosphere: bool,
+) -> ([f32; 3], [f32; 3]) {
     let pick = |name: &str, i: usize| {
         ramp(name)
             .and_then(|r| r.get(i).copied())
             .unwrap_or(Rgb { r: 0, g: 0, b: 0 })
             .to_linear()
     };
-    let (top, horizon) = if scene.in_space {
-        (pick("space", 0), pick("space", 1))
-    } else if dusk {
+    let dusk = sun_elevation_deg < 15.0;
+    let (top, horizon) = if dusk {
         (pick("sky_dusk", 1), pick("sky_dusk", 4))
     } else {
         (pick("sky_day", 2), pick("sky_day", 4))
     };
+    let (space_top, space_horizon) = (pick("space", 0), pick("space", 1));
+    let u = if atmosphere {
+        let x = (altitude_m / SPACE_ALTITUDE_M).clamp(0.0, 1.0) as f32;
+        // The sky darkens fast at first: half the air is below 5.5 km.
+        1.0 - (1.0 - x) * (1.0 - x)
+    } else if altitude_m >= SPACE_ALTITUDE_M {
+        1.0
+    } else {
+        0.0
+    };
+    let mix = |a: [f32; 3], b: [f32; 3]| {
+        [
+            a[0] + (b[0] - a[0]) * u,
+            a[1] + (b[1] - a[1]) * u,
+            a[2] + (b[2] - a[2]) * u,
+        ]
+    };
+    (mix(top, space_top), mix(horizon, space_horizon))
+}
+
+/// Unit vector towards the sun for an elevation in degrees.
+#[must_use]
+pub fn sun_direction(sun_elevation_deg: f64) -> [f64; 3] {
+    let el = sun_elevation_deg.to_radians();
+    norm([0.35 * el.cos(), el.sin(), -0.94 * el.cos()])
+}
+
+/// The sun's orthographic view-projection around the shadow focus, for
+/// camera-relative positions. Depth runs 0 (towards the sun) to 1.
+#[must_use]
+pub fn light_view_proj(scene: &Scene) -> Mat4 {
+    let d = sun_direction(scene.sun_elevation_deg);
+    let up = if d[1].abs() > 0.99 {
+        [0.0, 0.0, 1.0]
+    } else {
+        [0.0, 1.0, 0.0]
+    };
+    let r = norm(cross(up, d));
+    let u = cross(d, r);
+    let radius = scene.shadow_radius_m.max(1.0);
+    let focus = sub(scene.shadow_focus, scene.camera.position);
+    let eye = [
+        focus[0] + d[0] * 2.0 * radius,
+        focus[1] + d[1] * 2.0 * radius,
+        focus[2] + d[2] * 2.0 * radius,
+    ];
+    // x = r.(p - focus) / R, y = u.(p - focus) / R, z = d.(eye - p) / 4R.
+    let depth = 1.0 / (4.0 * radius);
+    [
+        [
+            r[0] / radius,
+            r[1] / radius,
+            r[2] / radius,
+            -dot(r, focus) / radius,
+        ],
+        [
+            u[0] / radius,
+            u[1] / radius,
+            u[2] / radius,
+            -dot(u, focus) / radius,
+        ],
+        [
+            -d[0] * depth,
+            -d[1] * depth,
+            -d[2] * depth,
+            dot(d, eye) * depth,
+        ],
+        [0.0, 0.0, 0.0, 1.0],
+    ]
+}
+
+fn frame_uniform(scene: &Scene, size: (u32, u32), options: RenderOptions) -> Vec<u8> {
+    let vp = scene
+        .camera
+        .view_proj(f64::from(size.0) / f64::from(size.1.max(1)));
+    let sun = sun_direction(scene.sun_elevation_deg);
+    let dusk = scene.sun_elevation_deg < 15.0;
+    let (top, horizon) = sky_colors(
+        scene.altitude_m,
+        scene.sun_elevation_deg,
+        options.atmosphere,
+    );
     let (sun_rgb, ambient) = if dusk {
         ([1.0f32, 0.62, 0.38], 0.18f32)
     } else {
@@ -722,6 +999,11 @@ fn frame_uniform(scene: &Scene, size: (u32, u32)) -> Vec<u8> {
         out.extend_from_slice(&v.to_le_bytes());
     }
     out.extend_from_slice(&columns(&invert(&vp)));
+    out.extend_from_slice(&columns(&light_view_proj(scene)));
+    let shadows = if options.shadows { 1.0f32 } else { 0.0 };
+    for v in [shadows, 1.0 / SHADOW_MAP_SIZE as f32, 0.0005, 0.0] {
+        out.extend_from_slice(&v.to_le_bytes());
+    }
     out
 }
 
@@ -759,12 +1041,16 @@ mod tests {
             half_size: [1.0; 3],
             color: Rgb { r: 1, g: 2, b: 3 },
             pickable: true,
+            shine: 0.0,
+            casts_shadow: true,
         };
         let scene = Scene {
             camera: cam(),
             sun_elevation_deg: 70.0,
             objects: vec![obj([0.0, 12.0, 0.0]), obj([5.0, 2.0, 0.0])],
-            in_space: false,
+            altitude_m: 0.0,
+            shadow_focus: [0.0; 3],
+            shadow_radius_m: 50.0,
         };
         for (i, o) in scene.objects.iter().enumerate() {
             let px = scene.camera.project((1280, 720), o.center).unwrap();

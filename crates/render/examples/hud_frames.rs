@@ -74,7 +74,18 @@ fn main() {
             });
             let view = target.create_view(&Default::default());
             let t0 = std::time::Instant::now();
-            renderer.render(&device, &queue, &view, SIZE, &scene, &panels, blur);
+            renderer.render(
+                &device,
+                &queue,
+                &view,
+                SIZE,
+                &scene,
+                &panels,
+                world::RenderOptions {
+                    blur,
+                    ..world::RenderOptions::full()
+                },
+            );
             let rgba = gpu::read_rgba(&device, &queue, &target, SIZE);
             let ms = t0.elapsed().as_secs_f64() * 1000.0;
             let name = format!("{}{}.png", f.id, if blur { "_blur" } else { "" });

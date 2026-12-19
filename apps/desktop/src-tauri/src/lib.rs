@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 
 use sandbox_core::rocket::{Status, World, scripted_input};
 use sandbox_render::demo::{self, Backdrop};
-use sandbox_render::world::{Camera, Rect, Scene, WorldRenderer};
+use sandbox_render::world::{Camera, Rect, RenderOptions, Scene, WorldRenderer};
 use serde::Serialize;
 use tauri::{Emitter, Manager};
 
@@ -261,7 +261,18 @@ fn render_loop(window: tauri::WebviewWindow, state: SharedState) -> Result<(), S
             }
         };
         let view = frame.texture.create_view(&Default::default());
-        renderer.render(&device, &queue, &view, size, &scene, &panels, blur);
+        renderer.render(
+            &device,
+            &queue,
+            &view,
+            size,
+            &scene,
+            &panels,
+            RenderOptions {
+                blur,
+                ..RenderOptions::full()
+            },
+        );
         queue.present(frame);
 
         let (_, looks) = demo::rocket();

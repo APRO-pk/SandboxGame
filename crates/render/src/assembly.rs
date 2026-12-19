@@ -13,6 +13,10 @@
 //! - Placement sounds fire only when the clock crosses a mark going forwards.
 //!   Scaffolding is shown while building and removed when the build ends or
 //!   is cancelled.
+//! - Dust puffs at each seat for a moment after it lands, as a pure function
+//!   of the clock too, and none are left at the end.
+//! - Part swap: when a part's material or size changes, the old part stays
+//!   until the new one seats, so the craft never has a hole in it.
 //! - Reduced motion jumps to the final frame.
 //! - The final frame matches a normally loaded craft bit for bit.
 //!
@@ -140,6 +144,63 @@ impl BuildPlan {
     #[must_use]
     pub fn scaffolding_visible(&self, t: f32, cancelled: bool) -> bool {
         !cancelled && t > 0.0 && t < 1.0
+    }
+}
+
+/// How long a dust puff lasts, as a share of the whole build clock.
+pub const DUST_LIFE: f32 = 0.06;
+
+/// A dust puff where a part has just landed.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Puff {
+    pub at: [f32; 3],
+    /// 0 when it appears, 1 when it is gone.
+    pub age: f32,
+}
+
+impl BuildPlan {
+    /// Dust puffs at clock `t`: one at each part seated within the last
+    /// `DUST_LIFE` of the clock. A pure function of `t`; none at the end.
+    #[must_use]
+    pub fn dust_at(&self, t: f32) -> Vec<Puff> {
+        if t >= 1.0 {
+            return Vec::new();
+        }
+        self.stages
+            .iter()
+            .zip(&self.loaded)
+            .filter_map(|(&stage, &seat)| {
+                let landed = self.window(stage).1;
+                let age = (t - landed) / DUST_LIFE;
+                (t >= landed && age < 1.0).then_some(Puff { at: seat, age })
+            })
+            .collect()
+    }
+}
+
+/// What to draw while a part is being replaced by a new one (a new material
+/// or size) at progress `u` of the swap, 0 to 1.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Swap {
+    /// The old part is drawn at its seat.
+    pub old_visible: bool,
+    /// The new part, arriving from above its seat.
+    pub new_pose: PartPose,
+}
+
+/// The part-swap rule: the old part stays until the new one seats.
+#[must_use]
+pub fn swap_at(seat: [f32; 3], drop_height: f32, u: f32) -> Swap {
+    if u >= 1.0 {
+        return Swap {
+            old_visible: false,
+            new_pose: PartPose::Seated(seat),
+        };
+    }
+    let u = u.max(0.0);
+    Swap {
+        old_visible: true,
+        new_pose: PartPose::Moving([seat[0], seat[1] + drop_height * offset(u), seat[2]]),
     }
 }
 
@@ -327,6 +388,71 @@ mod tests {
         assert!(plan.scaffolding_visible(0.5, false));
         assert!(!plan.scaffolding_visible(0.5, true));
         assert!(!plan.scaffolding_visible(1.0, false));
+    }
+
+    /// The skill's seek test: pause at a quarter, halfway and one frame
+    /// before the end, at 30 and 60 fps. Playing there frame by frame and
+    /// jumping there give the same picture.
+    #[test]
+    fn seek_test_at_the_fixed_times() {
+        let plan = BuildPlan::new(&rocket());
+        for fps in [30.0f32, 60.0] {
+            let frames = (2.0 * fps) as usize; // a two-second build
+            for target in [0.25f32, 0.5, 1.0 - 1.0 / frames as f32] {
+                let mut played = Player::new(false);
+                let mut f = 0;
+                while (f as f32) / (frames as f32) < target {
+                    f += 1;
+                    played.advance(&plan, f as f32 / frames as f32);
+                }
+                let mut sought = Player::new(false);
+                sought.seek(played.t);
+                assert_eq!(
+                    plan.pose_at(played.t),
+                    plan.pose_at(sought.t),
+                    "{fps} fps at {target}"
+                );
+                assert_eq!(plan.dust_at(played.t), plan.dust_at(sought.t));
+            }
+        }
+    }
+
+    #[test]
+    fn dust_comes_after_a_landing_and_is_gone_at_the_end() {
+        let plan = BuildPlan::new(&rocket());
+        assert!(plan.dust_at(0.0).is_empty());
+        let first_landing = plan.marks()[0];
+        let just_after = plan.dust_at(first_landing + 0.01);
+        assert_eq!(just_after.len(), 1, "the engine's puff");
+        assert!(plan.dust_at(first_landing + DUST_LIFE + 0.001).is_empty());
+        assert!(plan.dust_at(1.0).is_empty());
+        for p in plan.dust_at(0.6) {
+            assert!((0.0..1.0).contains(&p.age));
+        }
+    }
+
+    #[test]
+    fn a_swapped_part_never_leaves_a_hole() {
+        let seat = [0.0, 2.0, 0.0];
+        for i in 0..=100 {
+            let u = i as f32 / 100.0;
+            let s = swap_at(seat, 2.0, u);
+            let new_seated = matches!(s.new_pose, PartPose::Seated(_));
+            assert!(s.old_visible || new_seated, "hole at u={u}");
+            if let PartPose::Moving(p) = s.new_pose {
+                assert!(
+                    p[1] >= seat[1],
+                    "the new part passes into the old one at u={u}"
+                );
+            }
+        }
+        assert_eq!(
+            swap_at(seat, 2.0, 1.0),
+            Swap {
+                old_visible: false,
+                new_pose: PartPose::Seated(seat)
+            }
+        );
     }
 
     #[test]
