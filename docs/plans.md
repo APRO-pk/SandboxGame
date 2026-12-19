@@ -3,8 +3,12 @@
 - [Sandbox build plan: desktop only](https://claude.ai/artifact/3XrXdeGn8V9BvXR5TwzSGR): seven phases with a gate at the end of each; the pilot starts after week 30.
 - [Sandbox implementation plan: 3D, glass HUD and pixel art](https://claude.ai/artifact/CoruESqq8jvdQq8BkDdn6a): how the three visual systems are built across the same phases.
 
-Both follow the product spec, *Sandbox concept: a physics and chemistry creation game*,
-and the stack proposal, *Sandbox stack: Rust core, Tauri shell, built to be fast*.
+Both follow the product spec, [Sandbox concept: a physics and chemistry creation game](spec/concept.md),
+and the stack proposal, [Sandbox stack: Rust core, Tauri shell, built to be fast](spec/stack.md).
+
+Two points in those documents are superseded by the plans: the concept doc's "browser
+first" (the product is desktop only), and its determinism plan of one WebAssembly build
+as the reference (the Windows x64 build is the reference, checked by CI on four runners).
 
 ## Phase 0 checklist
 

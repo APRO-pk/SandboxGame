@@ -5,6 +5,7 @@ and experiments that follow real laws, set their own goals or take a teacher's, 
 every run can be replayed and marked. Desktop only: a Rust simulation core, a native
 wgpu renderer and a Tauri 2 shell.
 
+Product spec: [docs/spec/concept.md](docs/spec/concept.md). Stack: [docs/spec/stack.md](docs/spec/stack.md).
 Plans and the phase 0 checklist: [docs/plans.md](docs/plans.md).
 
 ## Layout
