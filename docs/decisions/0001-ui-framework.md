@@ -21,7 +21,7 @@ Keep Svelte unless the spike shows one of these:
 
 - Rust types shared through `ts-rs` or `specta` are awkward enough that Leptos would
   remove real work.
-- Panel updates at 30 Hz cost more than 1 ms a frame on the weakest lab PC.
+- Panel updates at 30 Hz cost more than 1 ms a frame on the reference PC.
 - Right-to-left Urdu layout needs workarounds that another framework avoids.
 
 ## Alternatives

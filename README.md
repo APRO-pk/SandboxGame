@@ -22,9 +22,9 @@ crates/
 apps/desktop/
   src-tauri/  Tauri 2 shell
   ui/         glass HUD panels (Svelte 5, TypeScript)
-tools/        depcheck, lab survey, pixelcore toolchain, tablegen, replaycheck
+tools/        depcheck, pixelcore toolchain, tablegen, replaycheck
 assets/       colour tokens, HUD test scenes
-docs/         plans, art bible, lab survey, decisions, owners
+docs/         plans, reference PC, art bible, decisions, owners
 ```
 
 The simulation crates (`core`, `orbits`, `chem`, `formats`) may not depend on Tauri,

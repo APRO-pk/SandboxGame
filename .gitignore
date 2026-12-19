@@ -4,5 +4,4 @@ apps/desktop/ui/dist/
 apps/desktop/src-tauri/gen/
 *.log
 .DS_Store
-lab-survey-*.csv
 apps/desktop/ui/src/glass/tokens.css

@@ -13,8 +13,9 @@ as the reference (the Windows x64 build is the reference, checked by CI on four 
 ## Release rule
 
 Nothing is deployed to Bahria or anywhere else until the whole spec is built: version 1,
-version 2 and the dream list. Until then only the team tests the app, on a reference PC
-that matches the weakest lab machine; no students or teachers try unfinished builds.
+version 2 and the dream list. Until then only the team tests the app, on a [reference PC](reference-pc.md) set up
+from the spec's hardware floor; no lab survey is run, and no students or teachers try
+unfinished builds.
 This overrides the concept doc's advice to ship the first playable first.
 
 | Phase | What | Rough length |
@@ -37,7 +38,7 @@ This overrides the concept doc's advice to ship the first playable first.
 | Simulation crates never depend on Tauri, wgpu or network crates | `tools/depcheck.sh`, run in CI | Done |
 | CI on Windows x64, macOS ARM, macOS x64 and Linux x64 with tests, clippy and benchmarks | `.github/workflows/ci.yml` | Done; green on all four is the gate |
 | Clippy bans platform maths, the wall clock and hash maps in the simulation crates | `crates/*/clippy.toml`, `crates/core/src/det_math.rs` | Done |
-| Lab hardware survey | `tools/lab-survey/survey.ps1`, `docs/lab-survey.md` | Script ready; not run on the lab PCs yet |
+| Reference PC from the spec's hardware floor (no lab survey) | `docs/reference-pc.md` | Specified; the machine is not set up yet |
 | UI framework set up for the first choice | `apps/desktop/ui` (Svelte 5, TypeScript), `docs/decisions/0001-ui-framework.md` | Done; final decision after the spike |
 | Owners named | `docs/OWNERS.md` | Not assigned yet |
 | Art bible with five reference frames and what is banned | `docs/art/ART_BIBLE.md` | Written; images come in phases 1 to 3 |
