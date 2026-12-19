@@ -11,6 +11,7 @@ members = [
     "apps/desktop/src-tauri",
     "tools/tablegen",
     "tools/replaycheck",
+    "spikes/physics",
 ]
 
 [workspace.package]
