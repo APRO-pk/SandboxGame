@@ -1,8 +1,14 @@
 name: CI
 
+# A private repository pays for Actions minutes, and GitHub bills macOS at
+# 10x and Windows at 2x Linux. So the full app is built and linted on Linux
+# and Windows (the reference platform), while the Macs run only what has to be
+# checked on their own CPUs: the simulation tests and the replays.
 on:
   push:
+    paths-ignore: ['docs/**', '**/*.md']
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -23,11 +29,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # app: build and test the desktop app and its panels too.
         include:
-          - { name: Windows x64, os: windows-latest }
-          - { name: macOS ARM, os: macos-latest }
-          - { name: macOS x64, os: macos-15-intel }
-          - { name: Linux x64, os: ubuntu-24.04 }
+          - { name: Windows x64, os: windows-latest, app: true }
+          - { name: macOS ARM, os: macos-latest, app: false }
+          - { name: macOS x64, os: macos-15-intel, app: false }
+          - { name: Linux x64, os: ubuntu-24.04, app: true }
     defaults:
       run:
         shell: bash
@@ -56,12 +63,14 @@ jobs:
       - uses: Swatinem/rust-cache@v2
 
       - uses: actions/setup-node@v4
+        if: matrix.app
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: apps/desktop/ui/package-lock.json
 
       - name: Panel UI (Tauri needs its built files)
+        if: matrix.app
         working-directory: apps/desktop/ui
         run: |
           npm ci
@@ -77,16 +86,24 @@ jobs:
         run: tools/depcheck.sh
 
       - name: Clippy (determinism rules in the simulation crates)
+        if: matrix.app
         run: cargo clippy --workspace --all-targets -- -D warnings
 
       - name: Tests
+        if: matrix.app
         run: cargo test --workspace
 
+      - name: Simulation tests (this CPU)
+        if: '!matrix.app'
+        run: cargo test -p sandbox-core -p sandbox-orbits -p sandbox-chem -p sandbox-formats
+
       - name: Benchmarks compile
+        if: runner.os == 'Linux'
         run: cargo bench --workspace --no-run
 
       # Short criterion runs, then a check against crates/core/benches/budgets.json.
       - name: Simulation stays inside its budgets
+        if: runner.os == 'Linux'
         run: |
           cargo bench -p sandbox-core --bench flight -- --warm-up-time 1 --measurement-time 3
           cargo run -q -p benchbudget -- crates/core/benches/budgets.json
@@ -133,22 +150,13 @@ jobs:
           name: glass-test-results
           path: apps/desktop/ui/test-results
 
-  # A replay recorded on one OS is re-run by the server binary on every other OS.
+  # The four replays (one recorded on each OS) are re-run on Linux. Every OS
+  # has already re-run the golden Linux replay above, so a difference in
+  # either direction fails CI.
   cross-replay:
-    name: Replays from every OS verify on ${{ matrix.name }}
+    name: Replays from every OS verify
     needs: build
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: Windows x64, os: windows-latest }
-          - { name: macOS ARM, os: macos-latest }
-          - { name: macOS x64, os: macos-15-intel }
-          - { name: Linux x64, os: ubuntu-24.04 }
-    defaults:
-      run:
-        shell: bash
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Rust toolchain
