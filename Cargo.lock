@@ -3422,6 +3422,7 @@ dependencies = [
  "sandbox-core",
  "sandbox-formats",
  "serde_json",
+ "stats_alloc",
 ]
 
 [[package]]

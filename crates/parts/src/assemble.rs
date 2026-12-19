@@ -6,12 +6,22 @@
 //! points down the tree from the root.
 //!
 //! What the file does not say, the materials and simple shapes fill in:
-//! - Walls are `max(2 mm, 0.6 % of the radius)` thick.
-//! - A wall carries `yield * wall area` in compression and
-//!   `yield * pi * r^2 * t` in bending.
+//! - Walls are `max(2 mm, 0.3 % of the radius)` thick. A tank weighs twice
+//!   its shell (domes, insulation, baffles) and is kept at 3 bar, which
+//!   adds `p * pi * r^2` to what it carries in compression and
+//!   `p * pi * r^3 / 2` in bending: the pressure holds the thin wall out,
+//!   as on real rockets.
+//! - A wall carries `stress * wall area` in compression and
+//!   `stress * pi * r^2 * t` in bending, where the stress is the lower of
+//!   the metal's yield and the thin-wall buckling stress
+//!   `gamma * 0.605 * E * t / r`, with NASA SP-8007's knockdown
+//!   `gamma = 1 - 0.901 * (1 - exp(-sqrt(r / t) / 16))` for real,
+//!   imperfect shells.
 //! - Engines take their mass flow and thrust from the propellant tables:
 //!   `mdot = Pc * At / c*`, `F_vac = mdot * Isp_vac * g0`, exit area
-//!   `At * area_ratio`. Their mounts are built for three times full thrust.
+//!   `At * area_ratio`. Their thrust structure is built for six times full
+//!   thrust; an engine mounted under a wider part also gets a skirt of that
+//!   part's width (the interstage), which carries the stack above.
 
 use crate::materials::{Material, material, propellant};
 use sandbox_chem::{ChemError, STANDARD_GRAVITY, Tables};
@@ -24,7 +34,11 @@ pub const GIMBAL_RAD: f64 = 5.0 * core::f64::consts::PI / 180.0;
 /// Tanks are filled to 95 % of their volume; the rest is gas space.
 pub const ULLAGE: f64 = 0.95;
 const MIN_WALL_M: f64 = 0.002;
-const WALL_PER_RADIUS: f64 = 0.006;
+const WALL_PER_RADIUS: f64 = 0.003;
+/// Domes, insulation, baffles and fittings double a tank shell's mass.
+const TANK_MASS_FACTOR: f64 = 2.0;
+/// Tanks are kept pressurised, which stiffens their walls, Pa (3 bar).
+pub const TANK_PRESSURE_PA: f64 = 300_000.0;
 const DECOUPLER_LENGTH_M: f64 = 0.4;
 const DECOUPLER_WALL_M: f64 = 0.008;
 const DECOUPLER_MECHANISM_KG: f64 = 50.0;
@@ -143,13 +157,19 @@ fn place(craft: &CraftFile) -> (Vec<Placed>, Vec<Vec<usize>>) {
     (placed, bodies_of)
 }
 
+/// The stress a thin round wall fails at: yield, or buckling if lower, Pa.
+#[must_use]
+pub fn wall_stress_pa(m: &Material, radius: f64, t: f64) -> f64 {
+    let gamma = 1.0 - 0.901 * (1.0 - det_math::exp(-(radius / t).sqrt() / 16.0));
+    let buckling = gamma * 0.605 * m.youngs_pa * t / radius;
+    m.yield_pa.min(buckling)
+}
+
 /// Compression and bending a thin round wall carries, N and N m.
 fn shell(m: &Material, radius: f64, t: f64) -> (f64, f64) {
     let pi = core::f64::consts::PI;
-    (
-        m.yield_pa * 2.0 * pi * radius * t,
-        m.yield_pa * pi * radius * radius * t,
-    )
+    let s = wall_stress_pa(m, radius, t);
+    (s * 2.0 * pi * radius * t, s * pi * radius * radius * t)
 }
 
 /// Builds the bodies for a craft.
@@ -199,6 +219,17 @@ pub fn assemble(craft: &CraftFile, tables: &Tables) -> Result<Assembly, Assemble
                 let exit_area = throat_area_m2 * area_ratio;
                 let exit_r = (exit_area / pi).sqrt();
                 let length = 1.0 + 3.0 * exit_r;
+                // Mounted under a wider part, the engine sits in a skirt of
+                // that part's width (an interstage), which carries the stack.
+                let (mut axial, mut bend) = (6.0 * thrust, 6.0 * thrust * exit_r);
+                if let Some(parent) = pl.parent_body {
+                    let r: f64 = bodies.get(parent).map_or(0.0, |b: &Body| b.radius_m);
+                    if r > exit_r {
+                        let (a, b) = shell(m, r, wall_m(r));
+                        axial = axial.max(a);
+                        bend = bend.max(b);
+                    }
+                }
                 Body {
                     radius_m: exit_r,
                     length_m: length,
@@ -211,8 +242,8 @@ pub fn assemble(craft: &CraftFile, tables: &Tables) -> Result<Assembly, Assemble
                     }),
                     // A bell: a bit over half its bounding box.
                     side_area_m2: TUBE_LIFT_FACTOR * 2.0 * exit_r * length * 0.6,
-                    axial_strength_n: 3.0 * thrust,
-                    bend_strength_nm: 3.0 * thrust * exit_r,
+                    axial_strength_n: axial,
+                    bend_strength_nm: bend,
                     cost: dry_mass_kg * m.cost_per_kg + thrust * ENGINE_COST_PER_N,
                     ..body(BodyKind::Engine, format!("Engine ({pair})"))
                 }
@@ -226,9 +257,11 @@ pub fn assemble(craft: &CraftFile, tables: &Tables) -> Result<Assembly, Assemble
                 let prop = propellant(pair).ok_or(AssembleError::UnknownPropellant { part: i })?;
                 let t = wall_m(*radius_m);
                 let wall_area = 2.0 * pi * radius_m * length_m + 2.0 * pi * radius_m * radius_m;
-                let dry = wall_area * t * m.density_kg_m3;
+                let dry = wall_area * t * m.density_kg_m3 * TANK_MASS_FACTOR;
                 let cap = pi * radius_m * radius_m * length_m * prop.bulk_density_kg_m3() * ULLAGE;
                 let (axial, bend) = shell(m, *radius_m, t);
+                let axial = axial + TANK_PRESSURE_PA * pi * radius_m * radius_m;
+                let bend = bend + TANK_PRESSURE_PA * pi * radius_m * radius_m * radius_m * 0.5;
                 Body {
                     radius_m: *radius_m,
                     length_m: *length_m,

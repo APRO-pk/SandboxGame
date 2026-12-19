@@ -7,6 +7,7 @@
 
 pub mod atmosphere;
 pub mod det_math;
+pub mod flight;
 pub mod hash;
 pub mod replay;
 pub mod rng;

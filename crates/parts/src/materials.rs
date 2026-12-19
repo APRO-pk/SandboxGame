@@ -16,6 +16,8 @@ pub struct Material {
     pub yield_pa: f64,
     pub melting_k: f64,
     pub cost_per_kg: f64,
+    /// Young's modulus, Pa: how stiff it is, which sets when a thin wall buckles.
+    pub youngs_pa: f64,
 }
 
 /// The six materials a craft file can name, in `formats::craft::MATERIALS` order.
@@ -27,6 +29,7 @@ pub const MATERIALS: [Material; 6] = [
         yield_pa: 276e6,
         melting_k: 933.0,
         cost_per_kg: 4.0,
+        youngs_pa: 69e9,
     },
     Material {
         id: "steel",
@@ -35,6 +38,7 @@ pub const MATERIALS: [Material; 6] = [
         yield_pa: 350e6,
         melting_k: 1_700.0,
         cost_per_kg: 1.0,
+        youngs_pa: 200e9,
     },
     Material {
         id: "titanium",
@@ -43,6 +47,7 @@ pub const MATERIALS: [Material; 6] = [
         yield_pa: 880e6,
         melting_k: 1_941.0,
         cost_per_kg: 30.0,
+        youngs_pa: 114e9,
     },
     Material {
         id: "composite",
@@ -51,6 +56,7 @@ pub const MATERIALS: [Material; 6] = [
         yield_pa: 600e6,
         melting_k: 450.0,
         cost_per_kg: 20.0,
+        youngs_pa: 70e9,
     },
     Material {
         id: "ceramic_tile",
@@ -59,6 +65,7 @@ pub const MATERIALS: [Material; 6] = [
         yield_pa: 0.0,
         melting_k: 1_900.0,
         cost_per_kg: 40.0,
+        youngs_pa: 0.0,
     },
     Material {
         id: "ablative",
@@ -67,6 +74,7 @@ pub const MATERIALS: [Material; 6] = [
         yield_pa: 0.0,
         melting_k: 3_000.0,
         cost_per_kg: 25.0,
+        youngs_pa: 0.0,
     },
 ];
 

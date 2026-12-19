@@ -74,6 +74,17 @@ pub struct Body {
 }
 
 impl Body {
+    /// Silhouette seen from the side, m^2.
+    #[must_use]
+    pub fn planform_m2(&self) -> f64 {
+        match self.kind {
+            BodyKind::NoseCone => self.radius_m * self.length_m,
+            // A fin's radius is its span and its length its root chord.
+            BodyKind::Fin => 0.75 * self.radius_m * self.length_m,
+            _ => 2.0 * self.radius_m * self.length_m,
+        }
+    }
+
     #[must_use]
     pub fn mass_kg(&self) -> f64 {
         self.dry_kg + self.propellant_kg
@@ -96,6 +107,10 @@ pub struct Balance {
     /// Largest cross-section, m^2: the drag reference area.
     pub reference_area_m2: f64,
     pub side_area_m2: f64,
+    /// Silhouette seen from the side, m^2, and its centre along the axis:
+    /// what crossflow drag pushes on at large angles.
+    pub planform_m2: f64,
+    pub planform_y_m: f64,
     /// Moment of inertia about the centre of mass, across the axis, kg m^2.
     pub inertia_kg_m2: f64,
     /// Lowest and highest point of the attached parts, m.
@@ -236,6 +251,7 @@ impl Vehicle {
         };
         let mut moment = 0.0;
         let mut area_moment = 0.0;
+        let mut plan_moment = 0.0;
         let mut top_kind = None;
         for (body, _) in self.bodies.iter().zip(attached).filter(|(_, a)| **a) {
             let m = body.mass_kg();
@@ -243,6 +259,9 @@ impl Vehicle {
             moment += m * body.y();
             b.side_area_m2 += body.side_area_m2;
             area_moment += body.side_area_m2 * body.y();
+            let plan = body.planform_m2();
+            b.planform_m2 += plan;
+            plan_moment += plan * body.y();
             let cross = core::f64::consts::PI * body.radius_m * body.radius_m;
             if body.kind != BodyKind::Fin && cross > b.reference_area_m2 {
                 b.reference_area_m2 = cross;
@@ -263,6 +282,9 @@ impl Vehicle {
         }
         if b.side_area_m2 > 0.0 {
             b.cop_y_m = area_moment / b.side_area_m2;
+        }
+        if b.planform_m2 > 0.0 {
+            b.planform_y_m = plan_moment / b.planform_m2;
         }
         b.pointed = top_kind == Some(BodyKind::NoseCone);
         for (body, _) in self.bodies.iter().zip(attached).filter(|(_, a)| **a) {

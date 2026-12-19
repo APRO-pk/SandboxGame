@@ -280,10 +280,11 @@ pub fn sounding_rocket() -> CraftFile {
             *area_ratio = 10.0;
         }
     });
-    // A third full: a full tank would climb thousands of kilometres.
+    // 15 % full: straight up, that peaks near 200 km. A full tank would
+    // climb past 1,000 km and break up on the way back into the air.
     let t = s.up("tank_medium", |k| {
         if let PartKind::Tank { fill, .. } = k {
-            *fill = 0.3;
+            *fill = 0.15;
         }
     });
     s.up("probe_core", keep);
