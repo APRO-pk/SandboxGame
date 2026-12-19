@@ -71,15 +71,21 @@ jobs:
       - name: Benchmarks compile
         run: cargo bench --workspace --no-run
 
+      # Short criterion runs, then a check against crates/core/benches/budgets.json.
+      - name: Simulation stays inside its budgets
+        run: |
+          cargo bench -p sandbox-core --bench flight -- --warm-up-time 1 --measurement-time 3
+          cargo run -q -p benchbudget -- crates/core/benches/budgets.json
+
       # Every runner re-runs the golden replay recorded on Linux. The pinned
       # hash test in sandbox-core checks the same thing from inside the tests.
       - name: Golden replay verifies on this OS
         run: cargo run -q -p sandbox-server -- verify assets/replays/golden_ascent.json
 
-      # Each runner records its own replay with its own seed, for the
+      # Each runner records its own flight to orbit with its own seed, for the
       # cross-OS job below.
       - name: Record a replay on this OS
-        run: cargo run -q -p replaycheck -- record "replay-${{ runner.os }}-${{ runner.arch }}.json" ${{ strategy.job-index }}1a2b 12000
+        run: cargo run -q -p replaycheck -- record "replay-${{ runner.os }}-${{ runner.arch }}.json" ${{ strategy.job-index }}1a2b 40000
 
       - uses: actions/upload-artifact@v4
         with:

@@ -12,9 +12,14 @@ libm.workspace = true
 
 [dev-dependencies]
 criterion.workspace = true
+stats_alloc = "0.1"
 
 [[bench]]
 name = "det_math"
+harness = false
+
+[[bench]]
+name = "flight"
 harness = false
 
 [lints]

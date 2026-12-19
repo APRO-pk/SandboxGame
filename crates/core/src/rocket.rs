@@ -241,27 +241,107 @@ impl World {
     }
 }
 
-/// The scripted ascent the spike and CI fly: full throttle, a gravity turn
-/// from 10 s, staging when the first stage runs dry, a coast, then the upper stage.
+/// The orbit the scripted flight aims for: 300 km, circular.
+pub const TARGET_ALTITUDE_M: f64 = 300_000.0;
+
+impl World {
+    /// Lowest and highest altitude of the current orbit, m, or `None` if the
+    /// craft is on an escape path. Two-body, around Earth's centre.
+    #[must_use]
+    pub fn apsides_altitude_m(&self) -> Option<(f64, f64)> {
+        let r = self.position.length();
+        let v2 = self.velocity.dot(self.velocity);
+        let energy = v2 * 0.5 - EARTH_MU / r;
+        if energy >= 0.0 {
+            return None;
+        }
+        let a = -EARTH_MU / (2.0 * energy);
+        let h = self.position.cross(self.velocity).length();
+        let e2 = 1.0 + 2.0 * energy * h * h / (EARTH_MU * EARTH_MU);
+        let e = e2.max(0.0).sqrt();
+        Some((
+            a * (1.0 - e) - EARTH_RADIUS_M,
+            a * (1.0 + e) - EARTH_RADIUS_M,
+        ))
+    }
+
+    /// Vertical speed, m/s: positive going up.
+    #[must_use]
+    pub fn vertical_speed_m_s(&self) -> f64 {
+        self.velocity.dot(self.position.normalized())
+    }
+}
+
+/// The scripted flight the app and CI fly, from the pad to a 300 km orbit.
+/// It reads only the world, so a replay of its inputs is the same flight.
+///
+/// 1. Ten seconds straight up, then a gravity turn on the first stage.
+/// 2. Stage when the first stage runs dry.
+/// 3. The upper stage holds a climb rate that eases into 300 km and burns
+///    until the low point of the orbit is within 10 km of the target.
+/// 4. Engines off: the craft coasts in orbit, and only burns again if its
+///    low point falls below 280 km.
 #[must_use]
 pub fn scripted_input(world: &World) -> Input {
-    let t = world.tick.0;
-    let pitch_mdeg = if t < 600 {
-        0
-    } else {
-        // Lean over 0.9 degrees a second up to 80 degrees from vertical.
-        (((t - 600) * 15) as i32).min(80_000)
+    let alt = world.altitude_m();
+    let deg = |d: f64| (d * 1000.0) as i32;
+    if world.active == 0 {
+        if world.stages[0].propellant_kg <= 0.0 {
+            return Input {
+                throttle: 0,
+                pitch_mdeg: world.input.pitch_mdeg,
+                stage: true,
+            };
+        }
+        let pitch = if world.tick.0 < 600 {
+            0.0
+        } else {
+            let u = ((alt - 1_000.0) / 60_000.0).clamp(0.0, 1.0);
+            75.0 * u.sqrt()
+        };
+        return Input {
+            throttle: 255,
+            pitch_mdeg: deg(pitch),
+            stage: false,
+        };
+    }
+    let Some((low, high)) = world.apsides_altitude_m() else {
+        return Input {
+            throttle: 0,
+            pitch_mdeg: deg(90.0),
+            stage: false,
+        };
     };
-    let first_empty = world.active == 0 && world.stages[0].propellant_kg <= 0.0;
-    let throttle = if world.active == 1 && t < 9_000 {
-        0
-    } else {
-        255
+    let climb = world.vertical_speed_m_s();
+    let coast = Input {
+        throttle: 0,
+        pitch_mdeg: deg(90.0),
+        stage: false,
     };
+    // Hysteresis on the last input: a burn stops once the low point reaches
+    // 290 km, and a coasting craft only burns again if it falls below 280 km.
+    let burning = world.input.throttle > 0;
+    let floor = if burning { 10_000.0 } else { 20_000.0 };
+    if low >= TARGET_ALTITUDE_M - floor {
+        return coast;
+    }
+    if high < TARGET_ALTITUDE_M && alt < TARGET_ALTITUDE_M - 50_000.0 {
+        // Raise the high point, pitched 20 degrees above the horizon.
+        return Input {
+            throttle: 255,
+            pitch_mdeg: deg(70.0),
+            stage: false,
+        };
+    }
+    if climb > 30.0 {
+        return coast;
+    }
+    // Circularise near the high point, holding the climb rate at zero.
+    let tilt = (-climb * 0.5).clamp(-30.0, 30.0);
     Input {
-        throttle: if first_empty { 0 } else { throttle },
-        pitch_mdeg,
-        stage: first_empty,
+        throttle: 255,
+        pitch_mdeg: deg(90.0 - tilt),
+        stage: false,
     }
 }
 
@@ -276,6 +356,19 @@ mod tests {
             w.step(input);
         }
         w
+    }
+
+    #[test]
+    fn non_finite_state_fails_the_run() {
+        let mut w = World::test_rocket(1);
+        w.step(scripted_input(&w));
+        w.velocity = Vec3::new(f64::NAN, 0.0, 0.0);
+        w.step(scripted_input(&w));
+        assert_eq!(w.status, Status::Failed);
+        let h = w.state_hash();
+        w.step(scripted_input(&w));
+        assert_eq!(w.status, Status::Failed, "a failed run stays failed");
+        assert_ne!(h, w.state_hash(), "only the tick moves");
     }
 
     #[test]
@@ -295,24 +388,50 @@ mod tests {
         assert_ne!(fly(7, 2_000).state_hash(), fly(8, 2_000).state_hash());
     }
 
+    /// Ticks the golden flight runs: 11 minutes, ending in orbit.
+    pub const ORBIT_TICKS: u64 = 40_000;
+
+    #[test]
+    fn scripted_flight_reaches_a_300_km_orbit() {
+        let w = fly(0x5A4D_B0C5, ORBIT_TICKS);
+        assert_eq!(w.status, Status::Flying);
+        let (low, high) = w.apsides_altitude_m().expect("bound orbit");
+        assert!((285_000.0..=305_000.0).contains(&low), "low point {low}");
+        assert!((285_000.0..=305_000.0).contains(&high), "high point {high}");
+        assert_eq!(w.input.throttle, 0, "engines off in orbit");
+    }
+
+    #[test]
+    fn the_orbit_holds_for_two_full_orbits() {
+        // About 5,430 s an orbit at 300 km: run 11,000 s after reaching it.
+        let mut w = fly(0x5A4D_B0C5, ORBIT_TICKS);
+        let (mut lowest, mut highest) = (f64::MAX, f64::MIN);
+        for _ in 0..660_000 {
+            let i = scripted_input(&w);
+            w.step(i);
+            lowest = lowest.min(w.altitude_m());
+            highest = highest.max(w.altitude_m());
+        }
+        assert_eq!(w.status, Status::Flying);
+        assert!(
+            lowest > 285_000.0 && highest < 305_000.0,
+            "{lowest} to {highest}"
+        );
+    }
+
     /// The cross-platform check. CI runs this on Windows, macOS ARM, macOS
     /// Intel and Linux: if any of them computes a different bit anywhere in
-    /// 10,000 ticks, the hash differs and the test fails there.
+    /// the flight to orbit, the hash differs and the test fails there.
     #[test]
-    fn golden_hash_after_10000_ticks() {
-        let w = fly(0x5A4D_B0C5, 10_000);
-        assert_eq!(
-            w.status,
-            Status::Flying,
-            "the golden run must still be flying"
-        );
+    fn golden_hash_in_orbit() {
+        let w = fly(0x5A4D_B0C5, ORBIT_TICKS);
         assert_eq!(
             w.state_hash(),
-            GOLDEN_10000,
+            GOLDEN_ORBIT,
             "hash {:#018x}",
             w.state_hash()
         );
     }
 
-    const GOLDEN_10000: u64 = 0x6977_036e_0321_cb2b;
+    const GOLDEN_ORBIT: u64 = 0x575f_b5e6_aee6_c4c6;
 }

@@ -1,0 +1,15 @@
+[package]
+name = "benchbudget"
+description = "Fails when a criterion benchmark's mean is over its budget."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

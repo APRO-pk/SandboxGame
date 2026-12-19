@@ -14,7 +14,7 @@ fn main() -> ExitCode {
                 .get(2)
                 .and_then(|s| u64::from_str_radix(s.trim_start_matches("0x"), 16).ok())
                 .unwrap_or(0x5A4D_B0C5);
-            let ticks = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(10_000);
+            let ticks = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(40_000);
             let rec = record(seed, ticks, scripted_input);
             let file = ReplayFile::from_recording(&rec, env!("CARGO_PKG_VERSION"));
             if let Err(e) = std::fs::write(&args[1], file.to_json() + "\n") {

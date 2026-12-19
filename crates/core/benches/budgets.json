@@ -1,0 +1,7 @@
+{
+  "about": "Mean time budgets in nanoseconds, checked in CI by tools/benchbudget. Measured on the build container: rocket_step 52 ns, flight_to_orbit 2.5 ms. The 60 steps a second budget is 16.7 ms a step.",
+  "budgets_ns": {
+    "rocket_step": 2000,
+    "flight_to_orbit": 60000000
+  }
+}
