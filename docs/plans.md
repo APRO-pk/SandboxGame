@@ -1,6 +1,6 @@
 # Plans
 
-- [Sandbox build plan: desktop only](https://claude.ai/artifact/3XrXdeGn8V9BvXR5TwzSGR): seven phases with a gate at the end of each; the pilot starts after week 30.
+- [Sandbox build plan: desktop only](https://claude.ai/artifact/3XrXdeGn8V9BvXR5TwzSGR): nine phases with a gate at the end of each. Nothing is deployed until phase 8, after the whole spec is built.
 - [Sandbox implementation plan: 3D, glass HUD and pixel art](https://claude.ai/artifact/CoruESqq8jvdQq8BkDdn6a): how the three visual systems are built across the same phases.
 
 Both follow the product spec, [Sandbox concept: a physics and chemistry creation game](spec/concept.md),
@@ -9,6 +9,25 @@ and the stack proposal, [Sandbox stack: Rust core, Tauri shell, built to be fast
 Two points in those documents are superseded by the plans: the concept doc's "browser
 first" (the product is desktop only), and its determinism plan of one WebAssembly build
 as the reference (the Windows x64 build is the reference, checked by CI on four runners).
+
+## Release rule
+
+Nothing is deployed to Bahria or anywhere else until the whole spec is built: version 1,
+version 2 and the dream list. Until then only the team tests the app, on a reference PC
+that matches the weakest lab machine; no students or teachers try unfinished builds.
+This overrides the concept doc's advice to ship the first playable first.
+
+| Phase | What | Rough length |
+| --- | --- | --- |
+| 0 | Setup | 2 weeks |
+| 1 | Spike | 2 weeks |
+| 2 | Foundations | 6 weeks |
+| 3 | Core flight game | 10 weeks |
+| 4 | Classroom features | 6 weeks |
+| 5 | Version 1 | about 12 months |
+| 6 | Version 2 | about 16 months |
+| 7 | Dream list | no estimate until each item has had its own spike |
+| 8 | Release hardening and Bahria deployment | about 3 months, then one term |
 
 ## Phase 0 checklist
 
