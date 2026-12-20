@@ -540,16 +540,45 @@ impl Bench {
                 return;
             }
         }
+        // A warm gas stopped by a ceiling spreads out under it, so a plume
+        // that meets a can flows round its edge and cooler air comes in
+        // below to take its place.
+        let blocked = self
+            .at(x, y - 1)
+            .is_some_and(|u| get(self.cells[u].sp).phase != Phase::Gas);
+        if blocked && self.cells[k].t > 330.0 {
+            let d = if self.chance(0.5) { 1 } else { -1 };
+            let me = self.weight(&self.cells[k]);
+            if let Some(t) = self.at(x + d, y)
+                && get(self.cells[t].sp).phase == Phase::Gas
+                && self.weight(&self.cells[t]) > me
+                && self.cells[t].stamp != self.stamp()
+            {
+                self.swap(k, t);
+                return;
+            }
+        }
         // Diffusion: swap with a gas neighbour now and then; round a flame
         // the gas churns, which draws fresh air in.
+        // A cell stands for a pinch of gas, so a step jumps up to three
+        // cells through open gas: real gases mix far faster than one cell a
+        // tick would allow.
         if self.chance(if hot { 0.8 } else { 0.25 }) {
             let (dx, dy) = N4[self.below(4) as usize];
-            if let Some(t) = self.at(x + dx, y + dy) {
+            let reach = 1 + self.below(3) as isize;
+            let mut t = None;
+            for s in 1..=reach {
+                match self.at(x + dx * s, y + dy * s) {
+                    Some(j) if get(self.cells[j].sp).phase == Phase::Gas => t = Some(j),
+                    _ => break,
+                }
+            }
+            if let Some(t) = t {
                 let o = self.cells[t];
-                if get(o.sp).phase == Phase::Gas
-                    && o.sp != self.cells[k].sp
-                    && o.stamp != self.stamp()
-                {
+                let me = self.cells[k];
+                // Air that has lost its oxygen mixes with fresh air too.
+                let differs = o.sp != me.sp || (o.sp == AIR && o.o2.abs_diff(me.o2) > 20);
+                if differs && o.stamp != self.stamp() {
                     self.swap(k, t);
                 }
             }
@@ -736,7 +765,7 @@ impl Bench {
         const BOIL: f64 = 351.4;
         let heat = 38_560.0 * PACKET_MOL;
         let c = self.cells[k];
-        if (c.t - BOIL) * c.capacity() < heat || !self.chance(0.12) {
+        if (c.t - BOIL) * c.capacity() < heat || !self.chance(0.08) {
             return;
         }
         let (x, y) = ((k % W) as isize, (k / W) as isize);

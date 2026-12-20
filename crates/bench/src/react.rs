@@ -10,7 +10,7 @@
 //! runs short.
 
 use crate::species::{self as sp, AIR, PACKET_MOL, Phase, get};
-use crate::{Bench, CELL_WATER_MOL, Cell, N4, N8, W};
+use crate::{AIR_O2, Bench, CELL_WATER_MOL, Cell, N4, N8, W};
 use sandbox_chem::substances::{Database, R};
 use sandbox_core::det_math;
 
@@ -375,9 +375,16 @@ fn plan(b: &Bench, r: &Reaction, k: usize, order: usize) -> Option<Plan> {
     let mut part = None;
     if r.o2 > 0 {
         let mut need = r.o2;
+        // A flame draws air from further off: its hot plume rises and pulls
+        // fresh air in from the sides, faster than air mixes on its own.
+        let reach: isize = if matches!(r.rate, Rate::Ignites { .. }) {
+            7
+        } else {
+            4
+        };
         // Oxygen packets first, then air, nearest first.
         for pass in 0..2 {
-            for ring in 1..=4isize {
+            for ring in 1..=reach {
                 for dy in -ring..=ring {
                     for dx in -ring..=ring {
                         if need == 0 || (dx.abs() != ring && dy.abs() != ring) {
@@ -580,8 +587,31 @@ pub(crate) fn run(b: &mut Bench) {
             }
             let order = (b.tick as usize + x) % 8;
             let list = b.by_species[usize::from(sp)].clone();
+            // A fuel that can burn clean or dirty: in fresh air it burns
+            // clean (or waits a moment for more air); once the air all round
+            // has gone stale (a jar, a closed room) it burns dirty, making
+            // carbon monoxide or soot; in air staler still it goes out.
+            let burns = list
+                .iter()
+                .filter(|ri| matches!(b.reactions[**ri].rate, Rate::Ignites { .. }))
+                .count();
+            // Carbon monoxide from a dirty flame burns on only in fresh air.
+            let picky = burns > 1 || sp == sp::CO;
+            let air = if picky && hottest >= LOWEST_IGNITION {
+                air_o2(b, x, y)
+            } else {
+                u32::from(AIR_O2)
+            };
+            let mut nth = 0;
             for ri in list {
                 let r = &b.reactions[ri];
+                if picky && matches!(r.rate, Rate::Ignites { .. }) {
+                    nth += 1;
+                    let clean = nth == 1;
+                    if air < OUT_O2 || clean == (air < STALE_O2) {
+                        continue;
+                    }
+                }
                 let t = if matches!(r.rate, Rate::Ignites { .. }) {
                     hottest
                 } else {
@@ -616,6 +646,32 @@ pub(crate) fn run(b: &mut Bench) {
         }
     }
     electrolysis(b);
+}
+
+/// Air with under about 8 % oxygen (fresh air has 21 %) is stale: a flame
+/// in it burns dirty. (The mean takes in the flame's own spent air, so it
+/// reads lower than the air a little way off.)
+const STALE_O2: u32 = 80;
+/// Under about 4 %, a flame goes out.
+const OUT_O2: u32 = 40;
+/// Below every flame's ignition temperature there is nothing to check.
+const LOWEST_IGNITION: f64 = 600.0;
+
+/// The mean oxygen, per air cell, within 12 cells of (x, y), taking every
+/// other cell.
+fn air_o2(b: &Bench, x: usize, y: usize) -> u32 {
+    let (mut o2, mut n) = (0u32, 0u32);
+    for dy in (-12..=12isize).step_by(2) {
+        for dx in (-12..=12isize).step_by(2) {
+            if let Some(j) = b.at(x as isize + dx, y as isize + dy)
+                && b.cells[j].sp == AIR
+            {
+                o2 += u32::from(b.cells[j].o2);
+                n += 1;
+            }
+        }
+    }
+    o2.checked_div(n).unwrap_or(0)
 }
 
 /// With the power on, water next to the negative electrode gives hydrogen;

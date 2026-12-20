@@ -169,14 +169,18 @@ pub fn setup(id: &str, seed: u64) -> Option<(Bench, Instruments)> {
             }
         }
         "fuel_heat" => {
-            // A spirit burner under a can of water.
-            let can = Rect::new(130, floor - 90, 190, floor - 45);
+            // A spirit burner under a can of water on a tripod.
+            let can = Rect::new(130, floor - 120, 190, floor - 75);
             b.fill(Rect::new(130, can.y1 - 1, 190, can.y1), sp::STEEL);
             for y in can.y0..can.y1 {
                 b.set(can.x0, y, sp::STEEL);
                 b.set(can.x1 - 1, y, sp::STEEL);
             }
             b.fill(Rect::new(131, can.y0 + 8, 189, can.y1 - 1), sp::WATER);
+            // It stands on a tripod tall enough for air to reach the flame.
+            for x in [can.x0 + 2, can.x1 - 3] {
+                b.fill(Rect::new(x, can.y1, x + 1, floor), sp::STEEL);
+            }
             // A spirit burner: a dish of ethanol with a wick through its
             // glass lid.
             let burner = Rect::new(148, floor - 12, 172, floor);
