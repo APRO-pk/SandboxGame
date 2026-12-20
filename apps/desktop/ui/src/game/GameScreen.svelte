@@ -7,11 +7,13 @@
   import CareerPanel from './CareerPanel.svelte';
   import Codex from './Codex.svelte';
   import Program from './Program.svelte';
+  import CrewPanel from './CrewPanel.svelte';
+  import AgencyPanel from './AgencyPanel.svelte';
   import { call, type GameState } from '../world/bridge';
 
-  type Tab = 'challenges' | 'career' | 'codex' | 'program';
-  let { initialTab = 'challenges', fixture = null, roll = null, onerror, onplay = () => {}, onrun = () => {} }:
-    { initialTab?: Tab; fixture?: GameState | null; roll?: import('../world/bridge').RollView | null; onerror: (m: string) => void; onplay?: () => void; onrun?: () => void } = $props();
+  type Tab = 'challenges' | 'career' | 'codex' | 'program' | 'crew' | 'agency';
+  let { initialTab = 'challenges', fixture = null, roll = null, crewFixture = null, onerror, onplay = () => {}, onrun = () => {} }:
+    { initialTab?: Tab; fixture?: GameState | null; roll?: import('../world/bridge').RollView | null; crewFixture?: { list: import('../world/bridge').CrewRow[]; crew: import('../world/bridge').CrewState | null; agency: import('../world/bridge').AgencyState } | null; onerror: (m: string) => void; onplay?: () => void; onrun?: () => void } = $props();
 
   // svelte-ignore state_referenced_locally
   let tab = $state<Tab>(initialTab);
@@ -40,10 +42,16 @@
       <Button pressed={tab === 'career'} onclick={() => (tab = 'career')}>Career</Button>
       <Button pressed={tab === 'codex'} onclick={() => (tab = 'codex')}>Codex</Button>
       <Button pressed={tab === 'program'} onclick={() => (tab = 'program')}>Program</Button>
+      <Button pressed={tab === 'crew'} onclick={() => (tab = 'crew')}>Crew</Button>
+      <Button pressed={tab === 'agency'} onclick={() => (tab = 'agency')}>Agency</Button>
     </Toolbar>
     {#if game?.active}<span class="active">Flying: {game.active}</span>{/if}
   </div>
-  {#if game}
+  {#if tab === 'crew'}
+    <CrewPanel fixture={crewFixture} {onerror} />
+  {:else if tab === 'agency'}
+    <AgencyPanel fixture={crewFixture?.agency ?? null} {onerror} />
+  {:else if game}
     {#if tab === 'challenges'}
       <Challenges {game} {roll} {onerror}
         onplay={(form) => act(() => call('play_challenge', form), onplay)}

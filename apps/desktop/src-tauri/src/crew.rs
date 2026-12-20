@@ -599,7 +599,11 @@ mod fixture {
                     throttle: 255,
                     pitch_mdeg: n * 60,
                 },
-                &[],
+                if n == 5 {
+                    &[sandbox_class::crew::Command::Stage][..]
+                } else {
+                    &[]
+                },
             ));
         }
         l.sealed = 452;

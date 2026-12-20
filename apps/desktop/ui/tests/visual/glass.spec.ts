@@ -296,6 +296,18 @@ test('planet editor reads clearly', async ({ page }) => {
   await expect(page).toHaveScreenshot('worlds-planets.png', TEXT_HEAVY);
 });
 
+for (const [name, url, region] of [
+  ['crew-flight', 'tab=crew', 'Lockstep'],
+  ['crew-lobby', 'tab=crew&lobby=1', 'Start a crew flight'],
+  ['agency', 'tab=agency', 'Design reviews · 2'],
+] as const) {
+  test(`${name} reads clearly`, async ({ page }) => {
+    await page.goto(`/gallery.html?view=game&${url}`);
+    await expect(page.getByRole('region', { name: region })).toBeVisible();
+    await expect(page).toHaveScreenshot(`game-${name}.png`, TEXT_HEAVY);
+  });
+}
+
 test('game program text mode reads clearly', async ({ page }) => {
   await page.goto('/gallery.html?view=game&tab=program&mode=text');
   await expect(page.getByRole('region', { name: 'Program · text' })).toBeVisible();

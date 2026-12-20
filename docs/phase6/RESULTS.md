@@ -73,3 +73,51 @@ editor.
 seeds give over 40 different missions across five or more worlds; the daily
 seed depends only on the date; a rolled form is a valid mission. Visual test
 `game-roller`.
+
+## Crew multiplayer and mission control
+
+**Built:**
+
+- `crates/class/src/crew.rs`: deterministic lockstep. A turn is six ticks
+  (a tenth of a second). The **pilot** seals each turn with throttle and
+  pointing; the **engineer** (and the pilot) can fire the next stage or cut
+  the engines, landing on the next turn; **mission control**'s commands land
+  after a signal delay of up to 60 s; **observers** watch. Commands are
+  merged in any order to the same turn. Every computer replays the turns on
+  its own copy from the same seed and reports its world hash; the agreement
+  names any computer that has drifted.
+- **Server:** crews, members, turns, queued commands and hashes in SQLite;
+  routes under `/api/crew` and `/api/me/crews`.
+- **App:** **Game → Crew**. Start a crew flight with the builder's craft and
+  your gravity and air (you are the pilot), or join a classmate's in any
+  role. It shows the crew, the flight readings, turns sealed and replayed,
+  whether every computer is in step, and this computer's world hash.
+
+**Checked (the phase 6 check):** three computers over real HTTP fly 600
+turns with an engineer's stage and mission control's delayed cut; all three
+hashes match, the stage lands on the next turn and the cut 20 turns later; a
+computer reporting a wrong hash is named (`crates/server/tests/crew.rs`).
+Three copies of the app's own crew code against a real server agree turn
+for turn (`crew::tests`). Visual tests `game-crew-flight`, `game-crew-lobby`.
+
+**Not yet:** the crew flight shows readings, not the 3D view.
+
+## Roles and the classroom space agency
+
+**Built** (`crates/class/src/agency.rs`, server `/api/me/agency`,
+`/api/me/reviews`, `/api/reviews/{id}/sign`, teacher
+`/api/classes/{id}/agency`; app **Game → Agency**):
+
+- Four departments with role cards: Propulsion, Structures, Guidance and
+  Mission control. A student joins one.
+- **Design review:** send the builder's craft; everyone sees its fingerprint
+  so all sign the same design. Each department sees its own numbers worked
+  out from the craft (thrust over weight and speed change; mass, length over
+  width and parts; stability margin, nose cone and fins; cost and budget).
+- A design is **cleared to launch** only when every department with members
+  has signed; any refusal stops it and must give a reason someone can act
+  on. Signing again after a fix replaces the refusal.
+
+**Checked:** status logic (waiting, refused, cleared, re-signing), refusal
+reasons, evidence for the orbiter, and the full flow over HTTP. Visual test
+`game-agency`.

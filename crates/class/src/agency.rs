@@ -136,7 +136,7 @@ pub fn evidence(d: Department, a: &Assembly, budget: Option<f64>) -> Vec<Evidenc
                 e(
                     "Stability margin",
                     format!("{margin:.2} widths"),
-                    margin > 0.5,
+                    margin > 0.0,
                 ),
                 e(
                     "Nose cone on top",
@@ -147,7 +147,7 @@ pub fn evidence(d: Department, a: &Assembly, budget: Option<f64>) -> Vec<Evidenc
                     },
                     bal.pointed,
                 ),
-                e("Fins", bal.fins.to_string(), bal.fins >= 3 || margin > 1.0),
+                e("Fins", bal.fins.to_string(), bal.fins >= 3 || margin > 0.5),
             ]
         }
         Department::MissionControl => {

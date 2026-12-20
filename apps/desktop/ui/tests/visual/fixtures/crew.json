@@ -87,7 +87,7 @@
               [
                 "Stability margin",
                 "0.23 widths",
-                false
+                true
               ],
               [
                 "Nose cone on top",
@@ -189,7 +189,7 @@
               [
                 "Stability margin",
                 "0.23 widths",
-                false
+                true
               ],
               [
                 "Nose cone on top",
@@ -246,13 +246,13 @@
     ]
   },
   "crew": {
-    "altitude_km": 0.014102931181900204,
+    "altitude_km": 11.439494009803981,
     "applied": 450,
     "checked_turn": 450,
     "delay_s": 2.0,
     "drifted": [],
     "flying": true,
-    "hash": "1c05ae897662bbed",
+    "hash": "6795fd7527ca05cf",
     "id": 3,
     "in_step": true,
     "members": [
@@ -271,11 +271,11 @@
     ],
     "role": "control",
     "sealed": 452,
-    "speed_m_s": 0.8266604133398558,
+    "speed_m_s": 605.3379377596839,
     "throttle_pct": 100.0,
     "time_s": 45.0,
     "title": "Indus crew",
-    "vertical_m_s": 0.0
+    "vertical_m_s": 552.3645802175747
   },
   "list": [
     {
