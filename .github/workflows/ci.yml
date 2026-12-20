@@ -118,10 +118,15 @@ jobs:
       - name: Record a replay on this OS
         run: cargo run -q -p replaycheck -- record "replay-${{ runner.os }}-${{ runner.arch }}.json" ${{ strategy.job-index }}1a2b 40000
 
+      - name: Record every bench experiment on this OS
+        run: cargo run -q -p replaycheck -- bench "bench-${{ runner.os }}-${{ runner.arch }}.txt"
+
       - uses: actions/upload-artifact@v4
         with:
           name: replay-${{ strategy.job-index }}
-          path: replay-*.json
+          path: |
+            replay-*.json
+            bench-*.txt
 
   # The glass kit over the six HUD test frames: text
   # contrast with no blur, keyboard focus, and screenshots against the
@@ -172,3 +177,7 @@ jobs:
           ls replays
           test "$(ls replays/*.json | wc -l)" -eq 4
           cargo run -q -p sandbox-server -- verify replays/*.json
+      - name: Bench experiments from every OS match
+        run: |
+          test "$(ls replays/bench-*.txt | wc -l)" -eq 4
+          cargo run -q -p replaycheck -- bench-verify replays/bench-*.txt
