@@ -136,6 +136,41 @@ pub struct Debris {
     pub grounded: bool,
 }
 
+/// The rules a flight runs under: a mission's third slot. Each is a
+/// multiple of the real value, so 1 and 1 is the real Earth.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Laws {
+    pub gravity_scale: f64,
+    pub air_density_scale: f64,
+}
+
+impl Default for Laws {
+    fn default() -> Self {
+        Laws {
+            gravity_scale: 1.0,
+            air_density_scale: 1.0,
+        }
+    }
+}
+
+impl Laws {
+    /// Earth's gravitational parameter under these laws, m^3/s^2.
+    #[must_use]
+    pub fn mu(&self) -> f64 {
+        EARTH_MU * self.gravity_scale
+    }
+
+    /// The air at `altitude_m` under these laws: density and pressure
+    /// scale together, as if there were more or less of the same air.
+    #[must_use]
+    pub fn air(&self, altitude_m: f64) -> atmosphere::Air {
+        let mut a = atmosphere::air(altitude_m);
+        a.density_kg_m3 *= self.air_density_scale;
+        a.pressure_pa *= self.air_density_scale;
+        a
+    }
+}
+
 /// A flight: the craft and everything that changes as it flies.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Flight {
@@ -156,6 +191,7 @@ pub struct Flight {
     pub failure: Option<Failure>,
     pub readout: Readout,
     pub debris: Vec<Debris>,
+    pub laws: Laws,
     /// Centre of mass along the axis the position refers to, m.
     com_y_m: f64,
     /// All bodies, highest first: the order loads are summed in.
@@ -185,6 +221,12 @@ impl Flight {
     /// A craft standing on the pad, nothing fired.
     #[must_use]
     pub fn new(vehicle: Vehicle, seed: u64) -> Self {
+        Self::with_laws(vehicle, seed, Laws::default())
+    }
+
+    /// A craft standing on the pad, under a mission's laws.
+    #[must_use]
+    pub fn with_laws(vehicle: Vehicle, seed: u64, laws: Laws) -> Self {
         let n = vehicle.bodies.len();
         let attached = vec![true; n];
         let bal = vehicle.balance(&attached);
@@ -213,6 +255,7 @@ impl Flight {
             failure: None,
             readout: Readout::default(),
             debris: Vec::new(),
+            laws,
             com_y_m: bal.com_y_m,
             order,
             stations: vec![(0.0, 0.0); n],
@@ -255,15 +298,14 @@ impl Flight {
     #[must_use]
     pub fn apsides_altitude_m(&self) -> Option<(f64, f64)> {
         let r = self.position.length();
-        let energy = self.velocity.dot(self.velocity) * 0.5 - EARTH_MU / r;
+        let mu = self.laws.mu();
+        let energy = self.velocity.dot(self.velocity) * 0.5 - mu / r;
         if energy >= 0.0 {
             return None;
         }
-        let a = -EARTH_MU / (2.0 * energy);
+        let a = -mu / (2.0 * energy);
         let h = self.position.cross(self.velocity).length();
-        let e = (1.0 + 2.0 * energy * h * h / (EARTH_MU * EARTH_MU))
-            .max(0.0)
-            .sqrt();
+        let e = (1.0 + 2.0 * energy * h * h / (mu * mu)).max(0.0).sqrt();
         Some((
             a * (1.0 - e) - EARTH_RADIUS_M,
             a * (1.0 + e) - EARTH_RADIUS_M,
@@ -362,7 +404,7 @@ impl Flight {
         let r = self.position.length();
         let (up, east) = frame(self.position);
         let altitude = r - EARTH_RADIUS_M;
-        let air = atmosphere::air(altitude);
+        let air = self.laws.air(altitude);
         let thin = air.density_kg_m3 / SEA_LEVEL_DENSITY;
         let gust = self.rng.next_signed_unit() * GUST_M_S * thin;
         let air_velocity = self.velocity - east * gust;
@@ -456,7 +498,7 @@ impl Flight {
         }
         let spin_accel = (tau_ctrl + aero_torque) / inertia;
 
-        let weight = EARTH_MU / (r * r);
+        let weight = self.laws.mu() / (r * r);
         let push = d * thrust_n + drag + n * (normal_n + side_push);
         let felt = push * (1.0 / mass);
         let accel = felt - up * weight;
@@ -669,15 +711,16 @@ impl Flight {
     }
 
     fn step_debris(&mut self) {
+        let laws = self.laws;
         for p in &mut self.debris {
             if p.grounded {
                 continue;
             }
             let r = p.position.length();
             let up = p.position * (1.0 / r);
-            let air = atmosphere::air(r - EARTH_RADIUS_M);
+            let air = laws.air(r - EARTH_RADIUS_M);
             let speed = p.velocity.length();
-            let mut accel = up * (-EARTH_MU / (r * r));
+            let mut accel = up * (-laws.mu() / (r * r));
             if speed > 0.1 {
                 let drag = 0.5 * air.density_kg_m3 * speed * speed * 1.0 * p.area_m2;
                 accel += p.velocity * (-drag / (p.mass_kg * speed));
@@ -871,5 +914,36 @@ mod tests {
             f.state_hash()
         };
         assert_eq!(run(), run());
+    }
+
+    /// Weaker gravity or thinner air lets the same craft climb higher in
+    /// the same time; the real laws give the default flight exactly.
+    #[test]
+    fn laws_change_the_flight() {
+        let climb = |laws: Laws| {
+            let mut f = Flight::with_laws(two_stage(), 7, laws);
+            for _ in 0..1_800 {
+                let i = straight_up(&f);
+                f.step(i);
+            }
+            (f.altitude_m(), f.state_hash())
+        };
+        let real = climb(Laws::default());
+        let mut plain = Flight::new(two_stage(), 7);
+        for _ in 0..1_800 {
+            let i = straight_up(&plain);
+            plain.step(i);
+        }
+        assert_eq!(real.1, plain.state_hash());
+        let low_g = climb(Laws {
+            gravity_scale: 0.5,
+            ..Laws::default()
+        });
+        let thin = climb(Laws {
+            air_density_scale: 0.1,
+            ..Laws::default()
+        });
+        assert!(low_g.0 > real.0 * 1.1, "{} vs {}", low_g.0, real.0);
+        assert!(thin.0 > real.0, "{} vs {}", thin.0, real.0);
     }
 }

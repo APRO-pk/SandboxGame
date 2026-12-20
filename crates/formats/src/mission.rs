@@ -4,6 +4,7 @@
 //! rest valid.
 
 use crate::{FileKind, can_read};
+use sandbox_core::hash::StateHasher;
 use serde::{Deserialize, Serialize};
 
 pub const FORMAT: &str = "sandbox-mission";
@@ -27,6 +28,25 @@ pub struct MissionFile {
     /// Up to three hints, from a nudge to nearly the answer.
     #[serde(default)]
     pub hints: Vec<String>,
+    /// The last day to hand in, `YYYY-MM-DD`; `None` for no deadline.
+    #[serde(default)]
+    pub deadline: Option<String>,
+}
+
+/// Whether `d` looks like `YYYY-MM-DD` with a real month and day number.
+#[must_use]
+pub fn is_date(d: &str) -> bool {
+    let b = d.as_bytes();
+    if b.len() != 10 || b[4] != b'-' || b[7] != b'-' {
+        return false;
+    }
+    let digits = |r: core::ops::Range<usize>| b[r].iter().all(u8::is_ascii_digit);
+    if !(digits(0..4) && digits(5..7) && digits(8..10)) {
+        return false;
+    }
+    let month: u32 = d[5..7].parse().unwrap_or(0);
+    let day: u32 = d[8..10].parse().unwrap_or(0);
+    (1..=12).contains(&month) && (1..=31).contains(&day)
 }
 
 /// Slot 1: what the player makes.
@@ -46,6 +66,14 @@ pub struct Build {
     /// A craft to start from, by file name in the mission pack.
     #[serde(default)]
     pub start_craft: Option<String>,
+    /// Whether the autopilot button is offered. Off when flying by hand is
+    /// the point of the mission.
+    #[serde(default = "yes")]
+    pub allow_autopilot: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -130,6 +158,7 @@ pub enum MissionError {
     BadJudge,
     BadLimit,
     TooManyHints(usize),
+    BadDeadline,
 }
 
 impl core::fmt::Display for MissionError {
@@ -151,6 +180,7 @@ impl core::fmt::Display for MissionError {
             MissionError::BadJudge => write!(f, "a time limit must be positive"),
             MissionError::BadLimit => write!(f, "a mass limit or budget must be positive"),
             MissionError::TooManyHints(n) => write!(f, "{n} hints; a mission has at most three"),
+            MissionError::BadDeadline => write!(f, "the deadline must be a date like 2027-03-31"),
         }
     }
 }
@@ -218,12 +248,32 @@ impl MissionFile {
         if self.hints.len() > 3 {
             return Err(MissionError::TooManyHints(self.hints.len()));
         }
+        if self.deadline.as_deref().is_some_and(|d| !is_date(d)) {
+            return Err(MissionError::BadDeadline);
+        }
         Ok(())
     }
 
     #[must_use]
     pub fn to_json(&self) -> String {
         serde_json::to_string_pretty(self).unwrap_or_default()
+    }
+
+    /// Hash of everything that decides a result: the build rules, place,
+    /// laws, goal and judge. The title, brief, hints and deadline can be
+    /// reworded without making earlier runs belong to another mission.
+    #[must_use]
+    pub fn content_hash(&self) -> u64 {
+        let rules = (
+            &self.build,
+            &self.place,
+            &self.laws,
+            &self.goal,
+            &self.judge,
+        );
+        let mut h = StateHasher::default();
+        h.bytes(serde_json::to_string(&rules).unwrap_or_default().as_bytes());
+        h.finish()
     }
 }
 
@@ -263,6 +313,21 @@ mod tests {
     }
 
     #[test]
+    fn rewording_keeps_the_hash_and_rules_change_it() {
+        let m = MissionFile::parse(FIRST_ORBIT).unwrap();
+        let mut reworded = m.clone();
+        reworded.title = "Orbit, take two".into();
+        reworded.hints.clear();
+        reworded.deadline = Some("2027-03-31".into());
+        assert_eq!(reworded.content_hash(), m.content_hash());
+        let mut harder = m.clone();
+        harder.laws.gravity_scale = 1.5;
+        assert_ne!(harder.content_hash(), m.content_hash());
+        assert!(is_date("2027-03-31"));
+        assert!(!is_date("2027-13-01"));
+    }
+
+    #[test]
     fn refuses_what_it_should() {
         let m = MissionFile::parse(FIRST_ORBIT).unwrap();
         let check = |f: &dyn Fn(&mut MissionFile)| {
@@ -294,6 +359,10 @@ mod tests {
         assert_eq!(
             check(&|x| x.hints = vec!["a".into(); 4]),
             MissionError::TooManyHints(4)
+        );
+        assert_eq!(
+            check(&|x| x.deadline = Some("31/03/2027".into())),
+            MissionError::BadDeadline
         );
         assert_eq!(
             MissionFile::parse(&FIRST_ORBIT.replace("\"schema\": 1", "\"schema\": 3")),

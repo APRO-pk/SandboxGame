@@ -20,12 +20,12 @@ pub mod plan;
 pub mod recorder;
 
 use plan::{Plan, fly_plan, step_delta_v};
-use recorder::Recorder;
-use sandbox_core::flight::{AUTOPILOT_TARGET_M, Flight, Status, autopilot};
+use recorder::{RailsSpan, Recorder};
+use sandbox_core::flight::{AUTOPILOT_TARGET_M, Flight, Laws, Status, autopilot};
 use sandbox_core::rocket::{EARTH_RADIUS_M, Input};
 use sandbox_core::vehicle::Vehicle;
 use sandbox_core::{STEP_SECONDS, Tick};
-use sandbox_orbits::{EARTH_MU, Orbit};
+use sandbox_orbits::Orbit;
 
 /// The warp levels the player steps through.
 pub const WARP_LEVELS: [u32; 9] = [1, 2, 3, 4, 10, 100, 1_000, 10_000, 100_000];
@@ -61,10 +61,15 @@ pub enum Pilot {
 #[derive(Clone, Debug)]
 pub struct Session {
     pub flight: Flight,
+    pub seed: u64,
     start: Flight,
     pub recorder: Recorder,
     pub pilot: Pilot,
     pub plan: Option<Plan>,
+    /// The orbit the autopilot flies to, m above the surface.
+    pub autopilot_target_m: f64,
+    /// Ticks flown by the autopilot or the burn planner.
+    pub autopilot_ticks: u64,
     warp: u32,
     /// The orbit being followed and the tick it was taken from.
     rails: Option<(Orbit, u64)>,
@@ -74,15 +79,24 @@ pub struct Session {
 impl Session {
     #[must_use]
     pub fn new(vehicle: Vehicle, seed: u64) -> Self {
-        let flight = Flight::new(vehicle, seed);
+        Self::with_laws(vehicle, seed, Laws::default())
+    }
+
+    /// A session under a mission's laws.
+    #[must_use]
+    pub fn with_laws(vehicle: Vehicle, seed: u64, laws: Laws) -> Self {
+        let flight = Flight::with_laws(vehicle, seed, laws);
         let mut recorder = Recorder::default();
         recorder.after_step(&flight, false);
         Session {
+            seed,
             start: flight.clone(),
             flight,
             recorder,
             pilot: Pilot::Manual,
             plan: None,
+            autopilot_target_m: AUTOPILOT_TARGET_M,
+            autopilot_ticks: 0,
             warp: 1,
             rails: None,
             delivered_m_s: 0.0,
@@ -132,7 +146,7 @@ impl Session {
             return Err(WarpRefused::TooLow);
         }
         if self.rails.is_none() {
-            let orbit = Orbit::from_state(EARTH_MU, f.position, f.velocity, f.tick.seconds())
+            let orbit = Orbit::from_state(f.laws.mu(), f.position, f.velocity, f.tick.seconds())
                 .map_err(|_| WarpRefused::NotFlying)?;
             self.rails = Some((orbit, f.tick.0));
         }
@@ -174,7 +188,7 @@ impl Session {
     fn step(&mut self, manual: Input) {
         let input = match self.pilot {
             Pilot::Manual => manual,
-            Pilot::ToOrbit => autopilot(&self.flight, AUTOPILOT_TARGET_M),
+            Pilot::ToOrbit => autopilot(&self.flight, self.autopilot_target_m),
             Pilot::Plan => match self.plan {
                 Some(p) => {
                     let (input, left) = fly_plan(&self.flight, &p, self.delivered_m_s);
@@ -192,6 +206,9 @@ impl Session {
                 None => manual,
             },
         };
+        if self.pilot != Pilot::Manual {
+            self.autopilot_ticks += 1;
+        }
         let stage_before = self.flight.next_stage;
         self.recorder.input(self.flight.tick.0, input);
         self.flight.step(input);
@@ -287,8 +304,32 @@ fn jump(f: &mut Flight, orbit: &Orbit, to: u64) {
 /// Flies `recorder`'s inputs and rails jumps from `start` up to `tick`.
 #[must_use]
 pub fn replay(start: &Flight, recorder: &Recorder, tick: u64) -> Flight {
+    replay_observed(
+        start,
+        &recorder.inputs,
+        &recorder.rails,
+        tick,
+        |_| {},
+        |_, _, _| {},
+    )
+}
+
+/// [`replay`] from bare inputs and rails spans, calling `on_step` after each
+/// physics step and `on_rails` before each jump with the craft, the orbit it
+/// follows and the tick the jump ends at. The judge uses the calls to see
+/// every moment of a run, including the stretches skipped on rails.
+pub fn replay_observed(
+    start: &Flight,
+    inputs: &[(u64, Input)],
+    rails: &[RailsSpan],
+    tick: u64,
+    mut on_step: impl FnMut(&Flight),
+    mut on_rails: impl FnMut(&Flight, &Orbit, u64),
+) -> Flight {
     let mut f = start.clone();
-    let mut spans = recorder.rails.iter().peekable();
+    let mut spans = rails.iter().peekable();
+    let mut next_input = 0;
+    let mut input = Input::default();
     while f.tick.0 < tick {
         while spans.peek().is_some_and(|s| s.from < f.tick.0) {
             spans.next();
@@ -297,15 +338,23 @@ pub fn replay(start: &Flight, recorder: &Recorder, tick: u64) -> Flight {
             && span.from == f.tick.0
         {
             spans.next();
-            let Ok(orbit) = Orbit::from_state(EARTH_MU, f.position, f.velocity, f.tick.seconds())
+            let Ok(orbit) =
+                Orbit::from_state(f.laws.mu(), f.position, f.velocity, f.tick.seconds())
             else {
                 break;
             };
             board_rails(&mut f);
-            jump(&mut f, &orbit, span.to.min(tick));
+            let to = span.to.min(tick);
+            on_rails(&f, &orbit, to);
+            jump(&mut f, &orbit, to);
             continue;
         }
-        f.step(recorder.input_at(f.tick.0));
+        while next_input < inputs.len() && inputs[next_input].0 <= f.tick.0 {
+            input = inputs[next_input].1;
+            next_input += 1;
+        }
+        f.step(input);
+        on_step(&f);
     }
     f
 }

@@ -7,7 +7,9 @@
 
 pub mod craft;
 pub mod mission;
+pub mod pack;
 pub mod replay;
+pub mod run;
 
 /// The two fields every file starts with, read first to pick the reader.
 #[derive(serde::Deserialize)]
@@ -23,14 +25,16 @@ pub enum FileKind {
     Mission,
     Replay,
     Pack,
+    Run,
 }
 
 /// The newest schema version this build can read, per file kind.
 #[must_use]
 pub fn newest_schema(kind: FileKind) -> u32 {
     match kind {
-        FileKind::Replay | FileKind::Craft | FileKind::Mission => 1,
-        FileKind::Pack => 0,
+        FileKind::Replay | FileKind::Craft | FileKind::Mission | FileKind::Pack | FileKind::Run => {
+            1
+        }
     }
 }
 

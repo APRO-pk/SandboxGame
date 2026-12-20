@@ -6,7 +6,7 @@ use sandbox_core::flight::Flight;
 use sandbox_core::rocket::{EARTH_RADIUS_M, Input};
 use sandbox_core::vec3::Vec3;
 use sandbox_core::{Tick, det_math};
-use sandbox_orbits::{EARTH_MU, Orbit};
+use sandbox_orbits::Orbit;
 
 /// A planned burn.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -42,7 +42,7 @@ pub struct Prediction {
 /// The orbit the craft is on now, ignoring the air.
 #[must_use]
 pub fn current_orbit(f: &Flight) -> Option<Orbit> {
-    Orbit::from_state(EARTH_MU, f.position, f.velocity, f.tick.seconds()).ok()
+    Orbit::from_state(f.laws.mu(), f.position, f.velocity, f.tick.seconds()).ok()
 }
 
 /// Seconds until the orbit next reaches its high (`true`) or low point.
@@ -94,7 +94,7 @@ pub fn predict(f: &Flight, plan: &Plan) -> Option<Prediction> {
     };
     let (pro, out) = directions(r, v);
     let v2 = v + pro * plan.prograde_m_s + out * plan.radial_m_s;
-    let orbit = Orbit::from_state(EARTH_MU, r, v2, t).ok()?;
+    let orbit = Orbit::from_state(f.laws.mu(), r, v2, t).ok()?;
     let (lo, hi) = if orbit.is_hyperbolic() {
         let rp = orbit.a * (1.0 - orbit.e);
         (rp, f64::INFINITY)

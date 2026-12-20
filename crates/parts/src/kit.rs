@@ -166,6 +166,86 @@ pub fn kit_part(id: &str) -> Option<KitPart> {
     starter_kit().into_iter().find(|p| p.id == id)
 }
 
+/// Which starter-kit part a craft part is, if it is one. What the builder
+/// lets a player change is ignored: the material, a tank's propellant and
+/// fill, and an engine's nozzle area ratio. Anything else changed makes it
+/// a part the kit does not have.
+#[must_use]
+pub fn kit_id_of(part: &sandbox_formats::craft::Part) -> Option<&'static str> {
+    let same = |a: f64, b: f64| (a - b).abs() <= 1e-9 * a.abs().max(1.0);
+    starter_kit().into_iter().find_map(|k| {
+        let hit = match (&k.kind, &part.kind) {
+            (
+                PartKind::Engine {
+                    propellant: p1,
+                    mixture_ratio: m1,
+                    chamber_pressure_pa: c1,
+                    throat_area_m2: t1,
+                    dry_mass_kg: d1,
+                    ..
+                },
+                PartKind::Engine {
+                    propellant: p2,
+                    mixture_ratio: m2,
+                    chamber_pressure_pa: c2,
+                    throat_area_m2: t2,
+                    dry_mass_kg: d2,
+                    ..
+                },
+            ) => p1 == p2 && same(*m1, *m2) && same(*c1, *c2) && same(*t1, *t2) && same(*d1, *d2),
+            (
+                PartKind::Tank {
+                    radius_m: r1,
+                    length_m: l1,
+                    ..
+                },
+                PartKind::Tank {
+                    radius_m: r2,
+                    length_m: l2,
+                    ..
+                },
+            ) => same(*r1, *r2) && same(*l1, *l2),
+            (PartKind::Decoupler { radius_m: r1 }, PartKind::Decoupler { radius_m: r2 }) => {
+                same(*r1, *r2)
+            }
+            (
+                PartKind::Fin {
+                    span_m: s1,
+                    root_chord_m: c1,
+                },
+                PartKind::Fin {
+                    span_m: s2,
+                    root_chord_m: c2,
+                },
+            ) => same(*s1, *s2) && same(*c1, *c2),
+            (
+                PartKind::NoseCone {
+                    radius_m: r1,
+                    length_m: l1,
+                },
+                PartKind::NoseCone {
+                    radius_m: r2,
+                    length_m: l2,
+                },
+            ) => same(*r1, *r2) && same(*l1, *l2),
+            (
+                PartKind::Payload {
+                    mass_kg: m1,
+                    radius_m: r1,
+                    length_m: l1,
+                },
+                PartKind::Payload {
+                    mass_kg: m2,
+                    radius_m: r2,
+                    length_m: l2,
+                },
+            ) => same(*m1, *m2) && same(*r1, *r2) && same(*l1, *l2),
+            _ => false,
+        };
+        hit.then_some(k.id)
+    })
+}
+
 /// Stacks kit parts from the bottom up and records their stages.
 struct Stack {
     parts: Vec<Part>,
@@ -527,5 +607,19 @@ mod stack_tests {
         let mut engine = StackItem::of("booster_kerolox").expect("engine");
         engine.fins = 4;
         assert!(stack_craft("x", &[engine, tank]).is_err());
+    }
+
+    #[test]
+    fn every_template_part_is_a_kit_part() {
+        for (_, craft) in templates() {
+            for p in &craft.parts {
+                assert!(kit_id_of(p).is_some(), "{p:?}");
+            }
+        }
+        let mut odd = templates()[0].1.parts[0].clone();
+        if let PartKind::Engine { dry_mass_kg, .. } = &mut odd.kind {
+            *dry_mass_kg = 1.0;
+        }
+        assert_eq!(kit_id_of(&odd), None);
     }
 }

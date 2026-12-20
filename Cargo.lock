@@ -3372,6 +3372,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "sandbox-class"
+version = "0.1.0"
+dependencies = [
+ "sandbox-chem",
+ "sandbox-core",
+ "sandbox-formats",
+ "sandbox-orbits",
+ "sandbox-parts",
+ "sandbox-sim",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "sandbox-core"
 version = "0.1.0"
 dependencies = [

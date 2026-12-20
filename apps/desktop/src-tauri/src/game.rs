@@ -11,7 +11,7 @@ use sandbox_core::atmosphere::air;
 use sandbox_core::flight::{Flight, LoadKind, Status};
 use sandbox_core::vehicle::BodyKind;
 use sandbox_formats::craft::{CraftFile, PartKind as CraftKind};
-use sandbox_orbits::{EARTH_MU, Orbit};
+use sandbox_orbits::Orbit;
 use sandbox_parts::kit::{self, StackItem};
 use sandbox_parts::materials::{MATERIALS, STRUCTURAL};
 use sandbox_parts::{Assembly, assemble};
@@ -615,8 +615,8 @@ pub fn circularise_m_s(f: &Flight) -> Option<f64> {
         return None;
     }
     let (_, hi) = o.apsides();
-    let v_at = (EARTH_MU * (2.0 / hi - 1.0 / o.a)).sqrt();
-    let v_circ = (EARTH_MU / hi).sqrt();
+    let v_at = (o.mu * (2.0 / hi - 1.0 / o.a)).sqrt();
+    let v_circ = (o.mu / hi).sqrt();
     Some(v_circ - v_at)
 }
 

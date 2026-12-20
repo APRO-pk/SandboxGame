@@ -1,0 +1,21 @@
+[package]
+name = "sandbox-class"
+description = "Classroom rules: build rules, the judge, run verification by replay, the mission feasibility check and class results. Simulation crate: no UI, file or network I/O."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+sandbox-core.workspace = true
+sandbox-orbits.workspace = true
+sandbox-chem.workspace = true
+sandbox-formats.workspace = true
+sandbox-parts.workspace = true
+sandbox-sim.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true
