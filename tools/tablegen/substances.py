@@ -88,6 +88,11 @@ R = [
 ("potassium_hydroxide","Potassium hydroxide","KOH","s",2.12,406,1327,-424.6,78.9,None,"Corrosive."),
 ("calcium_hydroxide","Calcium hydroxide (slaked lime)","Ca(OH)2","s",2.21,580,None,-985.2,83.4,None,None),
 ("limewater","Limewater","Ca(OH)2","aq",1.0,None,None,-1002.8,-74.5,"reagent","Turns milky with carbon dioxide."),
+("sodium_hydroxide_solution","Sodium hydroxide solution","NaOH","aq",1.04,None,None,-470.1,48.1,"reagent","Corrosive alkali."),
+("salt_solution","Salt water","NaCl","aq",1.03,None,None,-407.3,115.5,None,None),
+("zinc_chloride_solution","Zinc chloride solution","ZnCl2","aq",1.05,None,None,-488.2,0.8,None,None),
+("calcium_chloride_solution","Calcium chloride solution","CaCl2","aq",1.04,None,None,-877.1,59.8,None,None),
+("sodium_acetate_solution","Sodium ethanoate solution","CH3COONa","aq",1.03,None,None,-726.1,145.6,None,None),
 ("ammonia","Ammonia","NH3","g",None,-77.7,-33.3,-45.94,192.77,None,"Pungent gas."),
 ("magnesium_hydroxide","Magnesium hydroxide","Mg(OH)2","s",2.34,350,None,-924.5,63.2,None,None),
 # --- Salts ---
@@ -150,6 +155,7 @@ R = [
 # --- Alcohols and other organics ---
 ("methanol","Methanol","CH3OH","l",0.792,-97.6,64.7,-238.6,126.8,"fuel","Poisonous."),
 ("ethanol","Ethanol","C2H5OH","l",0.789,-114.1,78.4,-277.6,160.7,"fuel","Early rocket fuel (V-2)."),
+("ethanol_vapour","Ethanol vapour","C2H5OH","g",None,None,None,-234.8,281.6,None,"Burns with a clean blue flame."),
 ("propan_1_ol","Propan-1-ol","C3H7OH","l",0.803,-126,97,-302.6,193.6,None,None),
 ("butan_1_ol","Butan-1-ol","C4H9OH","l",0.810,-89.8,117.7,-327.3,225.8,None,None),
 ("glycerol","Propane-1,2,3-triol (glycerol)","C3H8O3","l",1.26,17.8,290,-668.5,206.3,None,None),

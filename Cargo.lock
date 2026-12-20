@@ -3759,6 +3759,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "sandbox-bench"
+version = "0.1.0"
+dependencies = [
+ "sandbox-chem",
+ "sandbox-core",
+]
+
+[[package]]
 name = "sandbox-chem"
 version = "0.1.0"
 dependencies = [

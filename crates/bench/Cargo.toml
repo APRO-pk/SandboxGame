@@ -1,0 +1,15 @@
+[package]
+name = "sandbox-bench"
+description = "The chemistry lab bench: a deterministic 2D material grid. Simulation crate: no UI, file or network I/O."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+sandbox-core.workspace = true
+sandbox-chem.workspace = true
+
+[lints]
+workspace = true

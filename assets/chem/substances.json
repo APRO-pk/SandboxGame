@@ -905,6 +905,58 @@
    "source": "approximate"
   },
   {
+   "id": "sodium_hydroxide_solution",
+   "name": "Sodium hydroxide solution",
+   "formula": "NaOH",
+   "state": "aq",
+   "dhf_kj_mol": -470.1,
+   "density_kg_m3": 1040.0,
+   "entropy_j_mol_k": 48.1,
+   "shelf": "reagent",
+   "note": "Corrosive alkali.",
+   "source": "CRC Handbook / NIST-JANAF"
+  },
+  {
+   "id": "salt_solution",
+   "name": "Salt water",
+   "formula": "NaCl",
+   "state": "aq",
+   "dhf_kj_mol": -407.3,
+   "density_kg_m3": 1030.0,
+   "entropy_j_mol_k": 115.5,
+   "source": "CRC Handbook / NIST-JANAF"
+  },
+  {
+   "id": "zinc_chloride_solution",
+   "name": "Zinc chloride solution",
+   "formula": "ZnCl2",
+   "state": "aq",
+   "dhf_kj_mol": -488.2,
+   "density_kg_m3": 1050.0,
+   "entropy_j_mol_k": 0.8,
+   "source": "CRC Handbook / NIST-JANAF"
+  },
+  {
+   "id": "calcium_chloride_solution",
+   "name": "Calcium chloride solution",
+   "formula": "CaCl2",
+   "state": "aq",
+   "dhf_kj_mol": -877.1,
+   "density_kg_m3": 1040.0,
+   "entropy_j_mol_k": 59.8,
+   "source": "CRC Handbook / NIST-JANAF"
+  },
+  {
+   "id": "sodium_acetate_solution",
+   "name": "Sodium ethanoate solution",
+   "formula": "CH3COONa",
+   "state": "aq",
+   "dhf_kj_mol": -726.1,
+   "density_kg_m3": 1030.0,
+   "entropy_j_mol_k": 145.6,
+   "source": "CRC Handbook / NIST-JANAF"
+  },
+  {
    "id": "ammonia",
    "name": "Ammonia",
    "formula": "NH3",
@@ -1626,6 +1678,16 @@
    "entropy_j_mol_k": 160.7,
    "shelf": "fuel",
    "note": "Early rocket fuel (V-2).",
+   "source": "CRC Handbook / NIST-JANAF"
+  },
+  {
+   "id": "ethanol_vapour",
+   "name": "Ethanol vapour",
+   "formula": "C2H5OH",
+   "state": "g",
+   "dhf_kj_mol": -234.8,
+   "entropy_j_mol_k": 281.6,
+   "note": "Burns with a clean blue flame.",
    "source": "CRC Handbook / NIST-JANAF"
   },
   {

@@ -4,6 +4,7 @@ members = [
     "crates/core",
     "crates/orbits",
     "crates/chem",
+    "crates/bench",
     "crates/formats",
     "crates/parts",
     "crates/sim",
@@ -29,6 +30,7 @@ publish = false
 sandbox-core = { path = "crates/core" }
 sandbox-orbits = { path = "crates/orbits" }
 sandbox-chem = { path = "crates/chem" }
+sandbox-bench = { path = "crates/bench" }
 sandbox-formats = { path = "crates/formats" }
 sandbox-parts = { path = "crates/parts" }
 sandbox-sim = { path = "crates/sim" }
