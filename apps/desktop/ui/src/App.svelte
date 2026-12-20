@@ -23,6 +23,18 @@
   import TierRow from './glass/TierRow.svelte';
   import Inspector from './glass/Inspector.svelte';
   import Graph from './flight/Graph.svelte';
+  import PixelLoop from './learn/PixelLoop.svelte';
+  import { GLOSSARY } from './learn/glossary';
+  import {
+    GAUGES,
+    MISSION,
+    buildSituation,
+    flightSituation,
+    hintsFor,
+    type Depth,
+    type Mode,
+    type Situation,
+  } from './learn/coach';
   import { MATERIALS, materialIndex } from './materials';
   import {
     call,
@@ -55,6 +67,12 @@
     n2o4_udmh: 'Hypergolic',
   };
 
+  let started = $state(false);
+  let mode = $state<Mode>((localStorage.getItem('mode') as Mode) ?? 'discovery');
+  let depth = $state<Depth>((localStorage.getItem('depth') as Depth) ?? 'explorer');
+  let showWords = $state(false);
+  let hintStep = $state<Record<string, number>>({});
+  let peak = $state(0);
   let screen = $state<Screen>('build');
   let frame = $state<FrameInfo | null>(null);
   let summary = $state<Summary | null>(null);
@@ -99,6 +117,11 @@
     } catch (e) {
       message = String(e);
     }
+  }
+
+  /** Part names from the app carry propellant ids: say them in words. */
+  function pretty(name: string): string {
+    return name.replace(/\(([a-z0-9_]+)\)/g, (_, id) => `(${(PROPELLANT_NAMES[id] ?? id).toLowerCase()})`);
   }
 
   function rows(): StackRow[] {
@@ -167,6 +190,7 @@
     try {
       await call('launch');
       screen = 'flight';
+      peak = 0;
       throttle = 1;
       pitch = 0;
       warpNote = '';
@@ -267,7 +291,10 @@
         if (times.length > 30) times = times.slice(-30);
         fps = Math.round(1000 / (times.reduce((a, b) => a + b, 0) / times.length));
       }),
-      on('summary', (s) => (summary = s)),
+      on('summary', (s) => {
+        summary = s;
+        if (!s.scrubbing) peak = Math.max(peak, s.altitude_m);
+      }),
       on('autosaved', () => (message = 'Autosaved.')),
     ];
     void refreshBuilder();
@@ -360,12 +387,51 @@
   const row = $derived(rowIndex !== null ? (build?.stack[rowIndex] ?? null) : null);
   const stats = $derived(build?.stats ?? null);
   const stabilityStatus = $derived(
-    !stats ? 'normal' : stats.stability_calibers < 1 ? 'warning' : 'good',
+    !stats ? 'normal' : stats.stability_calibers < 0 ? 'warning' : stats.stability_calibers >= 1 ? 'good' : 'normal',
   );
   const rowI = $derived(rowIndex ?? 0);
   const mat = $derived(row ? materialIndex(row.material) : 0);
   const plan = $derived(summary?.plan ?? null);
   const failure = $derived(summary?.failure ?? null);
+  const situation = $derived<Situation>(
+    flying
+      ? flightSituation(
+          summary && {
+            phase: summary.phase,
+            altitude_m: summary.altitude_m,
+            vertical_speed_m_s: summary.vertical_speed_m_s,
+            apsides_km: summary.apsides_km,
+            failure: summary.failure,
+            peak_m: peak,
+            throttle: summary.throttle,
+            stages_left: summary.stages_left,
+          },
+        )
+      : buildSituation(
+          build && {
+            thrust_to_weight: build.stats?.stages[0]?.thrust_to_weight ?? null,
+            stability_calibers: build.stats?.stability_calibers ?? 0,
+            delta_v_m_s: build.stats?.delta_v_m_s ?? 0,
+            stages: build.stats?.stages.length ?? 0,
+            error: build.error,
+          },
+        ),
+  );
+  const coach = $derived(hintsFor(situation));
+  const shownHints = $derived(coach ? coach.hints.slice(0, hintStep[situation] ?? 0) : []);
+  const gauge = (id: string) => GAUGES[depth].includes(id);
+
+  function begin(m: Mode) {
+    mode = m;
+    localStorage.setItem('mode', m);
+    localStorage.setItem('depth', depth);
+    started = true;
+  }
+
+  function nextHint() {
+    hintStep = { ...hintStep, [situation]: Math.min(3, (hintStep[situation] ?? 0) + 1) };
+  }
+
   const twr = $derived(stats?.stages[0]?.thrust_to_weight ?? null);
 </script>
 
@@ -382,6 +448,14 @@
         <Tooltip text="No shadows and no blur, for slow computers.">
           <Button pressed={lowDetail} onclick={() => { lowDetail = !lowDetail; void call('set_low_detail', { on: lowDetail }); }}>Low detail</Button>
         </Tooltip>
+        <Tooltip text="Explorer shows the few readings that matter; Standard shows them all.">
+          <Button pressed={depth === 'standard'} onclick={() => { depth = depth === 'standard' ? 'explorer' : 'standard'; localStorage.setItem('depth', depth); }}>
+            {depth === 'standard' ? 'Standard' : 'Explorer'}
+          </Button>
+        </Tooltip>
+        <Tooltip text="The words in English and Urdu.">
+          <Button pressed={showWords} onclick={() => (showWords = !showWords)}>Words</Button>
+        </Tooltip>
         {#if flying}
           <Tooltip text="Thrust (orange), drag (blue), weight (yellow) and side force (purple) on the craft.">
             <Button pressed={forces} onclick={() => { forces = !forces; void call('set_arrows', { on: forces }); }}>Forces</Button>
@@ -394,12 +468,16 @@
   {#if !flying && build}
     <!-- ================= Build ================= -->
     <div class="left">
-      <Panel title="Templates">
-        <List label="Templates" items={build.templates.map((t) => ({ id: t.id, label: t.name, detail: t.about }))} onpick={(t) => useTemplate(t.id)} />
+      <Panel title="Start from a template">
+        <div class="actions">
+          {#each build.templates as t (t.id)}
+            <Tooltip text={t.about}><Button onclick={() => useTemplate(t.id)}>{t.name}</Button></Tooltip>
+          {/each}
+        </div>
       </Panel>
       <Panel title="Parts">
-        <p class="hint">Adds the part above the selected row.</p>
-        <List label="Starter kit" items={build.kit.map((k) => ({ id: k.id, label: k.name, detail: k.about }))} onpick={(k) => addPart(k.id)} />
+        <p class="hint">Click a part to add it above the selected row.</p>
+        <List label="Starter kit" items={build.kit.map((k) => ({ id: k.id, label: k.name }))} onpick={(k) => addPart(k.id)} />
       </Panel>
     </div>
 
@@ -478,7 +556,7 @@
           <Gauge label="Height" value={stats.height_m} unit="m" digits={1} />
           <Gauge label="Δv in vacuum" value={stats.delta_v_m_s} unit="m/s" status={stats.delta_v_m_s >= 9400 ? 'good' : 'normal'} />
           <Gauge label="Thrust to weight at lift-off" value={twr} digits={2} status={twr !== null && twr < 1.2 ? 'warning' : 'normal'} />
-          <Tooltip text="How far the centre of pressure sits behind the centre of mass, in body widths. Below 1 the craft may tumble.">
+          <Tooltip text="How far the centre of pressure sits behind the centre of mass, in body widths. Above 1 it flies straight by itself; from 0 to 1 the engine's steering keeps it straight; below 0 it tries to flip.">
             <Gauge label="Stability" value={stats.stability_calibers} unit="widths" digits={1} status={stabilityStatus} />
           </Tooltip>
           <p class="figures">
@@ -497,17 +575,18 @@
     <div class="bottom-left">
       <Panel title={screen === 'map' ? 'Map' : 'Flight'}>
         {#if summary}
-          <p class="phase" data-bad={['crashed', 'broke_up', 'failed'].includes(phase)} data-good={phase === 'orbit'}>
+          {#if gauge('status')}<p class="phase" data-bad={['crashed', 'broke_up', 'failed'].includes(phase)} data-good={phase === 'orbit'}>
             <span>Status</span><span>{phase.replace('_', ' ')}</span>
-          </p>
+          </p>{/if}
           <Gauge label="Altitude" value={summary.altitude_m / 1000} unit="km" digits={1} min={0} max={400} />
           <Gauge label="Speed" value={summary.speed_m_s} unit="m/s" min={0} max={8000} />
-          <Gauge label="Orbit low point" value={apsides ? apsides[0] : null} unit="km" digits={0} status={phase === 'orbit' ? 'good' : 'normal'} />
-          <Gauge label="Orbit high point" value={apsides ? apsides[1] : null} unit="km" digits={0} />
-          <Gauge label="Air pressure on the nose" value={summary.dynamic_pressure_pa / 1000} unit="kPa" digits={1} />
-          <Gauge label="Worst part load" value={summary.worst_load * 100} unit="% of limit" digits={0} status={summary.worst_load > 0.8 ? 'critical' : summary.worst_load > 0.5 ? 'warning' : 'normal'} />
-          <Gauge label="Δv left" value={summary.delta_v_left_m_s} unit="m/s" />
-          <Gauge label="Frame rate" value={fps} unit="fps" status={fps > 0 && fps < 30 ? 'warning' : 'normal'} />
+          <Gauge label="Orbit low point" value={apsides && apsides[0] > 0 ? apsides[0] : null} unit="km" digits={0} status={phase === 'orbit' ? 'good' : 'normal'} />
+          {#if apsides && apsides[0] <= 0 && summary.altitude_m > 1000}<p class="hint">The orbit's low point is under the ground: it will come back down.</p>{/if}
+          {#if gauge('high_point')}<Gauge label="Orbit high point" value={apsides ? apsides[1] : null} unit="km" digits={0} />{/if}
+          {#if gauge('q')}<Gauge label="Air pressure on the nose" value={summary.dynamic_pressure_pa / 1000} unit="kPa" digits={1} />{/if}
+          {#if gauge('load')}<Gauge label="Worst part load" value={summary.worst_load * 100} unit="% of limit" digits={0} status={summary.worst_load > 0.8 ? 'critical' : summary.worst_load > 0.5 ? 'warning' : 'normal'} />{/if}
+          {#if gauge('dv')}<Gauge label="Δv left" value={summary.delta_v_left_m_s} unit="m/s" />{/if}
+          {#if gauge('fps')}<Gauge label="Frame rate" value={fps} unit="fps" status={fps > 0 && fps < 30 ? 'warning' : 'normal'} />{/if}
         {/if}
       </Panel>
     </div>
@@ -573,14 +652,16 @@
       {#if failure}
         <Panel title="What broke">
           <p class="figures">
-            <strong>{failure.part}</strong> failed in {failure.kind} at {seconds(failure.tick).toFixed(1)} s:
-            the load reached {(failure.share * 100).toFixed(0)} % of what it could take.
+            <strong>{pretty(failure.part)}</strong> failed in {failure.kind} at {seconds(failure.tick).toFixed(1)} s:
+            all its loads together reached {(failure.share * 100).toFixed(0)} % of what it could take.
           </p>
           <div class="bar" role="img" aria-label="Load {(failure.share * 100).toFixed(0)} percent of the limit">
             <span style="inline-size: {Math.min(100, (100 / Math.max(failure.share, 1)) * 1)}%"></span>
             <span class="over" style="inline-size: {Math.min(100, 100 - 100 / Math.max(failure.share, 1))}%"></span>
           </div>
-          <p class="hint">Load {(failure.load / 1000).toFixed(0)} k against a limit of {(failure.limit / 1000).toFixed(0)} k ({failure.kind === 'bending' ? 'N·m' : 'N'}).</p>
+          <p class="hint">
+            {failure.kind[0].toUpperCase() + failure.kind.slice(1)} alone was {(failure.load / 1e6).toFixed(2)} of {(failure.limit / 1e6).toFixed(2)} {failure.kind === 'bending' ? 'MN·m' : 'MN'}{failure.share > failure.load / failure.limit + 0.01 ? '; the other loads on it took it over the limit' : ''}.
+          </p>
           <Button onclick={replayBreakUp}>Replay the break-up</Button>
         </Panel>
       {/if}
@@ -617,9 +698,61 @@
     </div>
   {/if}
 
+  {#if started && mode === 'discovery'}
+    <div class={["mission", { aside: flying }]}>
+      <Panel title="Mission: {MISSION.title}">
+        <div class="card">
+          <PixelLoop scene="orbit" width={48} height={27} scale={2} label="A craft going round the Earth" />
+          <p class="figures">{situation === 'in_orbit' ? MISSION.done : MISSION.goal}</p>
+        </div>
+        {#if coach}
+          <p class="coach">{coach.title}</p>
+          <ol class="hints">
+            {#each shownHints as h, i (i)}<li>{h}</li>{/each}
+          </ol>
+          {#if shownHints.length < 3}
+            <Button onclick={nextHint}>{shownHints.length === 0 ? 'Hint' : 'Another hint'}</Button>
+          {/if}
+        {:else if situation === 'in_orbit'}
+          <p class="coach good">Mission complete.</p>
+        {/if}
+      </Panel>
+    </div>
+  {/if}
+
+  {#if showWords}
+    <div class="words">
+      <Panel title="Words">
+        <dl>
+          {#each GLOSSARY as t (t.en)}
+            <dt><span>{t.en}</span> <span lang="ur" dir="rtl">{t.ur}</span></dt>
+            <dd>{t.meaning}</dd>
+          {/each}
+        </dl>
+      </Panel>
+    </div>
+  {/if}
+
+  {#if !started}
+    <div class="title">
+      <Panel title="Sandbox" solid>
+        <PixelLoop scene="title" width={96} height={54} scale={4} label="A rocket lifting off into space" />
+        <p class="tagline">Build rockets from real parts and real chemistry. Fly them, break them, and find out why.</p>
+        <div class="choose" role="group" aria-label="How much to show">
+          <Button pressed={depth === 'explorer'} onclick={() => (depth = 'explorer')}>Explorer: the main readings</Button>
+          <Button pressed={depth === 'standard'} onclick={() => (depth = 'standard')}>Standard: every reading</Button>
+        </div>
+        <div class="choose">
+          <Button primary onclick={() => begin('discovery')}>Discovery: missions with hints</Button>
+          <Button onclick={() => begin('sandbox')}>Sandbox: build anything</Button>
+        </div>
+      </Panel>
+    </div>
+  {/if}
+
   {#if frame?.selected && picked}
     <Inspector anchor={frame.anchor} visible={frame.anchor_visible} title="Inspector" {viewport}>
-      <p class="name">{picked.name}</p>
+      <p class="name">{pretty(picked.name)}</p>
       <p class="figures">
         {picked.material}, {Math.round(picked.mass_kg).toLocaleString()} kg{picked.propellant_kg > 0 ? `, of it ${Math.round(picked.propellant_kg).toLocaleString()} kg propellant` : ''}.
         {picked.attached ? '' : 'No longer attached.'}
@@ -678,6 +811,92 @@
     inset-inline-start: 598px;
     inset-block-end: 16px;
     inline-size: 340px;
+  }
+  .title {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgba(3, 5, 10, 0.55);
+  }
+  .title :global(.panel) {
+    display: grid;
+    gap: 12px;
+    justify-items: center;
+    max-inline-size: 420px;
+  }
+  .tagline {
+    margin: 0;
+    text-align: center;
+    color: var(--text-solid-secondary);
+  }
+  .choose {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+  .mission {
+    position: absolute;
+    inset-block-start: 16px;
+    inset-inline-start: 612px;
+    inline-size: 356px;
+  }
+  .mission.aside {
+    inset-block-start: 112px;
+    inset-inline-start: 16px;
+    inline-size: 270px;
+  }
+  .card {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .card .figures {
+    margin: 0;
+  }
+  .coach {
+    margin: 8px 0 0;
+    font-weight: 600;
+  }
+  .coach.good {
+    color: var(--status-good);
+  }
+  .hints {
+    margin: 4px 0 8px;
+    padding-inline-start: 20px;
+    font-size: 13px;
+    display: grid;
+    gap: 4px;
+  }
+  .words {
+    position: absolute;
+    inset-block-start: 96px;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    inline-size: 420px;
+    max-block-size: calc(100% - 200px);
+    overflow-y: auto;
+  }
+  dl {
+    margin: 0;
+    display: grid;
+    gap: 2px;
+    font-size: 13px;
+  }
+  dt {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    margin-block-start: 6px;
+  }
+  dt [lang='ur'] {
+    font-weight: 400;
+    font-size: 15px;
+  }
+  dd {
+    margin: 0;
+    color: var(--text-secondary);
   }
   .phase {
     display: flex;

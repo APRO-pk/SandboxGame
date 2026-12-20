@@ -175,8 +175,7 @@ fn main() {
             staged_shot = true;
             shots.insert(0, (f.tick.0 + 90, "05_staging", 60.0, 10.0, 120.0, false));
         }
-        if game::phase(f, false) == sandbox_desktop_lib::ipc::Phase::Orbit
-            && f.input.throttle == 0
+        if game::phase(f, false) == sandbox_desktop_lib::ipc::Phase::Orbit && f.input.throttle == 0
         {
             save(
                 &mut r,
