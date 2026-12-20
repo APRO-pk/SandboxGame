@@ -3446,6 +3446,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "sandbox-sim"
+version = "0.1.0"
+dependencies = [
+ "sandbox-chem",
+ "sandbox-core",
+ "sandbox-orbits",
+ "sandbox-parts",
+]
+
+[[package]]
 name = "sandbox-tokens"
 version = "0.1.0"
 dependencies = [
