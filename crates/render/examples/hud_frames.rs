@@ -23,6 +23,7 @@ fn main() {
             position: f.camera.position_m,
             look_at: f.camera.look_at_m,
             fov_deg: f.camera.fov_deg,
+            up: [0.0, 1.0, 0.0],
         };
         let backdrop = demo::Backdrop::from_scene_name(&f.scene);
         // Space frames put the finished rocket in front of the camera.

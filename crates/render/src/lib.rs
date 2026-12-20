@@ -12,6 +12,7 @@
 
 pub mod assembly;
 pub mod demo;
+pub mod flight;
 pub mod gpu;
 pub mod interp;
 pub mod pixel;

@@ -24,15 +24,18 @@ pub enum Shape {
     Cone,
     /// A rocket nozzle: narrow throat at +1, wide open bell at -1.
     Bell,
+    /// A finely divided sphere for a planet seen from low orbit.
+    Planet,
 }
 
 impl Shape {
-    const ALL: [Shape; 5] = [
+    const ALL: [Shape; 6] = [
         Shape::Box,
         Shape::Sphere,
         Shape::Cylinder,
         Shape::Cone,
         Shape::Bell,
+        Shape::Planet,
     ];
 
     fn index(self) -> usize {
@@ -42,6 +45,7 @@ impl Shape {
             Shape::Cylinder => 2,
             Shape::Cone => 3,
             Shape::Bell => 4,
+            Shape::Planet => 5,
         }
     }
 }
@@ -61,7 +65,8 @@ pub struct Object {
     pub color: Rgb,
     /// Whether clicks can select it.
     pub pickable: bool,
-    /// 0 for matte paint up to 1 for bare metal.
+    /// 0 for matte paint up to 1 for bare metal. Negative means it glows:
+    /// drawn at its own colour whatever the light (flames, markers).
     pub shine: f32,
     /// Whether it is drawn into the shadow map.
     pub casts_shadow: bool,
@@ -84,6 +89,9 @@ pub struct Camera {
     pub position: [f64; 3],
     pub look_at: [f64; 3],
     pub fov_deg: f64,
+    /// Which way is up on screen: the world's y on the pad, the local
+    /// vertical far downrange, so the horizon stays level.
+    pub up: [f64; 3],
 }
 
 /// Everything one frame draws.
@@ -167,10 +175,16 @@ const NEAR: f64 = 0.1;
 impl Camera {
     fn basis(&self) -> ([f64; 3], [f64; 3], [f64; 3]) {
         let f = norm(sub(self.look_at, self.position));
-        let world_up = if f[1].abs() > 0.99 {
-            [0.0, 0.0, 1.0]
+        let up = norm(self.up);
+        let world_up = if dot(f, up).abs() > 0.99 {
+            // Looking straight along `up`: pick any side as up.
+            if up[2].abs() < 0.9 {
+                [0.0, 0.0, 1.0]
+            } else {
+                [1.0, 0.0, 0.0]
+            }
         } else {
-            [0.0, 1.0, 0.0]
+            up
         };
         let r = norm(cross(f, world_up));
         let u = cross(r, f);
@@ -297,7 +311,16 @@ fn mesh_cube() -> (Vec<f32>, Vec<u16>) {
 }
 
 fn mesh_sphere() -> (Vec<f32>, Vec<u16>) {
-    let (rings, segs) = (48u16, 96u16);
+    mesh_sphere_of(48, 96)
+}
+
+/// 180 by 360: one-degree facets, as fine as 16-bit indices allow. The
+/// surface sags at most 240 m between vertices on an Earth-sized sphere.
+fn mesh_planet() -> (Vec<f32>, Vec<u16>) {
+    mesh_sphere_of(180, 360)
+}
+
+fn mesh_sphere_of(rings: u16, segs: u16) -> (Vec<f32>, Vec<u16>) {
     let mut v = Vec::new();
     for r in 0..=rings {
         let phi = f32::from(r) / f32::from(rings) * core::f32::consts::PI;
@@ -695,6 +718,7 @@ impl WorldRenderer {
                 make(mesh_cylinder()),
                 make(mesh_cone()),
                 make(mesh_bell()),
+                make(mesh_planet()),
             ],
             targets: None,
         }
@@ -1152,6 +1176,7 @@ mod tests {
             position: [42.0, 9.0, 55.0],
             look_at: [0.0, 12.0, 0.0],
             fov_deg: 50.0,
+            up: [0.0, 1.0, 0.0],
         }
     }
 

@@ -395,6 +395,7 @@ impl Orbit {
             ],
             look_at,
             fov_deg: 50.0,
+            up: [0.0, 1.0, 0.0],
         }
     }
 }
@@ -422,6 +423,7 @@ mod tests {
             position: [12.0, 20.0, 14.0],
             look_at: [0.0, 22.0, 0.0],
             fov_deg: 45.0,
+            up: [0.0, 1.0, 0.0],
         };
         let s = scene(Backdrop::Pad, cam, 70.0, 1e6, 0.0);
         let (craft, looks) = rocket();
@@ -447,6 +449,7 @@ mod tests {
             position: [42.0, 9.0, 55.0],
             look_at: [0.0, 12.0, 0.0],
             fov_deg: 50.0,
+            up: [0.0, 1.0, 0.0],
         };
         assert_eq!(
             scene(Backdrop::Pad, cam, 70.0, 1.0, 0.0),
@@ -523,6 +526,7 @@ mod tests {
             position: [42.0, 9.0, 55.0],
             look_at: [0.0, 12.0, 0.0],
             fov_deg: 50.0,
+            up: [0.0, 1.0, 0.0],
         };
         let s = scene(Backdrop::Pad, cam, 70.0, 0.0, 0.0);
         let (craft, _) = rocket();

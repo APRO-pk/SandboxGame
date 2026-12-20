@@ -45,6 +45,7 @@ fn last_build_frame_matches_the_loaded_rocket() {
         position: [42.0, 9.0, 55.0],
         look_at: [0.0, 12.0, 0.0],
         fov_deg: 50.0,
+        up: [0.0, 1.0, 0.0],
     };
     for sun in [70.0, 8.0] {
         let built = demo::scene(Backdrop::Pad, cam, sun, 1.0, 0.0);

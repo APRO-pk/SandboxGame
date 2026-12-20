@@ -72,6 +72,10 @@ fn lit_fraction(rel: vec3<f32>, n: vec3<f32>) -> f32 {
 
 @fragment
 fn fs_mesh(i: VsOut) -> @location(0) vec4<f32> {
+    if (i.color.a < 0.0) {
+        // Glowing: flames and markers ignore the light.
+        return vec4<f32>(i.color.rgb, 1.0);
+    }
     let n = normalize(i.normal);
     let l = frame.sun_dir.xyz;
     let diffuse = max(dot(n, l), 0.0) * lit_fraction(i.rel, n);
