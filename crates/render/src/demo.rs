@@ -3,7 +3,7 @@
 //! the HUD test frames draw the same scenes.
 
 use crate::assembly::{BuildPlan, Craft, Part, PartPose, Placement};
-use crate::world::{Camera, Object, Scene, Shape};
+use crate::world::{AXIS_X, AXIS_Y, Camera, Object, Scene, Shape};
 use sandbox_tokens::{Rgb, ramp};
 
 /// Earth radius used by the core sim, m.
@@ -229,6 +229,8 @@ fn from_poses(
             pickable: visible,
             shine: shine(look.material),
             casts_shadow: visible,
+            right: AXIS_X,
+            up: AXIS_Y,
         });
     }
     let prop =
@@ -240,6 +242,8 @@ fn from_poses(
             pickable: false,
             shine,
             casts_shadow,
+            right: AXIS_X,
+            up: AXIS_Y,
         };
     if extras.scaffolding {
         // Four thin poles and three rings of rails around the rocket.
@@ -276,6 +280,8 @@ fn from_poses(
             pickable: false,
             shine: 0.0,
             casts_shadow: false,
+            right: AXIS_X,
+            up: AXIS_Y,
         });
     }
     match backdrop {
@@ -324,6 +330,8 @@ fn from_poses(
             pickable: false,
             shine: 0.1,
             casts_shadow: false,
+            right: AXIS_X,
+            up: AXIS_Y,
         }),
     }
     Scene {

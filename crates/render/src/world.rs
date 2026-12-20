@@ -12,12 +12,44 @@
 
 use sandbox_tokens::{Rgb, ramp};
 
-/// What a mesh instance is drawn with.
+/// What a mesh instance is drawn with. Round shapes have their axis along
+/// the object's `up`, spanning -1 to +1 in its half size.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Shape {
     Box,
     Sphere,
+    /// A closed cylinder.
+    Cylinder,
+    /// A cone with its point at +1 (a nose cone).
+    Cone,
+    /// A rocket nozzle: narrow throat at +1, wide open bell at -1.
+    Bell,
 }
+
+impl Shape {
+    const ALL: [Shape; 5] = [
+        Shape::Box,
+        Shape::Sphere,
+        Shape::Cylinder,
+        Shape::Cone,
+        Shape::Bell,
+    ];
+
+    fn index(self) -> usize {
+        match self {
+            Shape::Box => 0,
+            Shape::Sphere => 1,
+            Shape::Cylinder => 2,
+            Shape::Cone => 3,
+            Shape::Bell => 4,
+        }
+    }
+}
+
+/// The world's x axis: the default `right` of an object.
+pub const AXIS_X: [f64; 3] = [1.0, 0.0, 0.0];
+/// The world's y axis: the default `up` of an object.
+pub const AXIS_Y: [f64; 3] = [0.0, 1.0, 0.0];
 
 /// One object in the world, positioned in metres from the pad centre.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -33,6 +65,18 @@ pub struct Object {
     pub shine: f32,
     /// Whether it is drawn into the shadow map.
     pub casts_shadow: bool,
+    /// The object's own x and y axes in the world (unit, at right angles):
+    /// its rotation. Upright is `AXIS_X` and `AXIS_Y`.
+    pub right: [f64; 3],
+    pub up: [f64; 3],
+}
+
+impl Object {
+    /// The object's third axis.
+    #[must_use]
+    pub fn forward(&self) -> [f64; 3] {
+        cross(self.right, self.up)
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -200,19 +244,22 @@ impl Scene {
             if !obj.pickable {
                 continue;
             }
-            // Slab test against the object's box.
+            // Slab test against the object's box, in its own frame.
+            let rel = sub(o, obj.center);
+            let axes = [obj.right, obj.up, obj.forward()];
+            let lo_o = axes.map(|a| dot(rel, a));
+            let lo_d = axes.map(|a| dot(d, a));
             let (mut t0, mut t1) = (0.0f64, f64::INFINITY);
             let mut hit = true;
             for k in 0..3 {
-                let lo = obj.center[k] - obj.half_size[k];
-                let hi = obj.center[k] + obj.half_size[k];
-                if d[k].abs() < 1e-12 {
-                    if o[k] < lo || o[k] > hi {
+                let (lo, hi) = (-obj.half_size[k], obj.half_size[k]);
+                if lo_d[k].abs() < 1e-12 {
+                    if lo_o[k] < lo || lo_o[k] > hi {
                         hit = false;
                         break;
                     }
                 } else {
-                    let (a, b) = ((lo - o[k]) / d[k], (hi - o[k]) / d[k]);
+                    let (a, b) = ((lo - lo_o[k]) / lo_d[k], (hi - lo_o[k]) / lo_d[k]);
                     t0 = t0.max(a.min(b));
                     t1 = t1.min(a.max(b));
                 }
@@ -272,6 +319,80 @@ fn mesh_sphere() -> (Vec<f32>, Vec<u16>) {
     (v, idx)
 }
 
+/// A shape turned round the y axis from a profile of (radius, y) points,
+/// top to bottom, with flat caps where the profile starts or ends off the axis.
+fn mesh_lathe(profile: &[(f32, f32)], cap_top: bool, cap_bottom: bool) -> (Vec<f32>, Vec<u16>) {
+    let segs = 40u16;
+    let mut v = Vec::new();
+    let mut idx = Vec::new();
+    let ring = |v: &mut Vec<f32>, r: f32, y: f32, n: (f32, f32)| {
+        for s in 0..=segs {
+            let th = f32::from(s) / f32::from(segs) * core::f32::consts::TAU;
+            let (c, sn) = (th.cos(), th.sin());
+            v.extend_from_slice(&[r * c, y, r * sn, n.0 * c, n.1, n.0 * sn]);
+        }
+    };
+    // Side: each profile edge gets its own two rings, so creases stay sharp.
+    for w in profile.windows(2) {
+        let ((r0, y0), (r1, y1)) = (w[0], w[1]);
+        let (dr, dy) = (r1 - r0, y1 - y0);
+        let len = (dr * dr + dy * dy).sqrt().max(1e-6);
+        // Outward normal of an edge going down the profile.
+        let n = (-dy / len, dr / len);
+        let base = (v.len() / 6) as u16;
+        ring(&mut v, r0, y0, n);
+        ring(&mut v, r1, y1, n);
+        for s in 0..segs {
+            let a = base + s;
+            let b = a + segs + 1;
+            idx.extend_from_slice(&[a, a + 1, b, a + 1, b + 1, b]);
+        }
+    }
+    let mut cap = |r: f32, y: f32, ny: f32| {
+        let centre = (v.len() / 6) as u16;
+        v.extend_from_slice(&[0.0, y, 0.0, 0.0, ny, 0.0]);
+        let base = (v.len() / 6) as u16;
+        ring(&mut v, r, y, (0.0, ny));
+        for s in 0..segs {
+            idx.extend_from_slice(&[centre, base + s, base + s + 1]);
+        }
+    };
+    if let (true, Some(&(r, y))) = (cap_top, profile.first()) {
+        cap(r, y, 1.0);
+    }
+    if let (true, Some(&(r, y))) = (cap_bottom, profile.last()) {
+        cap(r, y, -1.0);
+    }
+    (v, idx)
+}
+
+fn mesh_cylinder() -> (Vec<f32>, Vec<u16>) {
+    mesh_lathe(&[(1.0, 1.0), (1.0, -1.0)], true, true)
+}
+
+fn mesh_cone() -> (Vec<f32>, Vec<u16>) {
+    // An ogive-ish nose: a few segments bulging out from a straight cone.
+    let pts: Vec<(f32, f32)> = (0..=8)
+        .map(|i| {
+            let u = i as f32 / 8.0;
+            let r = (u * (2.0 - u)).sqrt();
+            (r, 1.0 - 2.0 * u)
+        })
+        .collect();
+    mesh_lathe(&pts, false, true)
+}
+
+fn mesh_bell() -> (Vec<f32>, Vec<u16>) {
+    // Throat at the top, a bell that flares toward the open exit.
+    let pts: Vec<(f32, f32)> = (0..=8)
+        .map(|i| {
+            let u = i as f32 / 8.0;
+            (0.3 + 0.7 * u.powf(1.6), 1.0 - 2.0 * u)
+        })
+        .collect();
+    mesh_lathe(&pts, true, false)
+}
+
 fn f32s(v: &[f32]) -> Vec<u8> {
     v.iter().flat_map(|x| x.to_le_bytes()).collect()
 }
@@ -294,8 +415,8 @@ pub struct WorldRenderer {
     composite: wgpu::RenderPipeline,
     panels_buf: wgpu::Buffer,
     sampler: wgpu::Sampler,
-    cube: Mesh,
-    sphere: Mesh,
+    /// One mesh per `Shape`, in `Shape::ALL` order.
+    meshes: Vec<Mesh>,
     targets: Option<(
         (u32, u32),
         wgpu::Texture,
@@ -303,6 +424,9 @@ pub struct WorldRenderer {
         wgpu::TextureView,
     )>,
 }
+
+/// Floats per instance: centre, half size, colour and shine, right, up.
+const INSTANCE_FLOATS: usize = 16;
 
 const SCENE_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8UnormSrgb;
 const DEPTH_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth32Float;
@@ -412,8 +536,9 @@ impl WorldRenderer {
             bias: wgpu::DepthBiasState::default(),
         };
         let vertex_attrs = wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x3];
-        let instance_attrs =
-            wgpu::vertex_attr_array![2 => Float32x3, 3 => Float32x3, 4 => Float32x4];
+        let instance_attrs = wgpu::vertex_attr_array![
+            2 => Float32x3, 3 => Float32x3, 4 => Float32x4, 5 => Float32x3, 6 => Float32x3
+        ];
         let mesh_buffers = [
             Some(wgpu::VertexBufferLayout {
                 array_stride: 24,
@@ -421,7 +546,7 @@ impl WorldRenderer {
                 attributes: &vertex_attrs,
             }),
             Some(wgpu::VertexBufferLayout {
-                array_stride: 40,
+                array_stride: INSTANCE_FLOATS as u64 * 4,
                 step_mode: wgpu::VertexStepMode::Instance,
                 attributes: &instance_attrs,
             }),
@@ -564,8 +689,13 @@ impl WorldRenderer {
             composite,
             panels_buf,
             sampler,
-            cube: make(mesh_cube()),
-            sphere: make(mesh_sphere()),
+            meshes: vec![
+                make(mesh_cube()),
+                make(mesh_sphere()),
+                make(mesh_cylinder()),
+                make(mesh_cone()),
+                make(mesh_bell()),
+            ],
             targets: None,
         }
     }
@@ -611,14 +741,12 @@ impl WorldRenderer {
 
         // Instances, camera-relative (the floating origin).
         let cam = scene.camera.position;
-        let mut boxes = Vec::new();
-        let mut spheres = Vec::new();
-        let mut box_casters = Vec::new();
-        let mut sphere_casters = Vec::new();
+        let mut rows: Vec<Vec<f32>> = vec![Vec::new(); Shape::ALL.len()];
+        let mut casters: Vec<Vec<f32>> = vec![Vec::new(); Shape::ALL.len()];
         for o in &scene.objects {
             let rel = sub(o.center, cam);
             let lin = o.color.to_linear();
-            let row = [
+            let row: [f32; INSTANCE_FLOATS] = [
                 rel[0] as f32,
                 rel[1] as f32,
                 rel[2] as f32,
@@ -629,32 +757,32 @@ impl WorldRenderer {
                 lin[1],
                 lin[2],
                 o.shine,
+                o.right[0] as f32,
+                o.right[1] as f32,
+                o.right[2] as f32,
+                o.up[0] as f32,
+                o.up[1] as f32,
+                o.up[2] as f32,
             ];
-            match o.shape {
-                Shape::Box => boxes.extend_from_slice(&row),
-                Shape::Sphere => spheres.extend_from_slice(&row),
-            }
+            rows[o.shape.index()].extend_from_slice(&row);
             if o.casts_shadow && options.shadows {
-                match o.shape {
-                    Shape::Box => box_casters.extend_from_slice(&row),
-                    Shape::Sphere => sphere_casters.extend_from_slice(&row),
-                }
+                casters[o.shape.index()].extend_from_slice(&row);
             }
         }
-        let caster_bufs =
-            [(&self.cube, &box_casters), (&self.sphere, &sphere_casters)].map(|(mesh, rows)| {
-                (!rows.is_empty()).then(|| {
-                    (
-                        mesh,
-                        init(device, &f32s(rows), wgpu::BufferUsages::VERTEX),
-                        rows.len() / 10,
-                    )
+        let upload = |rows: &Vec<Vec<f32>>| -> Vec<Option<(wgpu::Buffer, u32)>> {
+            rows.iter()
+                .map(|r| {
+                    (!r.is_empty()).then(|| {
+                        (
+                            init(device, &f32s(r), wgpu::BufferUsages::VERTEX),
+                            (r.len() / INSTANCE_FLOATS) as u32,
+                        )
+                    })
                 })
-            });
-        let box_buf =
-            (!boxes.is_empty()).then(|| init(device, &f32s(&boxes), wgpu::BufferUsages::VERTEX));
-        let sphere_buf = (!spheres.is_empty())
-            .then(|| init(device, &f32s(&spheres), wgpu::BufferUsages::VERTEX));
+                .collect()
+        };
+        let draw_bufs = upload(&rows);
+        let caster_bufs = upload(&casters);
 
         let mut enc = device.create_command_encoder(&Default::default());
         {
@@ -675,11 +803,13 @@ impl WorldRenderer {
             });
             pass.set_pipeline(&self.shadow_pipeline);
             pass.set_bind_group(0, &self.shadow_bind, &[]);
-            for (mesh, buf, n) in caster_bufs.iter().flatten() {
-                pass.set_vertex_buffer(0, mesh.vertices.slice(..));
-                pass.set_vertex_buffer(1, buf.slice(..));
-                pass.set_index_buffer(mesh.indices.slice(..), wgpu::IndexFormat::Uint16);
-                pass.draw_indexed(0..mesh.count, 0, 0..*n as u32);
+            for (mesh, buf) in self.meshes.iter().zip(&caster_bufs) {
+                if let Some((buf, n)) = buf {
+                    pass.set_vertex_buffer(0, mesh.vertices.slice(..));
+                    pass.set_vertex_buffer(1, buf.slice(..));
+                    pass.set_index_buffer(mesh.indices.slice(..), wgpu::IndexFormat::Uint16);
+                    pass.draw_indexed(0..mesh.count, 0, 0..*n);
+                }
             }
         }
         {
@@ -706,15 +836,12 @@ impl WorldRenderer {
             });
             pass.set_bind_group(0, &self.frame_bind, &[]);
             pass.set_pipeline(&self.mesh_pipeline);
-            for (mesh, buf, n) in [
-                (&self.cube, &box_buf, boxes.len() / 10),
-                (&self.sphere, &sphere_buf, spheres.len() / 10),
-            ] {
-                if let Some(b) = buf {
+            for (mesh, buf) in self.meshes.iter().zip(&draw_bufs) {
+                if let Some((b, n)) = buf {
                     pass.set_vertex_buffer(0, mesh.vertices.slice(..));
                     pass.set_vertex_buffer(1, b.slice(..));
                     pass.set_index_buffer(mesh.indices.slice(..), wgpu::IndexFormat::Uint16);
-                    pass.draw_indexed(0..mesh.count, 0, 0..n as u32);
+                    pass.draw_indexed(0..mesh.count, 0, 0..*n);
                 }
             }
             pass.set_pipeline(&self.sky_pipeline);
@@ -1052,6 +1179,8 @@ mod tests {
             pickable: true,
             shine: 0.0,
             casts_shadow: true,
+            right: AXIS_X,
+            up: AXIS_Y,
         };
         let scene = Scene {
             camera: cam(),

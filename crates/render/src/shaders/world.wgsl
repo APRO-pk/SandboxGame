@@ -1,4 +1,5 @@
-// The 3D world pass: instanced boxes and spheres lit by one sun with a
+// The 3D world pass: instanced boxes, spheres and turned shapes, each with
+// its own rotation, lit by one sun with a
 // shadow map, then the sky. Positions arrive camera-relative (floating
 // origin), depth is reversed-Z.
 
@@ -22,7 +23,15 @@ struct VsIn {
     @location(2) center: vec3<f32>,
     @location(3) half_size: vec3<f32>,
     @location(4) color: vec4<f32>,   // linear rgb, a = shine
+    @location(5) right: vec3<f32>,   // the object's own x axis
+    @location(6) up: vec3<f32>,      // the object's own y axis
 };
+
+// From the object's own frame to the world's (directions only).
+fn to_world(v: VsIn, p: vec3<f32>) -> vec3<f32> {
+    let fwd = cross(v.right, v.up);
+    return v.right * p.x + v.up * p.y + fwd * p.z;
+}
 struct VsOut {
     @builtin(position) clip: vec4<f32>,
     @location(0) normal: vec3<f32>,
@@ -33,9 +42,9 @@ struct VsOut {
 @vertex
 fn vs_mesh(v: VsIn) -> VsOut {
     var o: VsOut;
-    let world = v.center + v.pos * v.half_size;
+    let world = v.center + to_world(v, v.pos * v.half_size);
     o.clip = frame.view_proj * vec4<f32>(world, 1.0);
-    o.normal = normalize(v.normal / v.half_size);
+    o.normal = normalize(to_world(v, v.normal / v.half_size));
     o.color = v.color;
     o.rel = world;
     return o;
@@ -78,7 +87,7 @@ fn fs_mesh(i: VsOut) -> @location(0) vec4<f32> {
 // Shadow pass: depth only, from the sun.
 @vertex
 fn vs_shadow(v: VsIn) -> @builtin(position) vec4<f32> {
-    let world = v.center + v.pos * v.half_size;
+    let world = v.center + to_world(v, v.pos * v.half_size);
     return frame.light_view_proj * vec4<f32>(world, 1.0);
 }
 
