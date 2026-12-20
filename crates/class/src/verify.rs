@@ -120,7 +120,18 @@ pub fn verify(mission: &MissionFile, run: &RunFile, tables: &Tables) -> Outcome 
         Ok(a) => a,
         Err(e) => return unverified(run, format!("the craft cannot be built: {e}")),
     };
-    let rule = check_build(&mission.build, &run.craft, &assembly);
+    // The app records how long the autopilot flew. Its inputs look like a
+    // student's, so this is the app's word: an edited file can hide it.
+    let rule = check_build(&mission.build, &run.craft, &assembly).and_then(|()| {
+        if !mission.build.allow_autopilot && run.autopilot_s > 0.0 {
+            Err(format!(
+                "the autopilot flew {:.0} s of it, and this mission is flown by hand",
+                run.autopilot_s
+            ))
+        } else {
+            Ok(())
+        }
+    });
     let Ok(seed) = unhex(&run.seed) else {
         return unverified(run, "the run file is damaged".into());
     };
@@ -318,6 +329,12 @@ mod tests {
             "{}",
             o.summary
         );
+        let mut by_hand = m.clone();
+        by_hand.build.allow_autopilot = false;
+        let (run, tables) = fly(&by_hand, 2);
+        let o = verify(&by_hand, &run, &tables);
+        assert!(o.verified && !o.passed);
+        assert!(o.summary.contains("flown by hand"), "{}", o.summary);
     }
 
     #[test]
