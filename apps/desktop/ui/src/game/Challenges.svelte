@@ -2,10 +2,22 @@
 <script lang="ts">
   import Frame from '../vehicles/Frame.svelte';
   import Button from '../glass/Button.svelte';
-  import type { GameState, MissionForm } from '../world/bridge';
+  import { call, type GameState, type MissionForm, type RollView } from '../world/bridge';
 
-  let { game, onplay, onsave, ondelete }:
-    { game: GameState; onplay: (f: MissionForm) => void; onsave: (name: string, f: MissionForm) => void; ondelete: (name: string) => void } = $props();
+  let { game, onplay, onsave, ondelete, roll: initialRoll = null, onerror = () => {} }:
+    { game: GameState; onplay: (f: MissionForm) => void; onsave: (name: string, f: MissionForm) => void; ondelete: (name: string) => void; roll?: RollView | null; onerror?: (m: string) => void } = $props();
+  // svelte-ignore state_referenced_locally
+  let roll = $state<RollView | null>(initialRoll);
+  // svelte-ignore state_referenced_locally
+  let code = $state(initialRoll?.code ?? '');
+  async function doRoll(ask: { code: string | null; daily: boolean }) {
+    try {
+      const r = await call('roll_scenario', ask);
+      if (r) { roll = r; code = r.code; }
+    } catch (e) {
+      onerror(String(e));
+    }
+  }
 
   // svelte-ignore state_referenced_locally
   let form = $state<MissionForm>(structuredClone($state.snapshot(game.ideas[0].form)));
@@ -28,6 +40,24 @@
 </script>
 
 <div class="cols">
+  <div class="left">
+  <Frame label="Scenario roller">
+    <form class="roller" onsubmit={(e) => { e.preventDefault(); void doRoll({ code, daily: false }); }}>
+      <label>Seed code <input bind:value={code} maxlength="12" placeholder="7K3QX2MD" spellcheck="false" /></label>
+      <Button small onclick={() => void doRoll({ code, daily: false })} disabled={!code.trim()}>Roll this code</Button>
+      <Button small onclick={() => void doRoll({ code: null, daily: false })}>New roll</Button>
+      <Button small onclick={() => void doRoll({ code: null, daily: true })}>Today's</Button>
+    </form>
+    {#if roll}
+      <div class="rolled">
+        <span class="t">{roll.title}</span>
+        <span class="b">{roll.brief}</span>
+        <Button small primary onclick={() => roll && pick('roll:' + roll.code, roll.form)}>Open in the goal editor</Button>
+      </div>
+    {:else}
+      <p class="b">Every code makes the same mission on any computer: share yours, or try today's.</p>
+    {/if}
+  </Frame>
   <Frame label="Idea bank">
     <div class="filter">
       {#each topics as t (t)}<Button pressed={topic === t} onclick={() => (topic = t)}>{t}</Button>{/each}
@@ -52,6 +82,7 @@
       </ul>
     {/if}
   </Frame>
+  </div>
 
   <Frame label="Goal editor">
     <form class="editor" onsubmit={(e) => { e.preventDefault(); onplay(form); }}>
@@ -92,6 +123,11 @@
 </div>
 
 <style>
+  .left { display: grid; gap: 16px; align-content: start; }
+  .roller { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+  .roller label { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--text-secondary); }
+  .roller input { width: 110px; font: inherit; letter-spacing: 0.08em; text-transform: uppercase; }
+  .rolled { display: grid; gap: 6px; justify-items: start; }
   .cols { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(360px, 1.2fr); gap: 16px; align-items: start; }
   .filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 52vh; overflow: auto; }

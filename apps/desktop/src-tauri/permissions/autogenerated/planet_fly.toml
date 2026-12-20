@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-planet-fly"
+description = "Enables the planet_fly command without any pre-configured scope."
+commands.allow = ["planet_fly"]
+
+[[permission]]
+identifier = "deny-planet-fly"
+description = "Denies the planet_fly command without any pre-configured scope."
+commands.deny = ["planet_fly"]

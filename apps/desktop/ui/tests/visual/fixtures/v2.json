@@ -1,0 +1,271 @@
+{
+  "planets": [
+    {
+      "design": {
+        "air": "nitrogen",
+        "air_bar": 1.013,
+        "day_hours": 23.934,
+        "layers": [
+          {
+            "material": "iron",
+            "thickness_km": 3480.0
+          },
+          {
+            "material": "rock",
+            "thickness_km": 2891.0
+          }
+        ],
+        "name": "Earth"
+      },
+      "id": "earth",
+      "report": {
+        "air_density_kg_m3": 1.2251277085369776,
+        "air_density_scale": 1.0001042518669205,
+        "density_kg_m3": 5475.619958562612,
+        "escape_km_s": 11.147729405139659,
+        "gravity_g": 0.9945223792485676,
+        "gravity_m_s2": 9.752932890457965,
+        "gravity_scale": 0.9945223792485676,
+        "keeps_air": true,
+        "layer_mass_share": [
+          0.3273967047574796,
+          0.6726032952425204
+        ],
+        "mass_earths": 0.9931730430565437,
+        "notes": [
+          "Flying there keeps Earth's size and spin and changes gravity and air, so orbit speed in the flight differs from the figure above."
+        ],
+        "orbit_km_s": 7.830705040417731,
+        "radius_km": 6371.0,
+        "stationary_km": 35696.05358941835
+      }
+    },
+    {
+      "design": {
+        "air": "carbon_dioxide",
+        "air_bar": 0.006,
+        "day_hours": 24.62,
+        "layers": [
+          {
+            "material": "iron",
+            "thickness_km": 1830.0
+          },
+          {
+            "material": "rock",
+            "thickness_km": 1560.0
+          }
+        ],
+        "name": "Mars"
+      },
+      "id": "mars",
+      "report": {
+        "air_density_kg_m3": 0.01102747237283663,
+        "air_density_scale": 0.009002018263540105,
+        "density_kg_m3": 5438.240844634094,
+        "escape_km_s": 5.9114099901527934,
+        "gravity_g": 0.5255714832071352,
+        "gravity_m_s2": 5.154095585793252,
+        "gravity_scale": 0.5255714832071352,
+        "keeps_air": true,
+        "layer_mass_share": [
+          0.3181913889361621,
+          0.6818086110638378
+        ],
+        "mass_earths": 0.1486025774805362,
+        "notes": [
+          "Flying there keeps Earth's size and spin and changes gravity and air, so orbit speed in the flight differs from the figure above."
+        ],
+        "orbit_km_s": 4.116396481331878,
+        "radius_km": 3390.0,
+        "stationary_km": 19367.492537154252
+      }
+    },
+    {
+      "design": {
+        "air": "nitrogen",
+        "air_bar": 1.0,
+        "day_hours": 30.0,
+        "layers": [
+          {
+            "material": "iron",
+            "thickness_km": 4000.0
+          }
+        ],
+        "name": "Iron world"
+      },
+      "id": "iron_world",
+      "report": {
+        "air_density_kg_m3": 1.2094054378449928,
+        "air_density_scale": 0.9872697451795859,
+        "density_kg_m3": 11000.0,
+        "escape_km_s": 9.920155919772453,
+        "gravity_g": 1.2543719500619022,
+        "gravity_m_s2": 12.301186684074553,
+        "gravity_scale": 1.2543719500619022,
+        "keeps_air": true,
+        "layer_mass_share": [
+          1.0
+        ],
+        "mass_earths": 0.49378906633784636,
+        "notes": [
+          "Flying there keeps Earth's size and spin and changes gravity and air, so orbit speed in the flight differs from the figure above."
+        ],
+        "orbit_km_s": 6.956404188169363,
+        "radius_km": 4000.0,
+        "stationary_km": 34742.25739181719
+      }
+    },
+    {
+      "design": {
+        "air": "nitrogen",
+        "air_bar": 2.0,
+        "day_hours": 18.0,
+        "layers": [
+          {
+            "material": "rock",
+            "thickness_km": 4000.0
+          },
+          {
+            "material": "water",
+            "thickness_km": 3000.0
+          }
+        ],
+        "name": "Water world"
+      },
+      "id": "water_world",
+      "report": {
+        "air_density_kg_m3": 2.4188108756899855,
+        "air_density_scale": 1.9745394903591718,
+        "density_kg_m3": 1675.0728862973763,
+        "escape_km_s": 6.774497062529992,
+        "gravity_g": 0.3342761613673775,
+        "gravity_m_s2": 3.2781293178733923,
+        "gravity_scale": 0.3342761613673775,
+        "keeps_air": true,
+        "layer_mass_share": [
+          0.49012270472543734,
+          0.5098772952745626
+        ],
+        "mass_earths": 0.40299219895512733,
+        "notes": [
+          "Flying there keeps Earth's size and spin and changes gravity and air, so orbit speed in the flight differs from the figure above."
+        ],
+        "orbit_km_s": 4.706252291105096,
+        "radius_km": 7000.0,
+        "stationary_km": 18755.549040083602
+      }
+    },
+    {
+      "design": {
+        "air": "nitrogen",
+        "air_bar": 0.0,
+        "day_hours": 80.0,
+        "layers": [
+          {
+            "material": "rock",
+            "thickness_km": 900.0
+          },
+          {
+            "material": "ice",
+            "thickness_km": 700.0
+          }
+        ],
+        "name": "Ice moon"
+      },
+      "id": "ice_moon",
+      "report": {
+        "air_density_kg_m3": 0.0,
+        "air_density_scale": 0.0,
+        "density_kg_m3": 1769.5312499999998,
+        "escape_km_s": 1.5915169390304351,
+        "gravity_g": 0.08071455871847183,
+        "gravity_m_s2": 0.7915394272565017,
+        "gravity_scale": 0.08071455871847183,
+        "keeps_air": false,
+        "layer_mass_share": [
+          0.4425496688741722,
+          0.5574503311258279
+        ],
+        "mass_earths": 0.005083782887523736,
+        "notes": [
+          "Flying there keeps Earth's size and spin and changes gravity and air, so orbit speed in the flight differs from the figure above."
+        ],
+        "orbit_km_s": 1.1218720307046695,
+        "radius_km": 1600.0,
+        "stationary_km": 14607.371443588272
+      }
+    },
+    {
+      "design": {
+        "air": "hydrogen",
+        "air_bar": 10.0,
+        "day_hours": 16.0,
+        "layers": [
+          {
+            "material": "rock",
+            "thickness_km": 12000.0
+          },
+          {
+            "material": "gas",
+            "thickness_km": 12000.0
+          }
+        ],
+        "name": "Gas dwarf"
+      },
+      "id": "gas_dwarf",
+      "report": {
+        "air_density_kg_m3": 0.9605084623768934,
+        "air_density_scale": 0.7840885407158312,
+        "density_kg_m3": 1075.0,
+        "escape_km_s": 18.607054862921512,
+        "gravity_g": 0.7355180979908428,
+        "gravity_m_s2": 7.212968555661898,
+        "gravity_scale": 0.7355180979908428,
+        "keeps_air": false,
+        "layer_mass_share": [
+          0.5116279069767441,
+          0.4883720930232558
+        ],
+        "mass_earths": 10.423438291240723,
+        "notes": [
+          "Hydrogen leaks away: its molecules move at about 3.3 km/s and this planet's escape speed is only 18.6 km/s.",
+          "Flying there keeps Earth's size and spin and changes gravity and air, so orbit speed in the flight differs from the figure above."
+        ],
+        "orbit_km_s": 12.778525479965218,
+        "radius_km": 24000.0,
+        "stationary_km": 46416.41609380188
+      }
+    }
+  ],
+  "roll": {
+    "brief": "Rolled from seed 7K3QX2MD. Iron world: 1.25× Earth's gravity, air 0.99× as thick. Budget 120 000 credits. Anyone who types this code gets the same mission.",
+    "code": "7K3QX2MD",
+    "daily": false,
+    "form": {
+      "air": 0.99,
+      "allowed_parts": [],
+      "allowed_propellants": [],
+      "altitude_km": 300.0,
+      "autopilot": false,
+      "brief": "Rolled from seed 7K3QX2MD. Iron world: 1.25× Earth's gravity, air 0.99× as thick. Budget 120 000 credits. Anyone who types this code gets the same mission.",
+      "budget": 120000.0,
+      "deadline": null,
+      "goal": "reach_speed",
+      "gravity": 1.25,
+      "hints": [
+        "Which matters most here: thrust to lift off, or speed for the goal?",
+        "With 1.25× gravity, every kilogram weighs 1.25× as much at lift-off.",
+        "Start your turn a few kilometres up."
+      ],
+      "judge": "fewest_parts",
+      "mass_limit_t": null,
+      "payload_kg": 500.0,
+      "seconds": 600.0,
+      "speed_m_s": 1600.0,
+      "title": "Reach 1600 m/s, with as few parts as you can · 7K3QX2MD",
+      "tolerance_km": 20.0
+    },
+    "title": "Reach 1600 m/s, with as few parts as you can · 7K3QX2MD",
+    "world": "iron_world"
+  }
+}

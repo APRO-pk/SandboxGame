@@ -7,3 +7,4 @@ pub mod blocks;
 pub mod career;
 pub mod codex;
 pub mod ideas;
+pub mod roller;

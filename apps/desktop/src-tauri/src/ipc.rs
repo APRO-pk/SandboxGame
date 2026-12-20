@@ -1522,7 +1522,75 @@ pub struct SetControls {
     pub controls: ClassControls,
 }
 
-pub const COMMANDS: [(&str, &str, &str); 96] = [
+/// One layer of a designed planet, centre outwards.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct PlanetLayer {
+    /// iron, rock, water, ice or gas.
+    pub material: String,
+    pub thickness_km: f64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct PlanetDesign {
+    pub name: String,
+    pub layers: Vec<PlanetLayer>,
+    pub day_hours: f64,
+    pub air_bar: f64,
+    /// nitrogen, carbon_dioxide or hydrogen.
+    pub air: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct PlanetReport {
+    pub radius_km: f64,
+    pub mass_earths: f64,
+    pub density_kg_m3: f64,
+    pub gravity_m_s2: f64,
+    pub gravity_g: f64,
+    pub escape_km_s: f64,
+    pub orbit_km_s: f64,
+    pub stationary_km: Option<f64>,
+    pub air_density_kg_m3: f64,
+    pub keeps_air: bool,
+    pub gravity_scale: f64,
+    pub air_density_scale: f64,
+    pub layer_mass_share: Vec<f64>,
+    pub notes: Vec<String>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct PlanetEntry {
+    pub id: String,
+    pub design: PlanetDesign,
+    pub report: PlanetReport,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct RollAsk {
+    /// A seed code; none rolls a fresh one.
+    pub code: Option<String>,
+    /// Today's code instead.
+    #[serde(default)]
+    pub daily: bool,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct RollView {
+    pub code: String,
+    pub daily: bool,
+    pub world: Option<String>,
+    pub title: String,
+    pub brief: String,
+    pub form: MissionForm,
+}
+
+pub const COMMANDS: [(&str, &str, &str); 100] = [
     ("sim_step_seconds", "null", "number"),
     ("set_panels", "SetPanels", "null"),
     ("set_blur", "Toggle", "null"),
@@ -1619,6 +1687,10 @@ pub const COMMANDS: [(&str, &str, &str); 96] = [
     ("teacher_set_controls", "SetControls", "ClassControls"),
     ("teacher_gallery", "ServerId", "GalleryRow[]"),
     ("gallery_hide", "HideArgs", "GalleryRow[]"),
+    ("planet_presets", "null", "PlanetEntry[]"),
+    ("planet_report", "PlanetDesign", "PlanetReport"),
+    ("planet_fly", "PlanetDesign", "WorldState"),
+    ("roll_scenario", "RollAsk", "RollView"),
 ];
 
 /// The events the app sends and their payloads.
@@ -1763,6 +1835,12 @@ mod tests {
             ShareArgs::decl(),
             HideArgs::decl(),
             SetControls::decl(),
+            PlanetLayer::decl(),
+            PlanetDesign::decl(),
+            PlanetReport::decl(),
+            PlanetEntry::decl(),
+            RollAsk::decl(),
+            RollView::decl(),
         ];
         let mut out = String::from(
             "// Generated from apps/desktop/src-tauri/src/ipc.rs. Do not edit:\n\

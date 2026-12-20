@@ -7,6 +7,7 @@
 //! a body, hyperbolas; the [`system`] module moves a craft between Earth's
 //! and the Moon's spheres of influence.
 
+pub mod planet;
 pub mod solar;
 pub mod system;
 

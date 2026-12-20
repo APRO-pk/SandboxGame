@@ -32,3 +32,44 @@ the example; plug-ins: an instrument reading, three refused imports, an
 endless loop running out of fuel, memory past the cap refused). The example
 text program flies the kerosene orbiter template past 100 km and stages twice
 (`play::tests`). Visual test `game-program-text`.
+
+## Planet editor and material planets
+
+**Built:**
+
+- `crates/orbits/src/planet.rs`: a planet from up to eight layers of iron,
+  rock, water, ice or hydrogen and helium, with a day length and an air
+  (pressure and kind). It works out radius, mass, density, surface gravity,
+  escape speed, low orbit speed, the height of an orbit that keeps pace with
+  the spin, air density at the ground, and whether the planet keeps its air
+  (escape speed against six times the molecules' speed in 1000 K upper air).
+- Six starting points, four of them material planets: Earth, Mars, an iron
+  world, a water world, an ice moon and a gas dwarf.
+- **Worlds → Planet editor:** presets, layer editor, a cut-away drawing with
+  each layer's share of the mass, the readings, notes, and **Fly from here**,
+  which sets the launch gravity and air.
+
+**Honest limits:** layer densities are typical values inside a planet, so
+Earth comes out within 1 % of its real mass but Mars about a quarter too
+heavy (its rock is less squeezed). Flying there keeps Earth's size and spin;
+only gravity and air change, and the panel says so.
+
+**Checked:** Earth's gravity, escape speed, geostationary height and air
+within a few per cent; Mars lighter with thin air it keeps; a small moon
+losing its air; Earth losing hydrogen; bad designs named. Visual test
+`worlds-planets`.
+
+## Scenario roller with seed codes
+
+**Built** (`crates/game/src/roller.rs`): a 40-bit seed rolls a whole
+mission (goal, judge, budget, and the world: Earth as is, Earth with other
+gravity and air, or a material planet). The seed is shown as an eight-letter
+Crockford code (no I, L, O or U); typing it back is forgiving about case,
+dashes and O/I/L. **Today's** code depends only on the date. The roller sits
+at the top of **Game → Challenges** and opens the rolled mission in the goal
+editor.
+
+**Checked:** codes round-trip; the same code gives the same mission; 300
+seeds give over 40 different missions across five or more worlds; the daily
+seed depends only on the date; a rolled form is a valid mission. Visual test
+`game-roller`.

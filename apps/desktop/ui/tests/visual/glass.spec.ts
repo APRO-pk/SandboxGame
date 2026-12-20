@@ -284,6 +284,18 @@ for (const [tab, first] of [
   });
 }
 
+test('scenario roller reads clearly', async ({ page }) => {
+  await page.goto('/gallery.html?view=game&tab=challenges&roll=1');
+  await expect(page.getByRole('region', { name: 'Scenario roller' })).toBeVisible();
+  await expect(page).toHaveScreenshot('game-roller.png', TEXT_HEAVY);
+});
+
+test('planet editor reads clearly', async ({ page }) => {
+  await page.goto('/gallery.html?view=worlds&tab=planets');
+  await expect(page.getByRole('region', { name: 'What it is like' })).toBeVisible();
+  await expect(page).toHaveScreenshot('worlds-planets.png', TEXT_HEAVY);
+});
+
 test('game program text mode reads clearly', async ({ page }) => {
   await page.goto('/gallery.html?view=game&tab=program&mode=text');
   await expect(page.getByRole('region', { name: 'Program · text' })).toBeVisible();

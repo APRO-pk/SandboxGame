@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-planet-report"
+description = "Enables the planet_report command without any pre-configured scope."
+commands.allow = ["planet_report"]
+
+[[permission]]
+identifier = "deny-planet-report"
+description = "Denies the planet_report command without any pre-configured scope."
+commands.deny = ["planet_report"]

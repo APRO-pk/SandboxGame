@@ -26,6 +26,7 @@ mod lessons;
 mod play;
 pub mod propellants;
 pub mod thumbs;
+mod v2;
 pub mod worlds;
 
 use std::sync::{Arc, Mutex};
@@ -1410,6 +1411,10 @@ pub fn run() {
             lessons::teacher_set_controls,
             lessons::teacher_gallery,
             lessons::gallery_hide,
+            v2::planet_presets,
+            v2::planet_report,
+            v2::planet_fly,
+            v2::roll_scenario,
             subassembly_save,
             subassembly_delete,
             controls,

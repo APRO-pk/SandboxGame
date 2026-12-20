@@ -2,7 +2,8 @@
 <script lang="ts">
   import GameScreen from '../game/GameScreen.svelte';
   import fixture from '../../tests/visual/fixtures/game.json';
-  import type { GameState } from '../world/bridge';
+  import type { GameState, RollView } from '../world/bridge';
+  import v2 from '../../tests/visual/fixtures/v2.json';
 
   const q = new URLSearchParams(location.search);
   const tab = (q.get('tab') ?? 'challenges') as 'challenges' | 'career' | 'codex' | 'program';
@@ -12,7 +13,7 @@
   }
 </script>
 
-<div class="page"><GameScreen initialTab={tab} fixture={state} onerror={() => {}} /></div>
+<div class="page"><GameScreen initialTab={tab} fixture={state} roll={q.get('roll') ? (v2.roll as unknown as RollView) : null} onerror={() => {}} /></div>
 
 <style>
   .page { position: absolute; top: 24px; left: 16px; right: 16px; }

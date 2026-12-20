@@ -3868,6 +3868,7 @@ version = "0.1.0"
 dependencies = [
  "sandbox-core",
  "sandbox-formats",
+ "sandbox-orbits",
  "serde",
  "serde_json",
 ]
@@ -3877,6 +3878,7 @@ name = "sandbox-orbits"
 version = "0.1.0"
 dependencies = [
  "sandbox-core",
+ "serde",
 ]
 
 [[package]]

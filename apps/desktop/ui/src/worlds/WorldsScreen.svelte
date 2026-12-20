@@ -6,11 +6,12 @@
   import SolarSystem from './SolarSystem.svelte';
   import Rules from './Rules.svelte';
   import Sky from './Sky.svelte';
-  import { call, type CompareResult, type SolarView, type WorldState } from '../world/bridge';
+  import Planets from './Planets.svelte';
+  import { call, type CompareResult, type PlanetEntry, type SolarView, type WorldState } from '../world/bridge';
 
-  type Tab = 'solar' | 'rules' | 'sky';
+  type Tab = 'solar' | 'rules' | 'sky' | 'planets';
   let { initialTab = 'solar', fixture = null, onerror }:
-    { initialTab?: Tab; fixture?: { world: WorldState; solar: SolarView; compare: CompareResult } | null; onerror: (m: string) => void } = $props();
+    { initialTab?: Tab; fixture?: { world: WorldState; solar: SolarView; compare: CompareResult; planets?: PlanetEntry[] } | null; onerror: (m: string) => void } = $props();
 
   // svelte-ignore state_referenced_locally
   let tab = $state<Tab>(initialTab);
@@ -29,6 +30,7 @@
       <Button pressed={tab === 'solar'} onclick={() => (tab = 'solar')}>Solar System</Button>
       <Button pressed={tab === 'rules'} onclick={() => (tab = 'rules')}>Rules</Button>
       <Button pressed={tab === 'sky'} onclick={() => (tab = 'sky')}>Sky</Button>
+      <Button pressed={tab === 'planets'} onclick={() => (tab = 'planets')}>Planet editor</Button>
     </Toolbar>
     {#if ruled && world}<span class="ruled">Launches use your rules: gravity × {world.laws.gravity_scale}, air × {world.laws.air_density_scale}, wind {world.laws.wind_m_s} m/s</span>{/if}
   </div>
@@ -38,6 +40,8 @@
     <Rules initial={world.laws} fixture={fixture?.compare ?? null} {onerror} onapplied={(l) => world && (world = { ...world, laws: l })} />
   {:else if tab === 'sky' && world}
     <Sky initial={world.sky} {onerror} />
+  {:else if tab === 'planets'}
+    <Planets fixture={fixture?.planets ?? null} {onerror} onflown={(w) => (world = w)} />
   {/if}
 </div>
 

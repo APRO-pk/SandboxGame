@@ -10,8 +10,8 @@
   import { call, type GameState } from '../world/bridge';
 
   type Tab = 'challenges' | 'career' | 'codex' | 'program';
-  let { initialTab = 'challenges', fixture = null, onerror, onplay = () => {}, onrun = () => {} }:
-    { initialTab?: Tab; fixture?: GameState | null; onerror: (m: string) => void; onplay?: () => void; onrun?: () => void } = $props();
+  let { initialTab = 'challenges', fixture = null, roll = null, onerror, onplay = () => {}, onrun = () => {} }:
+    { initialTab?: Tab; fixture?: GameState | null; roll?: import('../world/bridge').RollView | null; onerror: (m: string) => void; onplay?: () => void; onrun?: () => void } = $props();
 
   // svelte-ignore state_referenced_locally
   let tab = $state<Tab>(initialTab);
@@ -45,7 +45,7 @@
   </div>
   {#if game}
     {#if tab === 'challenges'}
-      <Challenges {game}
+      <Challenges {game} {roll} {onerror}
         onplay={(form) => act(() => call('play_challenge', form), onplay)}
         onsave={(name, form) => act(() => call('challenge_save', { name, form }))}
         ondelete={(name) => act(() => call('challenge_delete', { name }))} />

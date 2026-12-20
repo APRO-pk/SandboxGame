@@ -699,6 +699,34 @@ export type HideArgs = { id: number, class_id: number, hidden: boolean, };
 
 export type SetControls = { class_id: number, controls: ClassControls, };
 
+export type PlanetLayer = { 
+/**
+ * iron, rock, water, ice or gas.
+ */
+material: string, thickness_km: number, };
+
+export type PlanetDesign = { name: string, layers: Array<PlanetLayer>, day_hours: number, air_bar: number, 
+/**
+ * nitrogen, carbon_dioxide or hydrogen.
+ */
+air: string, };
+
+export type PlanetReport = { radius_km: number, mass_earths: number, density_kg_m3: number, gravity_m_s2: number, gravity_g: number, escape_km_s: number, orbit_km_s: number, stationary_km: number | null, air_density_kg_m3: number, keeps_air: boolean, gravity_scale: number, air_density_scale: number, layer_mass_share: Array<number>, notes: Array<string>, };
+
+export type PlanetEntry = { id: string, design: PlanetDesign, report: PlanetReport, };
+
+export type RollAsk = { 
+/**
+ * A seed code; none rolls a fresh one.
+ */
+code: string | null, 
+/**
+ * Today's code instead.
+ */
+daily: boolean, };
+
+export type RollView = { code: string, daily: boolean, world: string | null, title: string, brief: string, form: MissionForm, };
+
 export const SUMMARY_HZ = 20;
 
 export type Commands = {
@@ -798,6 +826,10 @@ export type Commands = {
   teacher_set_controls: { args: SetControls; result: ClassControls };
   teacher_gallery: { args: ServerId; result: GalleryRow[] };
   gallery_hide: { args: HideArgs; result: GalleryRow[] };
+  planet_presets: { args: null; result: PlanetEntry[] };
+  planet_report: { args: PlanetDesign; result: PlanetReport };
+  planet_fly: { args: PlanetDesign; result: WorldState };
+  roll_scenario: { args: RollAsk; result: RollView };
 };
 
 export type Events = {
