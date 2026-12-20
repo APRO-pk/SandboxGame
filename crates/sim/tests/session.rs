@@ -169,3 +169,31 @@ fn the_recorder_keeps_peaks_in_short_graphs() {
     let mid = s.recorder.at(3_000.5).expect("sample");
     assert!(mid.altitude_m > 0.0);
 }
+
+/// A flight rebuilt from its inputs and rails ends in the same state and
+/// records the same flight.
+#[test]
+fn a_restored_session_is_the_same_flight() {
+    let mut s = to_orbit();
+    s.set_warp(1_000).expect("rails");
+    for _ in 0..20 {
+        s.frame(Input::default());
+    }
+    s.set_warp(1).unwrap();
+    for _ in 0..30 {
+        s.frame(Input::default());
+    }
+    let start = s.start().clone();
+    let r = Session::restore(
+        start.vehicle.clone(),
+        s.seed,
+        start.laws,
+        &s.recorder.inputs,
+        &s.recorder.rails,
+        s.flight.tick.0,
+    );
+    assert_eq!(r.flight.state_hash(), s.flight.state_hash());
+    assert_eq!(r.recorder.inputs, s.recorder.inputs);
+    assert_eq!(r.recorder.rails, s.recorder.rails);
+    assert_eq!(r.recorder.last_tick(), s.recorder.last_tick());
+}

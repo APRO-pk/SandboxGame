@@ -79,10 +79,31 @@ impl Library {
         Ok(Library { root })
     }
 
-    #[cfg(test)]
     #[must_use]
     pub fn root(&self) -> &std::path::Path {
         &self.root
+    }
+
+    /// A sub-folder of the library, created if needed.
+    ///
+    /// # Errors
+    /// If it cannot be created.
+    pub fn dir(&self, sub: &str) -> Result<PathBuf, FileError> {
+        let d = self.root.join(sub);
+        std::fs::create_dir_all(&d)?;
+        Ok(d)
+    }
+
+    /// Writes a file through a temporary file and a rename, so a crash or
+    /// power cut never leaves half a file.
+    ///
+    /// # Errors
+    /// If the write fails.
+    pub fn write_atomic(path: &std::path::Path, bytes: &[u8]) -> Result<(), FileError> {
+        let tmp = path.with_extension("tmp");
+        std::fs::write(&tmp, bytes)?;
+        std::fs::rename(&tmp, path)?;
+        Ok(())
     }
 
     fn craft_path(&self, name: &str) -> Result<PathBuf, FileError> {

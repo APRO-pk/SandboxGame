@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-leave-mission"
+description = "Enables the leave_mission command without any pre-configured scope."
+commands.allow = ["leave_mission"]
+
+[[permission]]
+identifier = "deny-leave-mission"
+description = "Denies the leave_mission command without any pre-configured scope."
+commands.deny = ["leave_mission"]

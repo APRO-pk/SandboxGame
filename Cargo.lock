@@ -3794,10 +3794,12 @@ dependencies = [
 name = "sandbox-desktop"
 version = "0.1.0"
 dependencies = [
+ "ed25519-dalek",
  "png",
  "pollster",
  "raw-window-handle",
  "sandbox-chem",
+ "sandbox-class",
  "sandbox-core",
  "sandbox-formats",
  "sandbox-orbits",
@@ -3810,6 +3812,7 @@ dependencies = [
  "tauri-build",
  "tempfile",
  "ts-rs",
+ "ureq",
  "wgpu",
 ]
 

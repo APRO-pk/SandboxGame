@@ -261,6 +261,56 @@ impl Session {
         self.recorder.rails(Tick(since), &self.flight);
     }
 
+    /// A session rebuilt from a run's inputs and rails spans up to
+    /// `end_tick`, with its recorder filled as if it had just been flown:
+    /// for resuming a flight after a crash or power cut, and for a
+    /// teacher's replay with the scrubber and graphs. It ends in the same
+    /// state, to the bit, as the session the run came from.
+    #[must_use]
+    pub fn restore(
+        vehicle: Vehicle,
+        seed: u64,
+        laws: Laws,
+        inputs: &[(u64, Input)],
+        rails: &[RailsSpan],
+        end_tick: u64,
+    ) -> Self {
+        let mut s = Self::with_laws(vehicle, seed, laws);
+        let mut spans = rails.iter().peekable();
+        let mut next = 0;
+        let mut input = Input::default();
+        while s.flight.tick.0 < end_tick {
+            while spans.peek().is_some_and(|x| x.from < s.flight.tick.0) {
+                spans.next();
+            }
+            if let Some(span) = spans.peek().copied()
+                && span.from == s.flight.tick.0
+            {
+                spans.next();
+                let f = &s.flight;
+                let Ok(orbit) =
+                    Orbit::from_state(f.laws.mu(), f.position, f.velocity, f.tick.seconds())
+                else {
+                    break;
+                };
+                board_rails(&mut s.flight);
+                jump(&mut s.flight, &orbit, span.to.min(end_tick));
+                s.recorder.rails(Tick(span.from), &s.flight);
+                continue;
+            }
+            while next < inputs.len() && inputs[next].0 <= s.flight.tick.0 {
+                input = inputs[next].1;
+                next += 1;
+            }
+            let stage_before = s.flight.next_stage;
+            s.recorder.input(s.flight.tick.0, input);
+            s.flight.step(input);
+            let staged = s.flight.next_stage != stage_before;
+            s.recorder.after_step(&s.flight, staged);
+        }
+        s
+    }
+
     /// Flies the recorded flight again from the pad, up to `tick`, and
     /// returns the craft there: the same inputs and the same rails jumps
     /// give the same craft, to the bit.

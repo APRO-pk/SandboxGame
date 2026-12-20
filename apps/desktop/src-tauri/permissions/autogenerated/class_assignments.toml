@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-class-assignments"
+description = "Enables the class_assignments command without any pre-configured scope."
+commands.allow = ["class_assignments"]
+
+[[permission]]
+identifier = "deny-class-assignments"
+description = "Denies the class_assignments command without any pre-configured scope."
+commands.deny = ["class_assignments"]

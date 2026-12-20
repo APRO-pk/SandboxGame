@@ -6,14 +6,19 @@
 //! - the render thread draws the wgpu world under the transparent webview:
 //!   the craft assembling on the pad, the flight, or the map;
 //! - the autosave thread writes the current craft every 5 seconds if it
-//!   changed.
+//!   changed, and the flight in progress, so a crash or power cut can be
+//!   resumed;
+//! - the queue thread hands in runs that waited for the school server.
 //!
 //! The panels reach the app only through the commands in [`ipc::COMMANDS`],
 //! and the capability file allows exactly those. Files live in one folder.
 
+mod class_cmds;
+pub mod classroom;
 mod files;
 pub mod game;
 pub mod ipc;
+pub mod thumbs;
 
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -129,6 +134,8 @@ struct Shared {
     manual: Input,
     /// The flight the scrubber went back to, and its tick.
     scrubbed: Option<(u64, Box<Flight>)>,
+    class: class_cmds::Class,
+    thumbs: thumbs::Thumbs,
 }
 
 type SharedState = Arc<Mutex<Shared>>;
@@ -349,7 +356,9 @@ fn launch(state: tauri::State<'_, SharedState>) -> Result<(), String> {
         .vehicle
         .clone();
     let seed = s.design.craft.content_hash();
-    s.session = Some(Session::new(vehicle, seed));
+    s.class.replay = None;
+    let session = class_cmds::mission_session(&mut s, vehicle, seed);
+    s.session = Some(session);
     s.manual = Input {
         throttle: 255,
         pitch_mdeg: 0,
@@ -366,6 +375,8 @@ fn set_screen(state: tauri::State<'_, SharedState>, args: SetScreen) -> Result<(
     if args.screen == Screen::Build {
         s.session = None;
         s.scrubbed = None;
+        s.class.replay = None;
+        s.class.tracker = None;
         s.design_at = Instant::now();
     } else if s.session.is_none() {
         return Err("launch first".into());
@@ -400,7 +411,18 @@ fn controls(state: tauri::State<'_, SharedState>, args: Controls) -> Result<(), 
 #[tauri::command]
 fn set_pilot(state: tauri::State<'_, SharedState>, args: Id) -> Result<(), String> {
     let mut s = lock(&state)?;
+    if s.class.replay.is_some() {
+        return Err("this is a replay: it can only be watched".into());
+    }
+    let by_hand = s
+        .class
+        .active
+        .as_ref()
+        .is_some_and(|a| !a.mission.build.allow_autopilot);
     let x = s.session.as_mut().ok_or("launch first")?;
+    if by_hand && args.id != "manual" {
+        return Err("this mission is flown by hand: the autopilot is off".into());
+    }
     x.pilot = match args.id.as_str() {
         "manual" => Pilot::Manual,
         "to_orbit" => Pilot::ToOrbit,
@@ -519,15 +541,19 @@ fn sim_loop(app: tauri::AppHandle, state: SharedState) -> Result<(), String> {
                 next_frame = now + frame;
             }
             let mut s = lock(&state)?;
-            let paused = s.scrubbed.is_some();
+            let paused = s.scrubbed.is_some() || s.class.replay.is_some();
             let manual = s.manual;
             let mut stepped = false;
-            if let Some(x) = s.session.as_mut()
+            let sh = &mut *s;
+            if let Some(x) = sh.session.as_mut()
                 && !paused
                 && matches!(x.flight.status, Status::OnPad | Status::Flying)
             {
                 for _ in 0..due {
                     x.frame(manual);
+                    if let Some(t) = sh.class.tracker.as_mut() {
+                        t.step(&x.flight);
+                    }
                 }
                 stepped = true;
             }
@@ -542,7 +568,14 @@ fn sim_loop(app: tauri::AppHandle, state: SharedState) -> Result<(), String> {
             if let Some(x) = s.session.as_ref() {
                 let scrub = s.scrubbed.as_ref().map(|(t, _)| *t);
                 let f = shown(&s).unwrap_or(&x.flight);
-                let summary = game::summary(x, f, scrub);
+                let mut summary = game::summary(x, f, scrub);
+                summary.replay = s.class.replay.is_some();
+                if let (Some(t), Some(a)) = (&s.class.tracker, &s.class.active) {
+                    summary.goal = Some(ipc::GoalLive {
+                        met: t.met(),
+                        text: classroom::goal_words(&a.mission.goal),
+                    });
+                }
                 drop(s);
                 let _ = app.emit("summary", summary);
             }
@@ -557,17 +590,44 @@ fn sim_loop(app: tauri::AppHandle, state: SharedState) -> Result<(), String> {
 /// Writes the craft to the autosave slot every 5 seconds if it changed.
 fn autosave_loop(app: tauri::AppHandle, state: SharedState) -> Result<(), String> {
     let mut saver = Autosaver::default();
+    let mut flight_saved: Option<(Instant, u64)> = None;
     loop {
         std::thread::sleep(Duration::from_millis(500));
-        let (craft, ok, lib) = {
+        let (craft, ok, lib, snap) = {
             let s = lock(&state)?;
+            let due = flight_saved.is_none_or(|(at, _)| at.elapsed() >= files::AUTOSAVE_EVERY);
             (
                 s.design.craft.clone(),
                 s.design.assembly.is_ok(),
                 s.library.clone(),
+                if due {
+                    class_cmds::snapshot_of(&s)
+                } else {
+                    None
+                },
             )
         };
         let Some(lib) = lib else { return Ok(()) };
+        // The flight in progress, so a crash or power cut can be resumed.
+        match snap {
+            Some(snap) if flight_saved.is_none_or(|(_, t)| t != snap.end_tick) => {
+                let tick = snap.end_tick;
+                match classroom::save_snapshot(&lib, &snap) {
+                    Ok(()) => flight_saved = Some((Instant::now(), tick)),
+                    Err(e) => eprintln!("could not keep the flight: {e}"),
+                }
+            }
+            Some(_) => {}
+            None => {
+                let s = lock(&state)?;
+                let flying = s.session.is_some() && s.class.replay.is_none();
+                let waiting = s.class.restorable.is_some();
+                drop(s);
+                if !flying && !waiting && flight_saved.take().is_some() {
+                    classroom::clear_snapshot(&lib);
+                }
+            }
+        }
         if !ok {
             continue;
         }
@@ -584,6 +644,32 @@ fn autosave_loop(app: tauri::AppHandle, state: SharedState) -> Result<(), String
     }
 }
 
+/// Every 30 seconds, hands in runs that waited for the school server, and
+/// tells the panels when the queue changed.
+fn queue_loop(app: &tauri::AppHandle, state: &SharedState) {
+    loop {
+        std::thread::sleep(Duration::from_secs(30));
+        let Ok(s) = lock(state) else { return };
+        let (lib, login, server) = (
+            s.library.clone(),
+            s.class.settings.login.clone(),
+            s.class.settings.server.clone(),
+        );
+        drop(s);
+        let (Some(lib), Some(login), Some(server)) = (lib, login, server) else {
+            continue;
+        };
+        if classroom::queued(&lib).is_empty() {
+            continue;
+        }
+        if classroom::flush(&lib, &login.token, &server) > 0
+            && let Ok(s) = lock(state)
+        {
+            let _ = app.emit("class_changed", class_cmds::state_of(&s));
+        }
+    }
+}
+
 /// The scene for this frame, from the shared state.
 fn frame_scene(s: &Shared) -> Scene {
     let sun = 55.0;
@@ -592,7 +678,11 @@ fn frame_scene(s: &Shared) -> Scene {
     let none = vec![false; parts.len()];
     let Some(f) = shown(s) else {
         // The builder: the craft assembling on the pad.
-        let t = (s.design_at.elapsed().as_secs_f32() / BUILD_SECONDS).min(1.0);
+        let t = if s.class.settings.access.reduced_motion {
+            1.0
+        } else {
+            (s.design_at.elapsed().as_secs_f32() / BUILD_SECONDS).min(1.0)
+        };
         let start = s
             .design
             .assembly
@@ -777,6 +867,7 @@ fn render_loop(window: tauri::WebviewWindow, state: SharedState) -> Result<(), S
 pub fn run() {
     let tables = Arc::new(Tables::builtin().expect("the built-in chemistry tables are valid"));
     let design = Design::template("kerosene_orbiter", &tables).expect("the templates assemble");
+    let thumbs = thumbs::Thumbs::new(Arc::clone(&tables));
     let state: SharedState = Arc::new(Mutex::new(Shared {
         panels: Vec::new(),
         blur: true,
@@ -798,6 +889,8 @@ pub fn run() {
         session: None,
         manual: Input::default(),
         scrubbed: None,
+        class: class_cmds::Class::default(),
+        thumbs,
     }));
     tauri::Builder::default()
         .manage(state.clone())
@@ -824,7 +917,29 @@ pub fn run() {
             circularise,
             clear_plan,
             scrub,
-            series
+            series,
+            class_cmds::settings,
+            class_cmds::set_settings,
+            class_cmds::class_state,
+            class_cmds::join_class,
+            class_cmds::refresh_missions,
+            class_cmds::import_pack,
+            class_cmds::start_mission,
+            class_cmds::leave_mission,
+            class_cmds::hand_in,
+            class_cmds::resume_flight,
+            class_cmds::discard_flight,
+            class_cmds::teacher_connect,
+            class_cmds::create_class,
+            class_cmds::check_mission,
+            class_cmds::save_mission,
+            class_cmds::assign,
+            class_cmds::class_assignments,
+            class_cmds::dashboard,
+            class_cmds::thumbnail,
+            class_cmds::view_run,
+            class_cmds::export_csv,
+            class_cmds::export_pack
         ])
         .setup(move |app| {
             // The one folder the app writes to: Documents/Sandbox, or the
@@ -835,12 +950,22 @@ pub fn run() {
                 .map(|d| d.join("Sandbox"))
                 .or_else(|_| app.path().app_data_dir())?;
             match Library::open(root) {
-                Ok(lib) => lock(&state)?.library = Some(lib),
+                Ok(lib) => {
+                    let mut s = lock(&state)?;
+                    s.class.settings = classroom::Settings::load(&lib);
+                    s.class.restorable = classroom::load_snapshot(&lib);
+                    s.library = Some(lib);
+                }
                 Err(e) => eprintln!("the craft folder is not available: {e}"),
             }
             let window = app.get_webview_window("main").ok_or("no main window")?;
-            let (s1, s2, s3) = (state.clone(), state.clone(), state);
-            let (h1, h2) = (app.handle().clone(), app.handle().clone());
+            let (s1, s2, s3, s4) = (state.clone(), state.clone(), state.clone(), state);
+            let (h1, h2, h4) = (
+                app.handle().clone(),
+                app.handle().clone(),
+                app.handle().clone(),
+            );
+            std::thread::spawn(move || queue_loop(&h4, &s4));
             std::thread::spawn(move || {
                 if let Err(e) = sim_loop(h1, s1) {
                     eprintln!("simulation stopped: {e}");

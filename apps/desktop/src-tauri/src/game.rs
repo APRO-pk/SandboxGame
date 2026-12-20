@@ -558,6 +558,8 @@ pub fn summary(s: &Session, shown: &Flight, scrub: Option<u64>) -> Summary {
             .unwrap_or(u32::MAX),
         delta_v_left_m_s: remaining,
         failure,
+        goal: None,
+        replay: false,
         plan,
     }
 }

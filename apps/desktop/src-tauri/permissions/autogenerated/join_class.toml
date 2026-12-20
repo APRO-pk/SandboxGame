@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-join-class"
+description = "Enables the join_class command without any pre-configured scope."
+commands.allow = ["join_class"]
+
+[[permission]]
+identifier = "deny-join-class"
+description = "Denies the join_class command without any pre-configured scope."
+commands.deny = ["join_class"]

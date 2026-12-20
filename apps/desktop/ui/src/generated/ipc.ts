@@ -45,7 +45,16 @@ apsides_km: [number, number] | null, warp: number, on_rails: boolean,
 /**
  * manual, to_orbit or plan.
  */
-pilot: string, stage: number, stages_left: number, delta_v_left_m_s: number, failure: FailureInfo | null, plan: PlanInfo | null, };
+pilot: string, stage: number, stages_left: number, delta_v_left_m_s: number, failure: FailureInfo | null, plan: PlanInfo | null, 
+/**
+ * The mission's goal as the flight stands, when flying a mission.
+ */
+goal: GoalLive | null, 
+/**
+ * True while a teacher watches a handed-in run: the flight is paused
+ * and only the scrubber moves it.
+ */
+replay: boolean, };
 
 export type KitEntry = { id: string, name: string, about: string, height_m: number, };
 
@@ -143,6 +152,160 @@ export type CraftInfo = { name: string, parts: number,
  */
 hash: string, };
 
+export type GoalLive = { met: boolean, 
+/**
+ * The goal in words, such as "orbit at 300 ± 20 km".
+ */
+text: string, };
+
+export type AccessSettings = { 
+/**
+ * Text size as a multiple of the normal size, 0.8 to 1.6.
+ */
+text_scale: number, 
+/**
+ * Skips the build animation and smooth camera moves.
+ */
+reduced_motion: boolean, 
+/**
+ * Shows a caption for each sound the game would make.
+ */
+captions: boolean, 
+/**
+ * Whether the app may look for updates. Off unless a school turns it on.
+ */
+updates: boolean, };
+
+export type MissionCard = { 
+/**
+ * The assignment's id on the school server.
+ */
+id: number, title: string, brief: string, 
+/**
+ * The goal in words.
+ */
+goal: string, 
+/**
+ * How it is marked, in words.
+ */
+judge: string, 
+/**
+ * The build rules and laws, one per line, in words.
+ */
+rules: Array<string>, deadline: string | null, hints: Array<string>, autopilot: boolean, 
+/**
+ * `server` or `pack` (from a USB stick).
+ */
+source: string, 
+/**
+ * Seed for the card's pixel art.
+ */
+art: number, };
+
+export type ClassState = { server: string | null, student: string | null, class_name: string | null, missions: Array<MissionCard>, 
+/**
+ * Runs waiting to be handed in because the server could not be reached.
+ */
+queued: number, active: MissionCard | null, 
+/**
+ * A flight that was cut off (a crash or power cut) and can be resumed:
+ * its craft's name.
+ */
+restorable: string | null, settings: AccessSettings, };
+
+export type JoinArgs = { server: string, code: string, name: string, };
+
+export type PathArg = { path: string, };
+
+export type ServerId = { id: number, };
+
+export type HandInResult = { passed: boolean, verified: boolean, summary: string, score: number | null, score_label: string | null, 
+/**
+ * The school server has it and marked it the same way.
+ */
+sent: boolean, 
+/**
+ * The server could not be reached: the run waits on this computer and
+ * is sent when it can be.
+ */
+queued: boolean, };
+
+export type TeacherConnect = { server: string, key: string, };
+
+export type ClassRow = { id: number, name: string, code: string, students: number, };
+
+export type MissionRow = { id: number, title: string, form: MissionForm, };
+
+export type TeacherState = { server: string, classes: Array<ClassRow>, missions: Array<MissionRow>, };
+
+export type NameArg = { name: string, };
+
+export type MissionForm = { title: string, brief: string, 
+/**
+ * reach_altitude, reach_speed, reach_orbit or carry_payload.
+ */
+goal: string, altitude_km: number, tolerance_km: number, speed_m_s: number, payload_kg: number, 
+/**
+ * pass_fail, least_mass, fewest_parts or within_time.
+ */
+judge: string, seconds: number, 
+/**
+ * Starter-kit part ids; empty allows every part.
+ */
+allowed_parts: Array<string>, 
+/**
+ * Propellant pair ids; empty allows every pair.
+ */
+allowed_propellants: Array<string>, mass_limit_t: number | null, budget: number | null, 
+/**
+ * Multiples of Earth's real gravity and air.
+ */
+gravity: number, air: number, deadline: string | null, hints: Array<string>, autopilot: boolean, };
+
+export type CheckResult = { reachable: boolean, note: string, 
+/**
+ * The build that did it, or came closest, bottom to top.
+ */
+example: Array<string>, tried: number, flown: number, };
+
+export type SaveMission = { form: MissionForm, 
+/**
+ * Assign it to this class straight away.
+ */
+class_id: number | null, };
+
+export type Saved = { mission_id: number, assignment_id: number | null, };
+
+export type AssignArgs = { class_id: number, mission_id: number, };
+
+export type AssignmentRow = { id: number, title: string, goal: string, deadline: string | null, };
+
+export type DashRow = { student: string, attempts: number, passed: boolean, best: number | null, 
+/**
+ * The run to open: the best pass, or the latest.
+ */
+run: number | null, unverified: number, stuck: boolean, last: string, summary: string, 
+/**
+ * The design's hash: rows with the same one built the same rocket.
+ */
+design: string, };
+
+export type Count = { name: string, count: number, };
+
+export type SpreadInfo = { designs: number, distinct: number, 
+/**
+ * Lowest, middle and highest.
+ */
+mass_t: [number, number, number] | null, parts: [number, number, number] | null, stages: Array<Count>, propellants: Array<Count>, };
+
+export type Dashboard = { assignment: number, title: string, goal: string, deadline: string | null, students: number, passed: number, stuck: number, rows: Array<DashRow>, not_started: Array<string>, spread: SpreadInfo, score_label: string | null, };
+
+export type Thumb = { design: string, png: string, };
+
+export type Written = { path: string, };
+
+export type ReplayInfo = { student: string, title: string, summary: string, verified: boolean, passed: boolean, };
+
 export const SUMMARY_HZ = 20;
 
 export type Commands = {
@@ -169,6 +332,28 @@ export type Commands = {
   clear_plan: { args: null; result: null };
   scrub: { args: Scrub; result: null };
   series: { args: SeriesArgs; result: SeriesData };
+  settings: { args: null; result: AccessSettings };
+  set_settings: { args: AccessSettings; result: AccessSettings };
+  class_state: { args: null; result: ClassState };
+  join_class: { args: JoinArgs; result: ClassState };
+  refresh_missions: { args: null; result: ClassState };
+  import_pack: { args: PathArg; result: ClassState };
+  start_mission: { args: ServerId; result: BuilderState };
+  leave_mission: { args: null; result: ClassState };
+  hand_in: { args: null; result: HandInResult };
+  resume_flight: { args: null; result: null };
+  discard_flight: { args: null; result: ClassState };
+  teacher_connect: { args: TeacherConnect; result: TeacherState };
+  create_class: { args: NameArg; result: TeacherState };
+  check_mission: { args: MissionForm; result: CheckResult };
+  save_mission: { args: SaveMission; result: Saved };
+  assign: { args: AssignArgs; result: number };
+  class_assignments: { args: ServerId; result: Array<AssignmentRow> };
+  dashboard: { args: ServerId; result: Dashboard };
+  thumbnail: { args: ServerId; result: Thumb };
+  view_run: { args: ServerId; result: ReplayInfo };
+  export_csv: { args: ServerId; result: Written };
+  export_pack: { args: ServerId; result: Written };
 };
 
 export type Events = {
@@ -176,4 +361,5 @@ export type Events = {
   summary: Summary;
   autosaved: CraftInfo;
   renderer_error: string;
+  class_changed: ClassState;
 };

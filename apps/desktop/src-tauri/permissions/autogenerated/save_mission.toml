@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-save-mission"
+description = "Enables the save_mission command without any pre-configured scope."
+commands.allow = ["save_mission"]
+
+[[permission]]
+identifier = "deny-save-mission"
+description = "Denies the save_mission command without any pre-configured scope."
+commands.deny = ["save_mission"]

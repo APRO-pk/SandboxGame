@@ -115,6 +115,7 @@ pub fn router(state: Shared) -> Router {
         .route("/api/missions", get(missions).post(new_mission))
         .route("/api/missions/check", post(check_mission))
         .route("/api/assignments", post(assign))
+        .route("/api/assignments/{id}", get(assignment))
         .route("/api/assignments/{id}/summary", get(summary))
         .route("/api/assignments/{id}/results.csv", get(results_csv))
         .route("/api/runs/{id}", get(run))
@@ -384,6 +385,17 @@ async fn assign(State(s): State<Shared>, h: HeaderMap, Json(a): Json<Assign>) ->
         s.db.assign(a.class_id, a.mission_id, &stamp(s.utc_offset_min))
             .map_err(internal)?;
     Ok(Json(Created { id }))
+}
+
+async fn assignment(
+    State(s): State<Shared>,
+    h: HeaderMap,
+    Path(id): Path<i64>,
+) -> Reply<AssignmentInfo> {
+    teacher(&s, &h)?;
+    s.db.assignment(id)
+        .map(Json)
+        .ok_or_else(|| missing("assignment"))
 }
 
 fn summarise(s: &AppState, id: i64) -> Result<(AssignmentInfo, Summary), ApiError> {

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-class-state"
+description = "Enables the class_state command without any pre-configured scope."
+commands.allow = ["class_state"]
+
+[[permission]]
+identifier = "deny-class-state"
+description = "Denies the class_state command without any pre-configured scope."
+commands.deny = ["class_state"]

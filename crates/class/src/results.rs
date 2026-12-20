@@ -34,6 +34,8 @@ pub struct StudentRow {
     pub stuck: bool,
     pub last_submitted: String,
     pub last_summary: String,
+    /// The design hash of the run to open.
+    pub design: String,
 }
 
 /// Lowest, middle and highest of a set of numbers.
@@ -118,6 +120,9 @@ pub fn summarise(roster: &[String], runs: &[RunRecord]) -> Summary {
             stuck: best.is_none() && failing_tail >= STUCK_AFTER,
             last_submitted: last.submitted.clone(),
             last_summary: last.outcome.summary.clone(),
+            design: best
+                .map_or(&last.outcome.craft_hash, |r| &r.outcome.craft_hash)
+                .clone(),
         });
         latest.push(&last.outcome);
     }

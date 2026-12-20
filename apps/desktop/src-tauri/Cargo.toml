@@ -27,6 +27,11 @@ sandbox-chem.workspace = true
 sandbox-orbits.workspace = true
 sandbox-parts.workspace = true
 sandbox-sim.workspace = true
+sandbox-class.workspace = true
+serde_json.workspace = true
+ureq = { version = "3", features = ["json"] }
+ed25519-dalek = "2"
+png = "0.18"
 
 # The workspace forbids unsafe code. This crate only denies it, so that the one
 # audited line in surface_target (a cached X display handle) can be allowed.
@@ -37,7 +42,5 @@ unsafe_code = "deny"
 dbg_macro = "warn"
 
 [dev-dependencies]
-serde_json = { workspace = true }
 tempfile = "3.27.0"
 ts-rs = "11"
-png = "0.18"

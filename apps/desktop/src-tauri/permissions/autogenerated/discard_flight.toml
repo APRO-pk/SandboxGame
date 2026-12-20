@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-discard-flight"
+description = "Enables the discard_flight command without any pre-configured scope."
+commands.allow = ["discard_flight"]
+
+[[permission]]
+identifier = "deny-discard-flight"
+description = "Denies the discard_flight command without any pre-configured scope."
+commands.deny = ["discard_flight"]

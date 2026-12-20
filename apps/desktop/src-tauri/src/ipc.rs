@@ -100,6 +100,20 @@ pub struct Summary {
     pub delta_v_left_m_s: f64,
     pub failure: Option<FailureInfo>,
     pub plan: Option<PlanInfo>,
+    /// The mission's goal as the flight stands, when flying a mission.
+    pub goal: Option<GoalLive>,
+    /// True while a teacher watches a handed-in run: the flight is paused
+    /// and only the scrubber moves it.
+    pub replay: bool,
+}
+
+/// The mission goal, live.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct GoalLive {
+    pub met: bool,
+    /// The goal in words, such as "orbit at 300 ± 20 km".
+    pub text: String,
 }
 
 /// A starter-kit part in the builder's list.
@@ -318,10 +332,317 @@ pub struct CraftInfo {
     pub hash: String,
 }
 
+// ---- Classroom -----------------------------------------------------------
+
+/// Settings a student or teacher can change for comfort and access.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct AccessSettings {
+    /// Text size as a multiple of the normal size, 0.8 to 1.6.
+    pub text_scale: f64,
+    /// Skips the build animation and smooth camera moves.
+    pub reduced_motion: bool,
+    /// Shows a caption for each sound the game would make.
+    pub captions: bool,
+    /// Whether the app may look for updates. Off unless a school turns it on.
+    pub updates: bool,
+}
+
+impl Default for AccessSettings {
+    fn default() -> Self {
+        AccessSettings {
+            text_scale: 1.0,
+            reduced_motion: false,
+            captions: false,
+            updates: false,
+        }
+    }
+}
+
+/// A mission as the student's mission list shows it.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct MissionCard {
+    /// The assignment's id on the school server.
+    #[cfg_attr(test, ts(type = "number"))]
+    pub id: i64,
+    pub title: String,
+    pub brief: String,
+    /// The goal in words.
+    pub goal: String,
+    /// How it is marked, in words.
+    pub judge: String,
+    /// The build rules and laws, one per line, in words.
+    pub rules: Vec<String>,
+    pub deadline: Option<String>,
+    pub hints: Vec<String>,
+    pub autopilot: bool,
+    /// `server` or `pack` (from a USB stick).
+    pub source: String,
+    /// Seed for the card's pixel art.
+    pub art: u32,
+}
+
+/// The student's side of the class.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct ClassState {
+    pub server: Option<String>,
+    pub student: Option<String>,
+    pub class_name: Option<String>,
+    pub missions: Vec<MissionCard>,
+    /// Runs waiting to be handed in because the server could not be reached.
+    pub queued: u32,
+    pub active: Option<MissionCard>,
+    /// A flight that was cut off (a crash or power cut) and can be resumed:
+    /// its craft's name.
+    pub restorable: Option<String>,
+    pub settings: AccessSettings,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct JoinArgs {
+    pub server: String,
+    pub code: String,
+    pub name: String,
+}
+
+/// A file on this computer, such as a mission pack on a USB stick.
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct PathArg {
+    pub path: String,
+}
+
+/// An id on the school server: an assignment, a class or a run.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct ServerId {
+    #[cfg_attr(test, ts(type = "number"))]
+    pub id: i64,
+}
+
+/// What handing in did.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct HandInResult {
+    pub passed: bool,
+    pub verified: bool,
+    pub summary: String,
+    pub score: Option<f64>,
+    pub score_label: Option<String>,
+    /// The school server has it and marked it the same way.
+    pub sent: bool,
+    /// The server could not be reached: the run waits on this computer and
+    /// is sent when it can be.
+    pub queued: bool,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct TeacherConnect {
+    pub server: String,
+    pub key: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct ClassRow {
+    #[cfg_attr(test, ts(type = "number"))]
+    pub id: i64,
+    pub name: String,
+    pub code: String,
+    pub students: u32,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct MissionRow {
+    #[cfg_attr(test, ts(type = "number"))]
+    pub id: i64,
+    pub title: String,
+    pub form: MissionForm,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct TeacherState {
+    pub server: String,
+    pub classes: Vec<ClassRow>,
+    pub missions: Vec<MissionRow>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct NameArg {
+    pub name: String,
+}
+
+/// The mission builder's form: every slot of a mission in the units a
+/// teacher thinks in.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct MissionForm {
+    pub title: String,
+    pub brief: String,
+    /// reach_altitude, reach_speed, reach_orbit or carry_payload.
+    pub goal: String,
+    pub altitude_km: f64,
+    pub tolerance_km: f64,
+    pub speed_m_s: f64,
+    pub payload_kg: f64,
+    /// pass_fail, least_mass, fewest_parts or within_time.
+    pub judge: String,
+    pub seconds: f64,
+    /// Starter-kit part ids; empty allows every part.
+    pub allowed_parts: Vec<String>,
+    /// Propellant pair ids; empty allows every pair.
+    pub allowed_propellants: Vec<String>,
+    pub mass_limit_t: Option<f64>,
+    pub budget: Option<f64>,
+    /// Multiples of Earth's real gravity and air.
+    pub gravity: f64,
+    pub air: f64,
+    pub deadline: Option<String>,
+    pub hints: Vec<String>,
+    pub autopilot: bool,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct CheckResult {
+    pub reachable: bool,
+    pub note: String,
+    /// The build that did it, or came closest, bottom to top.
+    pub example: Vec<String>,
+    pub tried: u32,
+    pub flown: u32,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct SaveMission {
+    pub form: MissionForm,
+    /// Assign it to this class straight away.
+    #[cfg_attr(test, ts(type = "number | null"))]
+    pub class_id: Option<i64>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct Saved {
+    #[cfg_attr(test, ts(type = "number"))]
+    pub mission_id: i64,
+    #[cfg_attr(test, ts(type = "number | null"))]
+    pub assignment_id: Option<i64>,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct AssignArgs {
+    #[cfg_attr(test, ts(type = "number"))]
+    pub class_id: i64,
+    #[cfg_attr(test, ts(type = "number"))]
+    pub mission_id: i64,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct AssignmentRow {
+    #[cfg_attr(test, ts(type = "number"))]
+    pub id: i64,
+    pub title: String,
+    pub goal: String,
+    pub deadline: Option<String>,
+}
+
+/// One student's line on the dashboard.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct DashRow {
+    pub student: String,
+    pub attempts: u32,
+    pub passed: bool,
+    pub best: Option<f64>,
+    /// The run to open: the best pass, or the latest.
+    #[cfg_attr(test, ts(type = "number | null"))]
+    pub run: Option<i64>,
+    pub unverified: u32,
+    pub stuck: bool,
+    pub last: String,
+    pub summary: String,
+    /// The design's hash: rows with the same one built the same rocket.
+    pub design: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct Count {
+    pub name: String,
+    pub count: u32,
+}
+
+/// The range of designs in the class.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct SpreadInfo {
+    pub designs: u32,
+    pub distinct: u32,
+    /// Lowest, middle and highest.
+    pub mass_t: Option<[f64; 3]>,
+    pub parts: Option<[f64; 3]>,
+    pub stages: Vec<Count>,
+    pub propellants: Vec<Count>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct Dashboard {
+    #[cfg_attr(test, ts(type = "number"))]
+    pub assignment: i64,
+    pub title: String,
+    pub goal: String,
+    pub deadline: Option<String>,
+    pub students: u32,
+    pub passed: u32,
+    pub stuck: u32,
+    pub rows: Vec<DashRow>,
+    pub not_started: Vec<String>,
+    pub spread: SpreadInfo,
+    pub score_label: Option<String>,
+}
+
+/// A design's picture: a PNG as a data URL, keyed by the design's hash.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct Thumb {
+    pub design: String,
+    pub png: String,
+}
+
+/// A file the app wrote, for the teacher to find or copy to a USB stick.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct Written {
+    pub path: String,
+}
+
+/// A run opened for the teacher.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct ReplayInfo {
+    pub student: String,
+    pub title: String,
+    pub summary: String,
+    pub verified: bool,
+    pub passed: bool,
+}
+
 /// Every command, its argument (sent as `{ args }`) and its result. The
 /// handler list in `lib.rs` must match; a test checks the names.
 #[cfg_attr(not(test), allow(dead_code))]
-pub const COMMANDS: [(&str, &str, &str); 23] = [
+pub const COMMANDS: [(&str, &str, &str); 45] = [
     ("sim_step_seconds", "null", "number"),
     ("set_panels", "SetPanels", "null"),
     ("set_blur", "Toggle", "null"),
@@ -345,15 +666,38 @@ pub const COMMANDS: [(&str, &str, &str); 23] = [
     ("clear_plan", "null", "null"),
     ("scrub", "Scrub", "null"),
     ("series", "SeriesArgs", "SeriesData"),
+    ("settings", "null", "AccessSettings"),
+    ("set_settings", "AccessSettings", "AccessSettings"),
+    ("class_state", "null", "ClassState"),
+    ("join_class", "JoinArgs", "ClassState"),
+    ("refresh_missions", "null", "ClassState"),
+    ("import_pack", "PathArg", "ClassState"),
+    ("start_mission", "ServerId", "BuilderState"),
+    ("leave_mission", "null", "ClassState"),
+    ("hand_in", "null", "HandInResult"),
+    ("resume_flight", "null", "null"),
+    ("discard_flight", "null", "ClassState"),
+    ("teacher_connect", "TeacherConnect", "TeacherState"),
+    ("create_class", "NameArg", "TeacherState"),
+    ("check_mission", "MissionForm", "CheckResult"),
+    ("save_mission", "SaveMission", "Saved"),
+    ("assign", "AssignArgs", "number"),
+    ("class_assignments", "ServerId", "Array<AssignmentRow>"),
+    ("dashboard", "ServerId", "Dashboard"),
+    ("thumbnail", "ServerId", "Thumb"),
+    ("view_run", "ServerId", "ReplayInfo"),
+    ("export_csv", "ServerId", "Written"),
+    ("export_pack", "ServerId", "Written"),
 ];
 
 /// The events the app sends and their payloads.
 #[cfg_attr(not(test), allow(dead_code))]
-pub const EVENTS: [(&str, &str); 4] = [
+pub const EVENTS: [(&str, &str); 5] = [
     ("frame", "FrameInfo"),
     ("summary", "Summary"),
     ("autosaved", "CraftInfo"),
     ("renderer_error", "string"),
+    ("class_changed", "ClassState"),
 ];
 
 #[cfg(test)]
@@ -390,6 +734,32 @@ mod tests {
             View::decl(),
             CraftName::decl(),
             CraftInfo::decl(),
+            GoalLive::decl(),
+            AccessSettings::decl(),
+            MissionCard::decl(),
+            ClassState::decl(),
+            JoinArgs::decl(),
+            PathArg::decl(),
+            ServerId::decl(),
+            HandInResult::decl(),
+            TeacherConnect::decl(),
+            ClassRow::decl(),
+            MissionRow::decl(),
+            TeacherState::decl(),
+            NameArg::decl(),
+            MissionForm::decl(),
+            CheckResult::decl(),
+            SaveMission::decl(),
+            Saved::decl(),
+            AssignArgs::decl(),
+            AssignmentRow::decl(),
+            DashRow::decl(),
+            Count::decl(),
+            SpreadInfo::decl(),
+            Dashboard::decl(),
+            Thumb::decl(),
+            Written::decl(),
+            ReplayInfo::decl(),
         ];
         let mut out = String::from(
             "// Generated from apps/desktop/src-tauri/src/ipc.rs. Do not edit:\n\
