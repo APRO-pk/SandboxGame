@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-lab-control"
+description = "Enables the lab_control command without any pre-configured scope."
+commands.allow = ["lab_control"]
+
+[[permission]]
+identifier = "deny-lab-control"
+description = "Denies the lab_control command without any pre-configured scope."
+commands.deny = ["lab_control"]

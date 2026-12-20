@@ -264,12 +264,101 @@ pub enum Screen {
     Build,
     Flight,
     Map,
+    Lab,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize)]
 #[cfg_attr(test, derive(TS))]
 pub struct SetScreen {
     pub screen: Screen,
+}
+
+/// An experiment the lab offers.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct LabExperiment {
+    pub id: String,
+    pub title: String,
+    /// Which level it suits: 1 observe, 2 calculate, 3 model.
+    pub level: u8,
+    pub question: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct LabOpen {
+    pub id: String,
+}
+
+/// Changes to the open experiment; anything left out stays as it is.
+#[derive(Clone, Debug, Default, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct LabControl {
+    #[serde(default)]
+    #[cfg_attr(test, ts(optional))]
+    pub running: Option<bool>,
+    /// 1, 4 or 16 times.
+    #[serde(default)]
+    #[cfg_attr(test, ts(optional))]
+    pub speed: Option<u32>,
+    /// The electrodes.
+    #[serde(default)]
+    #[cfg_attr(test, ts(optional))]
+    pub power: Option<bool>,
+    /// The gas taps of the burners.
+    #[serde(default)]
+    #[cfg_attr(test, ts(optional))]
+    pub tap: Option<bool>,
+    /// Starts the experiment again.
+    #[serde(default)]
+    #[cfg_attr(test, ts(optional))]
+    pub reset: Option<bool>,
+}
+
+/// One instrument reading.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct LabReading {
+    pub label: String,
+    pub value: f64,
+    pub unit: String,
+    /// Decimal places to show.
+    pub digits: u8,
+}
+
+/// A reaction that has happened on the bench.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct LabReaction {
+    pub name: String,
+    pub equation: String,
+    /// How many times it ran (one packet of its first reactant each).
+    #[cfg_attr(test, ts(type = "number"))]
+    pub runs: u64,
+    pub mol: f64,
+    /// Heat for all the runs, kJ (negative: given out).
+    pub heat_kj: f64,
+}
+
+/// Sent [`SUMMARY_HZ`] times a second while the lab is open.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct LabSummary {
+    pub id: String,
+    pub title: String,
+    pub question: String,
+    pub level: u8,
+    pub time_s: f64,
+    pub running: bool,
+    pub speed: u32,
+    /// The electrodes, for experiments that have them.
+    pub power: Option<bool>,
+    /// The burners' gas, for experiments that have it.
+    pub tap: Option<bool>,
+    pub readings: Vec<LabReading>,
+    pub reactions: Vec<LabReaction>,
+    /// The working for each reaction: moles, heat and gas.
+    pub working: Vec<String>,
 }
 
 /// The selected part, for the inspector.
@@ -642,7 +731,7 @@ pub struct ReplayInfo {
 /// Every command, its argument (sent as `{ args }`) and its result. The
 /// handler list in `lib.rs` must match; a test checks the names.
 #[cfg_attr(not(test), allow(dead_code))]
-pub const COMMANDS: [(&str, &str, &str); 45] = [
+pub const COMMANDS: [(&str, &str, &str); 48] = [
     ("sim_step_seconds", "null", "number"),
     ("set_panels", "SetPanels", "null"),
     ("set_blur", "Toggle", "null"),
@@ -658,6 +747,9 @@ pub const COMMANDS: [(&str, &str, &str); 45] = [
     ("use_template", "Id", "BuilderState"),
     ("launch", "null", "null"),
     ("set_screen", "SetScreen", "null"),
+    ("lab_list", "null", "LabExperiment[]"),
+    ("lab_open", "LabOpen", "LabSummary"),
+    ("lab_control", "LabControl", "LabSummary"),
     ("controls", "Controls", "null"),
     ("set_pilot", "Id", "null"),
     ("set_warp", "Level", "number"),
@@ -692,12 +784,13 @@ pub const COMMANDS: [(&str, &str, &str); 45] = [
 
 /// The events the app sends and their payloads.
 #[cfg_attr(not(test), allow(dead_code))]
-pub const EVENTS: [(&str, &str); 5] = [
+pub const EVENTS: [(&str, &str); 6] = [
     ("frame", "FrameInfo"),
     ("summary", "Summary"),
     ("autosaved", "CraftInfo"),
     ("renderer_error", "string"),
     ("class_changed", "ClassState"),
+    ("lab", "LabSummary"),
 ];
 
 #[cfg(test)]
@@ -760,6 +853,12 @@ mod tests {
             Thumb::decl(),
             Written::decl(),
             ReplayInfo::decl(),
+            LabExperiment::decl(),
+            LabOpen::decl(),
+            LabControl::decl(),
+            LabReading::decl(),
+            LabReaction::decl(),
+            LabSummary::decl(),
         ];
         let mut out = String::from(
             "// Generated from apps/desktop/src-tauri/src/ipc.rs. Do not edit:\n\

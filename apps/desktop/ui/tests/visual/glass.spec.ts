@@ -204,9 +204,22 @@ for (const frame of ['pad_bright_noon', 'space_dark_noon']) {
   });
 }
 
-// The title screen opens with the two modes and no language choice.
-test('the title screen offers the two modes', async ({ page }) => {
+// The title screen opens with the two modes and the lab, and no language choice.
+test('the title screen offers the two modes and the lab', async ({ page }) => {
   await page.goto('/gallery.html?view=app');
   await expect(page.getByRole('button', { name: 'Discovery: missions with hints' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Chemistry lab: experiments on the bench' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'English' })).toHaveCount(0);
+});
+
+// The lab: the experiment list, the controls, the instruments and the
+// equations with their working, beside the bench in pixel art.
+test('the lab panels read clearly beside the bench', async ({ page }) => {
+  await page.goto('/gallery.html?view=lab');
+  await expect(page.getByText('C2H5OH + 3 O2 → 2 CO2 + 3 H2O')).toBeVisible();
+  await expect(page).toHaveScreenshot('lab.png', TEXT_HEAVY);
+  await page.getByRole('button', { name: 'Show the working' }).click();
+  await expect(page.getByText(/heat = .* kJ \(given out\)/).first()).toBeAttached();
+  await page.getByRole('button', { name: 'Change' }).click();
+  await expect(page.getByRole('button', { name: 'Splitting water' })).toBeVisible();
 });

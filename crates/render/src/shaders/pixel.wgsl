@@ -7,10 +7,11 @@ struct Params {
     art_size: vec2<u32>,
     scale: u32,
     light_count: u32,
+    // Top-left corner of the art in the target, pixels.
+    offset: vec2<u32>,
     ambient: f32,
-    _pad0: f32,
-    _pad1: f32,
-    _pad2: f32,
+    // Material whose darkest step fills the target outside the art.
+    surround: u32,
     // x, y in cells, radius in cells, intensity
     lights: array<vec4<f32>, 16>,
 };
@@ -30,7 +31,11 @@ fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4<f32> {
 
 @fragment
 fn fs(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
-    let cell = vec2<u32>(u32(pos.x) / params.scale, u32(pos.y) / params.scale);
+    let p = vec2<i32>(pos.xy) - vec2<i32>(params.offset);
+    let cell = vec2<u32>(max(p, vec2<i32>(0))) / params.scale;
+    if (p.x < 0 || p.y < 0 || cell.x >= params.art_size.x || cell.y >= params.art_size.y) {
+        return palette[min(params.surround, 63u) * 5u];
+    }
     let texel = textureLoad(grid, vec2<i32>(cell), 0);
     let material = min(texel.r, 63u);
     let glow = min(texel.g, 4u);

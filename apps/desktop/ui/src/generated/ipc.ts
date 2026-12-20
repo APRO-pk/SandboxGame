@@ -122,7 +122,7 @@ series: string, points: number, };
 
 export type SeriesData = { series: string, points: Array<[number, number]>, };
 
-export type Screen = "build" | "flight" | "map";
+export type Screen = "build" | "flight" | "map" | "lab";
 
 export type SetScreen = { screen: Screen, };
 
@@ -306,6 +306,62 @@ export type Written = { path: string, };
 
 export type ReplayInfo = { student: string, title: string, summary: string, verified: boolean, passed: boolean, };
 
+export type LabExperiment = { id: string, title: string, 
+/**
+ * Which level it suits: 1 observe, 2 calculate, 3 model.
+ */
+level: number, question: string, };
+
+export type LabOpen = { id: string, };
+
+export type LabControl = { running?: boolean, 
+/**
+ * 1, 4 or 16 times.
+ */
+speed?: number, 
+/**
+ * The electrodes.
+ */
+power?: boolean, 
+/**
+ * The gas taps of the burners.
+ */
+tap?: boolean, 
+/**
+ * Starts the experiment again.
+ */
+reset?: boolean, };
+
+export type LabReading = { label: string, value: number, unit: string, 
+/**
+ * Decimal places to show.
+ */
+digits: number, };
+
+export type LabReaction = { name: string, equation: string, 
+/**
+ * How many times it ran (one packet of its first reactant each).
+ */
+runs: number, mol: number, 
+/**
+ * Heat for all the runs, kJ (negative: given out).
+ */
+heat_kj: number, };
+
+export type LabSummary = { id: string, title: string, question: string, level: number, time_s: number, running: boolean, speed: number, 
+/**
+ * The electrodes, for experiments that have them.
+ */
+power: boolean | null, 
+/**
+ * The burners' gas, for experiments that have it.
+ */
+tap: boolean | null, readings: Array<LabReading>, reactions: Array<LabReaction>, 
+/**
+ * The working for each reaction: moles, heat and gas.
+ */
+working: Array<string>, };
+
 export const SUMMARY_HZ = 20;
 
 export type Commands = {
@@ -324,6 +380,9 @@ export type Commands = {
   use_template: { args: Id; result: BuilderState };
   launch: { args: null; result: null };
   set_screen: { args: SetScreen; result: null };
+  lab_list: { args: null; result: LabExperiment[] };
+  lab_open: { args: LabOpen; result: LabSummary };
+  lab_control: { args: LabControl; result: LabSummary };
   controls: { args: Controls; result: null };
   set_pilot: { args: Id; result: null };
   set_warp: { args: Level; result: number };
@@ -362,4 +421,5 @@ export type Events = {
   autosaved: CraftInfo;
   renderer_error: string;
   class_changed: ClassState;
+  lab: LabSummary;
 };

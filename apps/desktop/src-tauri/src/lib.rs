@@ -19,6 +19,7 @@ pub mod classroom;
 pub mod files;
 pub mod game;
 pub mod ipc;
+pub mod lab;
 pub mod thumbs;
 
 use std::sync::{Arc, Mutex};
@@ -27,15 +28,16 @@ use std::time::{Duration, Instant};
 use files::{Autosaver, Library};
 use game::Design;
 use ipc::{
-    BuilderState, BurnAt, Controls, CraftInfo, CraftName, FrameInfo, Id, Level, PartInfo, PlanInfo,
-    Point, Screen, Scrub, SeriesArgs, SeriesData, SetPanels, SetScreen, SetStack, StackRow, Toggle,
-    View,
+    BuilderState, BurnAt, Controls, CraftInfo, CraftName, FrameInfo, Id, LabControl, LabExperiment,
+    LabOpen, LabSummary, Level, PartInfo, PlanInfo, Point, Screen, Scrub, SeriesArgs, SeriesData,
+    SetPanels, SetScreen, SetStack, StackRow, Toggle, View,
 };
 use sandbox_chem::Tables;
 use sandbox_core::flight::{Flight, Status};
 use sandbox_core::rocket::Input;
 use sandbox_parts::kit::StackItem;
 use sandbox_render::flight::{self as scenes, FlightView, chase_camera};
+use sandbox_render::pixel::{self, PixelRenderer};
 use sandbox_render::world::{Rect, RenderOptions, Scene, WorldRenderer};
 use sandbox_sim::recorder::Series;
 use sandbox_sim::{Pilot, Session};
@@ -137,6 +139,8 @@ struct Shared {
     scrubbed: Option<(u64, Box<Flight>)>,
     class: class_cmds::Class,
     thumbs: thumbs::Thumbs,
+    /// The chemistry experiment, once one is opened.
+    lab: Option<lab::Lab>,
 }
 
 type SharedState = Arc<Mutex<Shared>>;
@@ -205,6 +209,10 @@ fn shown(s: &Shared) -> Option<&Flight> {
 #[tauri::command]
 fn pick(state: tauri::State<'_, SharedState>, args: Point) -> Result<Option<PartInfo>, String> {
     let mut s = lock(&state)?;
+    // The lab draws the bench, not the craft: there is no part to pick.
+    if s.screen == Screen::Lab {
+        return Ok(None);
+    }
     let scale = s.scale;
     let n = s.design.parts.len();
     let hit = s
@@ -373,7 +381,11 @@ fn launch(state: tauri::State<'_, SharedState>) -> Result<(), String> {
 #[tauri::command]
 fn set_screen(state: tauri::State<'_, SharedState>, args: SetScreen) -> Result<(), String> {
     let mut s = lock(&state)?;
-    if args.screen == Screen::Build {
+    if args.screen == Screen::Lab {
+        if s.lab.is_none() {
+            return Err("open an experiment first".into());
+        }
+    } else if args.screen == Screen::Build {
         s.session = None;
         s.scrubbed = None;
         s.class.replay = None;
@@ -384,6 +396,33 @@ fn set_screen(state: tauri::State<'_, SharedState>, args: SetScreen) -> Result<(
     }
     s.screen = args.screen;
     Ok(())
+}
+
+#[tauri::command]
+fn lab_list() -> Vec<LabExperiment> {
+    lab::list()
+}
+
+#[tauri::command]
+fn lab_open(state: tauri::State<'_, SharedState>, args: LabOpen) -> Result<LabSummary, String> {
+    let mut s = lock(&state)?;
+    let l = lab::Lab::open(&args.id)?;
+    let summary = l.summary();
+    s.lab = Some(l);
+    s.screen = Screen::Lab;
+    s.selected = None;
+    Ok(summary)
+}
+
+#[tauri::command]
+fn lab_control(
+    state: tauri::State<'_, SharedState>,
+    args: LabControl,
+) -> Result<LabSummary, String> {
+    let mut s = lock(&state)?;
+    let l = s.lab.as_mut().ok_or("open an experiment first")?;
+    l.control(&args)?;
+    Ok(l.summary())
 }
 
 #[tauri::command]
@@ -542,6 +581,12 @@ fn sim_loop(app: tauri::AppHandle, state: SharedState) -> Result<(), String> {
                 next_frame = now + frame;
             }
             let mut s = lock(&state)?;
+            if s.screen == Screen::Lab {
+                if let Some(l) = s.lab.as_mut() {
+                    l.frames(due);
+                }
+                continue;
+            }
             let paused = s.scrubbed.is_some() || s.class.replay.is_some();
             let manual = s.manual;
             let mut stepped = false;
@@ -566,6 +611,14 @@ fn sim_loop(app: tauri::AppHandle, state: SharedState) -> Result<(), String> {
         if Instant::now() >= next_summary {
             next_summary += summary_every;
             let s = lock(&state)?;
+            if s.screen == Screen::Lab {
+                if let Some(l) = s.lab.as_ref() {
+                    let summary = l.summary();
+                    drop(s);
+                    let _ = app.emit("lab", summary);
+                }
+                continue;
+            }
             if let Some(x) = s.session.as_ref() {
                 let scrub = s.scrubbed.as_ref().map(|(t, _)| *t);
                 let f = shown(&s).unwrap_or(&x.flight);
@@ -745,6 +798,10 @@ fn frame_scene(s: &Shared) -> Scene {
     scenes::flight_scene(&v, cam, sun)
 }
 
+/// Room the lab's panels take on the left and at the top, CSS pixels.
+const LAB_LEFT: f64 = 380.0;
+const LAB_TOP: f64 = 96.0;
+
 fn render_loop(window: tauri::WebviewWindow, state: SharedState) -> Result<(), String> {
     let target = surface_target::Target::new(window.as_ref().window())?;
     let mut desc = wgpu::InstanceDescriptor::new_with_display_handle(Box::new(target.clone()));
@@ -778,6 +835,8 @@ fn render_loop(window: tauri::WebviewWindow, state: SharedState) -> Result<(), S
         adapter.get_info().backend
     );
     let mut renderer = WorldRenderer::new(&device, format);
+    let bench = PixelRenderer::new(&device, format);
+    bench.set_palette(&queue, &pixel::palette_of(&lab::materials()));
     let mut config: Option<wgpu::SurfaceConfiguration> = None;
 
     let mut last = Instant::now();
@@ -802,9 +861,64 @@ fn render_loop(window: tauri::WebviewWindow, state: SharedState) -> Result<(), S
             config = Some(c);
         }
 
-        let (panels, options, selected, names, scene) = {
+        // The lab draws its bench instead of the world.
+        let lab_view = {
             let mut s = lock(&state)?;
             s.scale = scale;
+            if s.screen == Screen::Lab {
+                s.lab.as_ref().map(|l| l.bench.view())
+            } else {
+                None
+            }
+        };
+        if let Some(v) = lab_view {
+            let frame = match surface.get_current_texture() {
+                wgpu::CurrentSurfaceTexture::Success(f)
+                | wgpu::CurrentSurfaceTexture::Suboptimal(f) => f,
+                _ => {
+                    surface.configure(&device, config.as_ref().ok_or("no config")?);
+                    continue;
+                }
+            };
+            let view = frame.texture.create_view(&Default::default());
+            // The bench fills the room right of the panel column and below
+            // the toolbar, at a whole-number scale.
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let px = |css: f64| (css * scale).round() as u32;
+            let at = (px(LAB_LEFT), px(LAB_TOP));
+            let room = (
+                size.0.saturating_sub(at.0 + px(16.0)),
+                size.1.saturating_sub(at.1 + px(16.0)),
+            );
+            let (k, offset) = pixel::fit(at, room);
+            bench.draw(
+                &device,
+                &queue,
+                &view,
+                &v.cells,
+                &lab::lights(&v),
+                k,
+                offset,
+                sandbox_bench::species::AIR,
+            );
+            queue.present(frame);
+            let info = FrameInfo {
+                anchor: None,
+                anchor_visible: false,
+                selected: None,
+                frame_ms: last.elapsed().as_secs_f64() * 1000.0,
+                adapter: adapter_name.clone(),
+            };
+            last = Instant::now();
+            let _ = window.emit("frame", info);
+            if let Some(rest) = Duration::from_millis(4).checked_sub(frame_start.elapsed()) {
+                std::thread::sleep(rest);
+            }
+            continue;
+        }
+
+        let (panels, options, selected, names, scene) = {
+            let s = lock(&state)?;
             #[allow(clippy::cast_possible_truncation)]
             let px: Vec<Rect> = s
                 .panels
@@ -892,6 +1006,7 @@ pub fn run() {
         scrubbed: None,
         class: class_cmds::Class::default(),
         thumbs,
+        lab: None,
     }));
     tauri::Builder::default()
         .manage(state.clone())
@@ -911,6 +1026,9 @@ pub fn run() {
             use_template,
             launch,
             set_screen,
+            lab_list,
+            lab_open,
+            lab_control,
             controls,
             set_pilot,
             set_warp,

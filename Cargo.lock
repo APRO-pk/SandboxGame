@@ -3807,6 +3807,7 @@ dependencies = [
  "png",
  "pollster",
  "raw-window-handle",
+ "sandbox-bench",
  "sandbox-chem",
  "sandbox-class",
  "sandbox-core",

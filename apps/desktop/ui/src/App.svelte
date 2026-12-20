@@ -45,6 +45,7 @@
   import ClassPanel from './class/ClassPanel.svelte';
   import Teacher from './class/Teacher.svelte';
   import Settings from './class/Settings.svelte';
+  import LabPanel from './lab/LabPanel.svelte';
   import { captionsBetween, type Moment } from './class/captions';
   import {
     call,
@@ -52,6 +53,7 @@
     on,
     reportPanels,
     type AccessSettings,
+    type LabSummary,
     type BuilderState,
     type ClassState,
     type FrameInfo,
@@ -116,7 +118,9 @@
   let lastMoment: Moment | null = null;
   let captionId = 0;
 
-  const flying = $derived(screen !== 'build');
+  const flying = $derived(screen === 'flight' || screen === 'map');
+  const inLab = $derived(screen === 'lab');
+  let labOpened = $state<LabSummary | null>(null);
   const phase = $derived(summary?.phase ?? 'ready');
   const ended = $derived(['landed', 'crashed', 'broke_up', 'failed'].includes(phase));
   const apsides = $derived(summary?.apsides_km ?? null);
@@ -221,6 +225,17 @@
       pitch = 0;
       warpNote = '';
       view = (await call('set_view', { yaw_deg: 30, pitch_deg: 8, distance_m: 90 })) ?? view;
+    } catch (e) {
+      message = said(e);
+    }
+  }
+
+  /** Opens the lab on the last experiment, or the first. */
+  async function openLab() {
+    try {
+      labOpened = (await call('lab_open', { id: localStorage.getItem('lab') ?? 'gas_volume' })) ?? labOpened;
+      screen = 'lab';
+      summary = null;
     } catch (e) {
       message = said(e);
     }
@@ -569,6 +584,9 @@
         <Button pressed={screen === 'build'} onclick={() => show('build')}>{t('top.build')}</Button>
         <Button pressed={screen === 'flight'} disabled={!summary} onclick={() => show('flight')}>{t('top.flight')}</Button>
         <Button pressed={screen === 'map'} disabled={!summary} onclick={() => show('map')}>{t('top.map')}</Button>
+        <Tooltip text={t('top.lab_tip')}>
+          <Button pressed={inLab} onclick={openLab}>{t('top.lab')}</Button>
+        </Tooltip>
         <Tooltip text={t('top.blur_tip')}>
           <Button pressed={blur} onclick={() => { blur = !blur; void call('set_blur', { on: blur }); }}>{t('top.blur')}</Button>
         </Tooltip>
@@ -601,7 +619,7 @@
     </Panel>
   </div>
 
-  {#if !flying && build}
+  {#if screen === 'build' && build}
     <!-- ================= Build ================= -->
     <div class="left">
       <Panel title={t('build.templates')}>
@@ -849,7 +867,7 @@
         <div class="actions"><Button primary onclick={backToDashboard}>{t('replay.back')}</Button></div>
       </Panel>
     </div>
-  {:else if cls?.active && panel === 'none'}
+  {:else if cls?.active && panel === 'none' && !inLab}
     <div class={["mission", { aside: flying }]}>
       <Panel title={t('mission.title', { title: cls.active.title })}>
         <div class="card">
@@ -879,7 +897,7 @@
         {/if}
       </Panel>
     </div>
-  {:else if started && mode === 'discovery' && panel === 'none'}
+  {:else if started && mode === 'discovery' && panel === 'none' && !inLab}
     <div class={["mission", { aside: flying }]}>
       <Panel title={t('mission.title', { title: MISSION.title })}>
         <div class="card">
@@ -926,6 +944,7 @@
         <div class="choose">
           <Button primary onclick={() => begin('discovery')}>{t('title.discovery')}</Button>
           <Button onclick={() => begin('sandbox')}>{t('title.sandbox')}</Button>
+          <Button onclick={() => { begin('sandbox'); void openLab(); }}>{t('title.lab')}</Button>
         </div>
       </Panel>
     </div>
@@ -945,6 +964,10 @@
     />
   {:else if panel === 'settings'}
     <div class="settings"><Settings settings={access} onchange={setAccess} onclose={() => (panel = 'none')} /></div>
+  {/if}
+
+  {#if inLab}
+    <div class="lab"><LabPanel initial={labOpened} onerror={(m) => (message = m)} /></div>
   {/if}
 
   {#if captions.length}
@@ -1114,6 +1137,12 @@
     font-size: 13px;
     display: grid;
     gap: 4px;
+  }
+  .lab {
+    position: absolute;
+    inset-block-start: 96px;
+    inset-inline-start: 16px;
+    inline-size: 348px;
   }
   .words {
     position: absolute;

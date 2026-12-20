@@ -149,6 +149,221 @@ pub fn reference(cells: &[[u8; 2]], palette: &[Rgb], lights: &[Light]) -> Vec<Rg
     out
 }
 
+/// Where the art sits in a target of `size` pixels: the largest whole-number
+/// scale at which it fits inside `room` (at least 1), and the top-left
+/// corner that centres it in `room`, which starts at `room_at`.
+#[must_use]
+pub fn fit(room_at: (u32, u32), room: (u32, u32)) -> (u32, (u32, u32)) {
+    let scale = integer_scale(room, ART).unwrap_or(1);
+    let (w, h) = (ART.0 * scale, ART.1 * scale);
+    (
+        scale,
+        (
+            room_at.0 + room.0.saturating_sub(w) / 2,
+            room_at.1 + room.1.saturating_sub(h) / 2,
+        ),
+    )
+}
+
+/// The pixel pass, kept between frames: its pipeline, the grid texture and
+/// the palette. Draws into any target of the format it was made for.
+pub struct PixelRenderer {
+    pipeline: wgpu::RenderPipeline,
+    bind: wgpu::BindGroup,
+    grid: wgpu::Texture,
+    params: wgpu::Buffer,
+    palette: wgpu::Buffer,
+    srgb: bool,
+}
+
+const PALETTE_BYTES: u64 = (MAX_MATERIALS * 5 * 16) as u64;
+const PARAMS_BYTES: u64 = 32 + 16 * 16;
+
+impl PixelRenderer {
+    #[must_use]
+    pub fn new(device: &wgpu::Device, format: wgpu::TextureFormat) -> Self {
+        let (w, h) = ART;
+        let grid = device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("bench grid"),
+            size: wgpu::Extent3d {
+                width: w,
+                height: h,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::Rg8Uint,
+            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+            view_formats: &[],
+            texture_binding_view_dimension: None,
+        });
+        let buffer = |label, size| {
+            device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some(label),
+                size,
+                usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+                mapped_at_creation: false,
+            })
+        };
+        let params = buffer("pixel params", PARAMS_BYTES);
+        let palette = buffer("pixel palette", PALETTE_BYTES);
+        let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("pixel"),
+            source: wgpu::ShaderSource::Wgsl(include_str!("shaders/pixel.wgsl").into()),
+        });
+        let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("pixel"),
+            layout: None,
+            vertex: wgpu::VertexState {
+                module: &shader,
+                entry_point: Some("vs"),
+                compilation_options: Default::default(),
+                buffers: &[],
+            },
+            fragment: Some(wgpu::FragmentState {
+                module: &shader,
+                entry_point: Some("fs"),
+                compilation_options: Default::default(),
+                targets: &[Some(format.into())],
+            }),
+            primitive: wgpu::PrimitiveState::default(),
+            depth_stencil: None,
+            multisample: wgpu::MultisampleState::default(),
+            multiview_mask: None,
+            cache: None,
+        });
+        let bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("pixel"),
+            layout: &pipeline.get_bind_group_layout(0),
+            entries: &[
+                wgpu::BindGroupEntry {
+                    binding: 0,
+                    resource: wgpu::BindingResource::TextureView(
+                        &grid.create_view(&Default::default()),
+                    ),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 1,
+                    resource: params.as_entire_binding(),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 2,
+                    resource: palette.as_entire_binding(),
+                },
+            ],
+        });
+        PixelRenderer {
+            pipeline,
+            bind,
+            grid,
+            params,
+            palette,
+            srgb: format.remove_srgb_suffix() != format,
+        }
+    }
+
+    /// Sets the colours: five per material, material-major (`palette_of`).
+    pub fn set_palette(&self, queue: &wgpu::Queue, palette: &[Rgb]) {
+        let mut bytes = Vec::with_capacity(PALETTE_BYTES as usize);
+        for c in palette.iter().take(MAX_MATERIALS * 5) {
+            // An sRGB target converts on write, so it takes linear light.
+            let rgb = if self.srgb {
+                c.to_linear()
+            } else {
+                [c.r, c.g, c.b].map(|v| f32::from(v) / 255.0)
+            };
+            for v in [rgb[0], rgb[1], rgb[2], 1.0] {
+                bytes.extend_from_slice(&v.to_le_bytes());
+            }
+        }
+        bytes.resize(PALETTE_BYTES as usize, 0);
+        queue.write_buffer(&self.palette, 0, &bytes);
+    }
+
+    /// Draws `cells` (a material and a glow for each, row by row) at `scale`
+    /// with its top-left corner at `offset` pixels. Everything outside the
+    /// art is filled with step 0 of material `surround`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn draw(
+        &self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        view: &wgpu::TextureView,
+        cells: &[[u8; 2]],
+        lights: &[Light],
+        scale: u32,
+        offset: (u32, u32),
+        surround: u8,
+    ) {
+        let (w, h) = ART;
+        queue.write_texture(
+            wgpu::TexelCopyTextureInfo {
+                texture: &self.grid,
+                mip_level: 0,
+                origin: wgpu::Origin3d::ZERO,
+                aspect: wgpu::TextureAspect::All,
+            },
+            cells.as_flattened(),
+            wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(w * 2),
+                rows_per_image: Some(h),
+            },
+            wgpu::Extent3d {
+                width: w,
+                height: h,
+                depth_or_array_layers: 1,
+            },
+        );
+        let mut params = Vec::with_capacity(PARAMS_BYTES as usize);
+        for v in [
+            w,
+            h,
+            scale.max(1),
+            lights.len().min(16) as u32,
+            offset.0,
+            offset.1,
+        ] {
+            params.extend_from_slice(&v.to_le_bytes());
+        }
+        params.extend_from_slice(&AMBIENT.to_le_bytes());
+        params.extend_from_slice(&u32::from(surround).to_le_bytes());
+        for i in 0..16 {
+            let l = lights.get(i).copied().unwrap_or(Light {
+                x: 0.0,
+                y: 0.0,
+                radius: 1.0,
+                intensity: 0.0,
+            });
+            for v in [l.x, l.y, l.radius, l.intensity] {
+                params.extend_from_slice(&v.to_le_bytes());
+            }
+        }
+        queue.write_buffer(&self.params, 0, &params);
+        let mut enc = device.create_command_encoder(&Default::default());
+        {
+            let mut pass = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("pixel"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view,
+                    resolve_target: None,
+                    depth_slice: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color::BLACK),
+                        store: wgpu::StoreOp::Store,
+                    },
+                })],
+                ..Default::default()
+            });
+            pass.set_pipeline(&self.pipeline);
+            pass.set_bind_group(0, &self.bind, &[]);
+            pass.draw(0..3, 0..1);
+        }
+        queue.submit([enc.finish()]);
+    }
+}
+
 /// Draws the bench at `scale` on the GPU and returns RGBA8 bytes.
 pub fn render(
     device: &wgpu::Device,
@@ -158,117 +373,10 @@ pub fn render(
     lights: &[Light],
     scale: u32,
 ) -> Vec<u8> {
-    let (w, h) = ART;
-    let size = (w * scale, h * scale);
-    let grid_tex = device.create_texture(&wgpu::TextureDescriptor {
-        label: Some("bench grid"),
-        size: wgpu::Extent3d {
-            width: w,
-            height: h,
-            depth_or_array_layers: 1,
-        },
-        mip_level_count: 1,
-        sample_count: 1,
-        dimension: wgpu::TextureDimension::D2,
-        format: wgpu::TextureFormat::Rg8Uint,
-        usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
-        view_formats: &[],
-        texture_binding_view_dimension: None,
-    });
-    queue.write_texture(
-        wgpu::TexelCopyTextureInfo {
-            texture: &grid_tex,
-            mip_level: 0,
-            origin: wgpu::Origin3d::ZERO,
-            aspect: wgpu::TextureAspect::All,
-        },
-        cells.as_flattened(),
-        wgpu::TexelCopyBufferLayout {
-            offset: 0,
-            bytes_per_row: Some(w * 2),
-            rows_per_image: Some(h),
-        },
-        wgpu::Extent3d {
-            width: w,
-            height: h,
-            depth_or_array_layers: 1,
-        },
-    );
-
-    let mut params = Vec::with_capacity(32 + 16 * 16);
-    for v in [w, h, scale, lights.len().min(16) as u32] {
-        params.extend_from_slice(&v.to_le_bytes());
-    }
-    for v in [AMBIENT, 0.0, 0.0, 0.0] {
-        params.extend_from_slice(&v.to_le_bytes());
-    }
-    for i in 0..16 {
-        let l = lights.get(i).copied().unwrap_or(Light {
-            x: 0.0,
-            y: 0.0,
-            radius: 1.0,
-            intensity: 0.0,
-        });
-        for v in [l.x, l.y, l.radius, l.intensity] {
-            params.extend_from_slice(&v.to_le_bytes());
-        }
-    }
-    let params_buf = buffer(device, queue, &params, wgpu::BufferUsages::UNIFORM);
-    let slots = MAX_MATERIALS * 5;
-    let mut pal = Vec::with_capacity(slots * 16);
-    for c in palette.iter().take(slots) {
-        for v in [c.r, c.g, c.b, 255] {
-            pal.extend_from_slice(&(f32::from(v) / 255.0).to_le_bytes());
-        }
-    }
-    pal.resize(slots * 16, 0);
-    let pal_buf = buffer(device, queue, &pal, wgpu::BufferUsages::UNIFORM);
-
-    let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-        label: Some("pixel"),
-        source: wgpu::ShaderSource::Wgsl(include_str!("shaders/pixel.wgsl").into()),
-    });
-    let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-        label: Some("pixel"),
-        layout: None,
-        vertex: wgpu::VertexState {
-            module: &shader,
-            entry_point: Some("vs"),
-            compilation_options: Default::default(),
-            buffers: &[],
-        },
-        fragment: Some(wgpu::FragmentState {
-            module: &shader,
-            entry_point: Some("fs"),
-            compilation_options: Default::default(),
-            targets: &[Some(wgpu::TextureFormat::Rgba8Unorm.into())],
-        }),
-        primitive: wgpu::PrimitiveState::default(),
-        depth_stencil: None,
-        multisample: wgpu::MultisampleState::default(),
-        multiview_mask: None,
-        cache: None,
-    });
-    let bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
-        label: Some("pixel"),
-        layout: &pipeline.get_bind_group_layout(0),
-        entries: &[
-            wgpu::BindGroupEntry {
-                binding: 0,
-                resource: wgpu::BindingResource::TextureView(
-                    &grid_tex.create_view(&Default::default()),
-                ),
-            },
-            wgpu::BindGroupEntry {
-                binding: 1,
-                resource: params_buf.as_entire_binding(),
-            },
-            wgpu::BindGroupEntry {
-                binding: 2,
-                resource: pal_buf.as_entire_binding(),
-            },
-        ],
-    });
+    let size = (ART.0 * scale, ART.1 * scale);
+    let format = wgpu::TextureFormat::Rgba8Unorm;
+    let r = PixelRenderer::new(device, format);
+    r.set_palette(queue, palette);
     let target = device.create_texture(&wgpu::TextureDescriptor {
         label: Some("bench out"),
         size: wgpu::Extent3d {
@@ -279,54 +387,27 @@ pub fn render(
         mip_level_count: 1,
         sample_count: 1,
         dimension: wgpu::TextureDimension::D2,
-        format: wgpu::TextureFormat::Rgba8Unorm,
+        format,
         usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
         view_formats: &[],
         texture_binding_view_dimension: None,
     });
     let view = target.create_view(&Default::default());
-    let mut enc = device.create_command_encoder(&Default::default());
-    {
-        let mut pass = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("pixel"),
-            color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                view: &view,
-                resolve_target: None,
-                depth_slice: None,
-                ops: wgpu::Operations {
-                    load: wgpu::LoadOp::Clear(wgpu::Color::BLACK),
-                    store: wgpu::StoreOp::Store,
-                },
-            })],
-            ..Default::default()
-        });
-        pass.set_pipeline(&pipeline);
-        pass.set_bind_group(0, &bind, &[]);
-        pass.draw(0..3, 0..1);
-    }
-    queue.submit([enc.finish()]);
+    r.draw(device, queue, &view, cells, lights, scale, (0, 0), 0);
     crate::gpu::read_rgba(device, queue, &target, size)
-}
-
-fn buffer(
-    device: &wgpu::Device,
-    queue: &wgpu::Queue,
-    bytes: &[u8],
-    usage: wgpu::BufferUsages,
-) -> wgpu::Buffer {
-    let b = device.create_buffer(&wgpu::BufferDescriptor {
-        label: None,
-        size: bytes.len() as u64,
-        usage: usage | wgpu::BufferUsages::COPY_DST,
-        mapped_at_creation: false,
-    });
-    queue.write_buffer(&b, 0, bytes);
-    b
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn fit_centres_the_art_at_a_whole_number_scale() {
+        assert_eq!(fit((0, 0), (1366, 768)), (4, (43, 24)));
+        assert_eq!(fit((100, 50), (960, 540)), (3, (100, 50)));
+        // Too small still draws at 1x, from the corner.
+        assert_eq!(fit((0, 0), (200, 100)), (1, (0, 0)));
+    }
 
     #[test]
     fn whole_number_scales_only() {
