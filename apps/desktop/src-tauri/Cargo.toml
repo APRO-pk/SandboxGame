@@ -44,3 +44,7 @@ dbg_macro = "warn"
 [dev-dependencies]
 tempfile = "3.27.0"
 ts-rs = "11"
+# The phase 4 check runs a real school server next to the app's code.
+sandbox-server.workspace = true
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "sync"] }

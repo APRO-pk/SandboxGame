@@ -9,6 +9,10 @@
   - Empty space belongs to the world: a click picks a part, a drag turns
     the view, the wheel zooms. Panel rectangles are reported so the world
     blurs under them.
+  - Class (students): join, mission cards, hand in, resume a cut-off flight.
+  - Teacher: the mission builder beside the pad, classes, and the results
+    dashboard; a run opened from it plays as a replay with a banner.
+  - Settings: text size, reduced motion, captions, updates.
   Keys in flight: Space stage, Z full throttle, X engines off, Shift and
   Ctrl throttle up and down, A and D pitch, M map, comma and full stop warp.
 -->
@@ -36,13 +40,21 @@
     type Situation,
   } from './learn/coach';
   import { MATERIALS, materialIndex } from './materials';
+  import ClassPanel from './class/ClassPanel.svelte';
+  import Teacher from './class/Teacher.svelte';
+  import Settings from './class/Settings.svelte';
+  import { captionsBetween, type Moment } from './class/captions';
   import {
     call,
     inApp,
     on,
     reportPanels,
+    type AccessSettings,
     type BuilderState,
+    type ClassState,
     type FrameInfo,
+    type HandInResult,
+    type ReplayInfo,
     type PartInfo,
     type Screen,
     type StackRow,
@@ -95,6 +107,15 @@
   let graphPoints = $state<[number, number][]>([]);
   let viewport = $state({ width: window.innerWidth, height: window.innerHeight, rtl: false });
   let view: View = { yaw_deg: 30, pitch_deg: 12, distance_m: 70 };
+  let cls = $state<ClassState | null>(null);
+  let panel = $state<'none' | 'class' | 'teacher' | 'settings'>('none');
+  let access = $state<AccessSettings>({ text_scale: 1, reduced_motion: false, captions: false, updates: false });
+  let handed = $state<HandInResult | null>(null);
+  let replay = $state<ReplayInfo | null>(null);
+  let handing = $state(false);
+  let captions = $state<{ id: number; text: string }[]>([]);
+  let lastMoment: Moment | null = null;
+  let captionId = 0;
 
   const flying = $derived(screen !== 'build');
   const phase = $derived(summary?.phase ?? 'ready');
@@ -190,6 +211,7 @@
     try {
       await call('launch');
       screen = 'flight';
+      handed = null;
       peak = 0;
       throttle = 1;
       pitch = 0;
@@ -280,6 +302,97 @@
     if (f) void scrubTo(Math.max(0, f.tick - 5 * 60));
   }
 
+  // ---- Class, teacher and settings ----------------------------------------
+
+  async function refreshClass() {
+    const c = await call('class_state');
+    if (c) {
+      cls = c;
+      access = c.settings;
+      if (c.restorable && started === false) panel = 'class';
+    }
+  }
+
+  async function setAccess(a: AccessSettings) {
+    try {
+      access = (await call('set_settings', a)) ?? a;
+    } catch (e) {
+      message = String(e);
+    }
+  }
+
+  async function handIn() {
+    handing = true;
+    try {
+      handed = await call('hand_in');
+      await refreshClass();
+    } catch (e) {
+      message = String(e);
+    } finally {
+      handing = false;
+    }
+  }
+
+  async function leaveMission() {
+    cls = (await call('leave_mission')) ?? cls;
+  }
+
+  function startedMission(b: BuilderState) {
+    build = b;
+    screen = 'build';
+    summary = null;
+    handed = null;
+    rowIndex = null;
+    panel = 'none';
+    started = true;
+  }
+
+  async function resumed() {
+    panel = 'none';
+    started = true;
+    screen = 'flight';
+    handed = null;
+    await refreshBuilder();
+    await refreshClass();
+  }
+
+  function replayOpened(r: ReplayInfo) {
+    replay = r;
+    panel = 'none';
+    started = true;
+    screen = 'flight';
+    void refreshBuilder();
+  }
+
+  async function backToDashboard() {
+    replay = null;
+    await show('build');
+    panel = 'teacher';
+  }
+
+  function hear(s: Summary) {
+    const now: Moment = {
+      phase: s.phase,
+      throttle: s.throttle,
+      stages_left: s.stages_left,
+      failed: !!s.failure,
+      goal_met: !!s.goal?.met,
+      scrubbing: s.scrubbing || s.replay,
+    };
+    const said = captionsBetween(lastMoment, now);
+    lastMoment = now;
+    if (!access.captions || said.length === 0) return;
+    for (const text of said) {
+      const id = ++captionId;
+      captions = [...captions.slice(-3), { id, text }];
+      setTimeout(() => (captions = captions.filter((c) => c.id !== id)), 4000);
+    }
+  }
+
+  $effect(() => {
+    document.documentElement.dataset.reducedMotion = String(access.reduced_motion);
+  });
+
   // ---- Wiring -----------------------------------------------------------
 
   onMount(() => {
@@ -293,11 +406,14 @@
       }),
       on('summary', (s) => {
         summary = s;
+        hear(s);
         if (!s.scrubbing) peak = Math.max(peak, s.altitude_m);
       }),
       on('autosaved', () => (message = 'Autosaved.')),
+      on('class_changed', (c) => (cls = c)),
     ];
     void refreshBuilder();
+    void refreshClass();
     void refreshCrafts();
     const graphTimer = setInterval(refreshGraph, 1000);
 
@@ -340,7 +456,7 @@
       view = (await call('set_view', view)) ?? view;
     };
     const key = (e: KeyboardEvent) => {
-      if (!flying || (e.target as Element).closest('input, select, textarea')) return;
+      if (!flying || summary?.replay || (e.target as Element).closest('input, select, textarea')) return;
       const k = e.key.toLowerCase();
       if (k === ' ') sendControls(true);
       else if (k === 'z') (throttle = 1), sendControls();
@@ -433,9 +549,14 @@
   }
 
   const twr = $derived(stats?.stages[0]?.thrust_to_weight ?? null);
+  const replayLine = $derived(
+    replay
+      ? `${replay.student}, “${replay.title}”: ${replay.summary}${replay.verified ? '' : ' (not verified)'}`
+      : 'A handed-in run.',
+  );
 </script>
 
-<main>
+<main style="zoom: {access.text_scale}">
   <div class="top">
     <Panel title="Sandbox">
       <Toolbar label="Screens and display">
@@ -456,6 +577,15 @@
         <Tooltip text="The words in English and Urdu.">
           <Button pressed={showWords} onclick={() => (showWords = !showWords)}>Words</Button>
         </Tooltip>
+        <Tooltip text="Join your class, pick a mission and hand in runs.">
+          <Button pressed={panel === 'class'} onclick={() => (panel = panel === 'class' ? 'none' : 'class')}>
+            Class{cls && cls.queued > 0 ? ` (${cls.queued} waiting)` : ''}
+          </Button>
+        </Tooltip>
+        <Tooltip text="Make missions, run classes and read the results.">
+          <Button pressed={panel === 'teacher'} onclick={() => (panel = panel === 'teacher' ? 'none' : 'teacher')}>Teacher</Button>
+        </Tooltip>
+        <Button pressed={panel === 'settings'} onclick={() => (panel = panel === 'settings' ? 'none' : 'settings')}>Settings</Button>
         {#if flying}
           <Tooltip text="Thrust (orange), drag (blue), weight (yellow) and side force (purple) on the craft.">
             <Button pressed={forces} onclick={() => { forces = !forces; void call('set_arrows', { on: forces }); }}>Forces</Button>
@@ -591,6 +721,7 @@
       </Panel>
     </div>
 
+    {#if !summary?.replay}
     <div class="controls">
       <Panel title="Controls">
         <label class="field">
@@ -606,11 +737,12 @@
             Stage{summary ? ` (${summary.stages_left} left)` : ''}
           </Button>
           <Tooltip text="Flies a gravity turn to a 300 km orbit. Moving the throttle or staging takes the controls back.">
-            <Button pressed={summary?.pilot === 'to_orbit'} disabled={ended} onclick={() => pilot(summary?.pilot === 'to_orbit' ? 'manual' : 'to_orbit')}>Autopilot to orbit</Button>
+            <Button pressed={summary?.pilot === 'to_orbit'} disabled={ended || cls?.active?.autopilot === false} onclick={() => pilot(summary?.pilot === 'to_orbit' ? 'manual' : 'to_orbit')}>Autopilot to orbit</Button>
           </Tooltip>
         </div>
       </Panel>
     </div>
+    {/if}
 
     <div class="right">
       <Panel title="Time warp">
@@ -698,7 +830,44 @@
     </div>
   {/if}
 
-  {#if started && mode === 'discovery'}
+  {#if summary?.replay}
+    <div class="banner">
+      <Panel title="Replay">
+        <p class="figures">{replayLine}</p>
+        <div class="actions"><Button primary onclick={backToDashboard}>Back to the results</Button></div>
+      </Panel>
+    </div>
+  {:else if cls?.active && panel === 'none'}
+    <div class={["mission", { aside: flying }]}>
+      <Panel title="Mission: {cls.active.title}">
+        <div class="card">
+          <PixelLoop scene={cls.active.goal.toLowerCase().includes('orbit') ? 'orbit' : 'title'} width={48} height={27} scale={2} seed={cls.active.art} label="Card art for {cls.active.title}" />
+          <p class="figures">{cls.active.brief || cls.active.goal}</p>
+        </div>
+        <p class="figures">Goal: {cls.active.goal}. {cls.active.judge}.</p>
+        {#if summary?.goal}
+          <p class={['coach', { good: summary.goal.met }]} role="status">{summary.goal.met ? 'Goal reached: hand it in.' : `Not yet: ${summary.goal.text}.`}</p>
+        {/if}
+        {#if !flying && cls.active.rules.length}<ul class="hints">{#each cls.active.rules as r (r)}<li>{r}</li>{/each}</ul>{/if}
+        {#if cls.active.hints.length}
+          <ol class="hints">
+            {#each cls.active.hints.slice(0, hintStep['class'] ?? 0) as h, i (i)}<li>{h}</li>{/each}
+          </ol>
+          {#if (hintStep['class'] ?? 0) < cls.active.hints.length}
+            <Button onclick={() => (hintStep = { ...hintStep, class: (hintStep['class'] ?? 0) + 1 })}>{(hintStep['class'] ?? 0) === 0 ? 'Hint' : 'Another hint'}</Button>
+          {/if}
+        {/if}
+        <div class="actions">
+          {#if flying}<Button primary disabled={handing || !summary} onclick={handIn}>{handing ? 'Checking the run…' : 'Hand in this run'}</Button>{/if}
+          <Button onclick={leaveMission}>Leave the mission</Button>
+        </div>
+        {#if handed}
+          <p class={['coach', { good: handed.passed }]} role="status">{handed.summary}{handed.score !== null && handed.score_label ? ` ${handed.score_label}: ${handed.score.toLocaleString()}.` : ''}</p>
+          <p class="hint">{handed.sent ? 'The school server has it.' : handed.queued ? 'The server could not be reached: it waits on this computer and is sent later.' : 'Not sent: join your class to send runs.'}</p>
+        {/if}
+      </Panel>
+    </div>
+  {:else if started && mode === 'discovery' && panel === 'none'}
     <div class={["mission", { aside: flying }]}>
       <Panel title="Mission: {MISSION.title}">
         <div class="card">
@@ -750,8 +919,36 @@
     </div>
   {/if}
 
+  {#if panel === 'class'}
+    <div class="classpanel">
+      <ClassPanel {cls} onchange={(c) => (cls = c)} onstart={startedMission} onresume={resumed} onclose={() => (panel = 'none')} />
+    </div>
+  {:else if panel === 'teacher'}
+    <Teacher
+      kit={build?.kit ?? []}
+      propellants={build?.propellants ?? []}
+      propellantName={(p) => PROPELLANT_NAMES[p] ?? p}
+      onreplay={replayOpened}
+      onclose={() => (panel = 'none')}
+    />
+  {:else if panel === 'settings'}
+    <div class="settings"><Settings settings={access} onchange={setAccess} onclose={() => (panel = 'none')} /></div>
+  {/if}
+
+  {#if captions.length}
+    <div class="captions" aria-live="polite">
+      {#each captions as c (c.id)}<p>{c.text}</p>{/each}
+    </div>
+  {/if}
+
   {#if frame?.selected && picked}
-    <Inspector anchor={frame.anchor} visible={frame.anchor_visible} title="Inspector" {viewport}>
+    <!-- The page is zoomed by the text size: world points are in screen pixels. -->
+    <Inspector
+      anchor={frame.anchor ? [frame.anchor[0] / access.text_scale, frame.anchor[1] / access.text_scale] : null}
+      visible={frame.anchor_visible}
+      title="Inspector"
+      viewport={{ ...viewport, width: viewport.width / access.text_scale, height: viewport.height / access.text_scale }}
+    >
       <p class="name">{pretty(picked.name)}</p>
       <p class="figures">
         {picked.material}, {Math.round(picked.mass_kg).toLocaleString()} kg{picked.propellant_kg > 0 ? `, of it ${Math.round(picked.propellant_kg).toLocaleString()} kg propellant` : ''}.
@@ -846,6 +1043,41 @@
     inset-block-start: 112px;
     inset-inline-start: 16px;
     inline-size: 270px;
+  }
+  .classpanel,
+  .settings {
+    position: absolute;
+    inset-block-start: 96px;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    inline-size: 440px;
+    max-block-size: calc(100% - 120px);
+    overflow-y: auto;
+  }
+  .banner {
+    position: absolute;
+    inset-block-start: 16px;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    inline-size: 420px;
+  }
+  .captions {
+    position: absolute;
+    inset-block-end: 220px;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    display: grid;
+    gap: 4px;
+    justify-items: center;
+    pointer-events: none;
+  }
+  .captions p {
+    margin: 0;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.75);
+    color: #fff;
+    font-size: 15px;
   }
   .card {
     display: flex;

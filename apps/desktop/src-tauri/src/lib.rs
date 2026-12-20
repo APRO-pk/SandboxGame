@@ -14,8 +14,9 @@
 //! and the capability file allows exactly those. Files live in one folder.
 
 mod class_cmds;
+pub use class_cmds::dashboard_of;
 pub mod classroom;
-mod files;
+pub mod files;
 pub mod game;
 pub mod ipc;
 pub mod thumbs;

@@ -10,7 +10,7 @@
     "check": "npm run tokens && svelte-check --tsconfig ./tsconfig.json",
     "tauri": "tauri",
     "test:visual": "playwright test --trace off",
-    "test:visual:approve": "playwright test --trace off --update-snapshots",
+    "test:visual:approve": "playwright test --trace off --update-snapshots=all",
     "test:unit": "node --experimental-strip-types --no-warnings --test 'tests/unit/*.test.ts'"
   },
   "dependencies": {

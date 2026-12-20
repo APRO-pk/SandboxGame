@@ -10,6 +10,7 @@
     disabled = false,
     pressed,
     primary = false,
+    small = false,
     label,
     children,
   }: {
@@ -17,13 +18,15 @@
     disabled?: boolean;
     pressed?: boolean;
     primary?: boolean;
+    /** A compact button for table rows. */
+    small?: boolean;
     /** Accessible name when the content is only an icon. */
     label?: string;
     children: Snippet;
   } = $props();
 </script>
 
-<button type="button" class={{ primary }} {disabled} aria-pressed={pressed} aria-label={label} {onclick}>
+<button type="button" class={{ primary, small }} {disabled} aria-pressed={pressed} aria-label={label} {onclick}>
   {@render children()}
 </button>
 
@@ -38,6 +41,10 @@
     min-height: 32px;
     cursor: pointer;
   }
+  button.small {
+    min-height: 24px;
+    padding: 1px 10px;
+  }
   button:hover:not(:disabled) {
     background: rgba(255, 255, 255, 0.08);
   }
@@ -47,6 +54,18 @@
   button[aria-pressed='true'] {
     background: rgba(86, 180, 233, 0.22);
     border-color: var(--glass-focus);
+  }
+  :global(.solid) button {
+    border-color: rgba(20, 32, 46, 0.3);
+  }
+  :global(.solid) button.primary,
+  :global(.solid) button[aria-pressed='true'] {
+    border-color: var(--accent-blue);
+  }
+  /* On solid glass the disabled tone is too faint over a dark world; the
+     dashed border says "disabled" instead. */
+  :global(.solid) button:disabled {
+    color: var(--text-solid-secondary);
   }
   button:disabled {
     color: var(--text-disabled);

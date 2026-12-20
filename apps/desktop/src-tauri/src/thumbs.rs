@@ -79,11 +79,11 @@ fn draw(
 ) -> Result<Vec<u8>, String> {
     let d = Design::from_craft(craft, Vec::new(), tables);
     let vehicle = d.assembly.as_ref().map_err(Clone::clone)?.vehicle.clone();
-    let height = vehicle
-        .bodies
-        .iter()
-        .map(|b| b.position_m[1] + b.length_m * 0.5)
-        .fold(0.0_f64, f64::max);
+    let b = vehicle.balance(&vec![true; vehicle.bodies.len()]);
+    let height = b.top_y_m - b.bottom_y_m;
+    // Aim at the middle of the craft, not its centre of mass, from a
+    // distance that fits all of it in the portrait frame with a margin.
+    let lift = (b.top_y_m + b.bottom_y_m) * 0.5 - b.com_y_m;
     let pad = Flight::new(vehicle, 0);
     let all = vec![true; d.parts.len()];
     let none = vec![false; d.parts.len()];
@@ -100,7 +100,10 @@ fn draw(
         arrows: None,
         building: None,
     };
-    let cam = chase_camera(&v.pose, 30.0, 6.0, height * 1.5 + 12.0);
+    let mut cam = chase_camera(&v.pose, THUMB_YAW_DEG, 4.0, height * 1.45 + 8.0);
+    let up = cam.up;
+    cam.position = add3(cam.position, up, lift);
+    cam.look_at = add3(cam.look_at, up, lift);
     let scene = scenes::flight_scene(&v, cam, 55.0);
     let target = device.create_texture(&wgpu::TextureDescriptor {
         label: Some("thumbnail"),
@@ -129,6 +132,14 @@ fn draw(
     );
     let rgba = gpu::read_rgba(device, queue, &target, SIZE);
     png_bytes(&rgba, SIZE)
+}
+
+/// Which side the thumbnail sees the craft from: the tower stays at the
+/// frame's edge.
+const THUMB_YAW_DEG: f64 = 210.0;
+
+fn add3(a: [f64; 3], dir: [f64; 3], by: f64) -> [f64; 3] {
+    [a[0] + dir[0] * by, a[1] + dir[1] * by, a[2] + dir[2] * by]
 }
 
 /// RGBA pixels as a PNG file's bytes.

@@ -628,7 +628,9 @@ pub async fn class_assignments(
     .await
 }
 
-fn dashboard_of(id: i64, m: &MissionFile, sum: Summary) -> Dashboard {
+/// The dashboard for assignment `id` from the server's summary.
+#[must_use]
+pub fn dashboard_of(id: i64, m: &MissionFile, sum: Summary) -> Dashboard {
     let r3 = |r: Option<sandbox_class::results::Range3>| r.map(|r| [r.min, r.median, r.max]);
     Dashboard {
         assignment: id,

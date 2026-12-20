@@ -2,8 +2,10 @@
   Pixel art for the title screen and the mission card (art bible: pixel art
   is small and fixed). Drawn by code at a whole-number scale, one art pixel
   to N screen pixels, from the shared palette in assets/tokens/colors.json,
-  with flat colour and ordered dithering only. With reduced motion it shows
-  one still frame.
+  with flat colour and ordered dithering only. With reduced motion (the
+  system's setting, or the app's, which sets data-reduced-motion on the
+  page) it shows one still frame. `seed` starts each card at its own moment
+  of the loop, so a row of mission cards does not move in step.
 
   - "title": a rocket lifting off the pad through the sky into space, on a
     six-second loop.
@@ -19,7 +21,8 @@
     height = 54,
     scale = 4,
     label,
-  }: { scene?: 'title' | 'orbit'; width?: number; height?: number; scale?: number; label: string } = $props();
+    seed = 0,
+  }: { scene?: 'title' | 'orbit'; width?: number; height?: number; scale?: number; label: string; seed?: number } = $props();
 
   let canvas: HTMLCanvasElement;
   const R = colors.ramps as Record<string, string[]>;
@@ -121,15 +124,14 @@
   onMount(() => {
     const g = canvas.getContext('2d');
     if (!g) return;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (still) {
-      draw(g, 2.2);
-      return;
-    }
+    const still = () =>
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      document.documentElement.dataset.reducedMotion === 'true';
+    const offset = (seed % 6000) / 1000;
     let raf = 0;
     const start = performance.now();
     const frame = (now: number) => {
-      draw(g, (now - start) / 1000);
+      draw(g, still() ? 2.2 : offset + (now - start) / 1000);
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);

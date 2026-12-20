@@ -3794,6 +3794,7 @@ dependencies = [
 name = "sandbox-desktop"
 version = "0.1.0"
 dependencies = [
+ "axum",
  "ed25519-dalek",
  "png",
  "pollster",
@@ -3805,12 +3806,14 @@ dependencies = [
  "sandbox-orbits",
  "sandbox-parts",
  "sandbox-render",
+ "sandbox-server",
  "sandbox-sim",
  "serde",
  "serde_json",
  "tauri",
  "tauri-build",
  "tempfile",
+ "tokio",
  "ts-rs",
  "ureq",
  "wgpu",

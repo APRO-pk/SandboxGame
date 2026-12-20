@@ -161,3 +161,48 @@ test('the inspector flips and stays on screen', async ({ page }) => {
     }
   }
 });
+
+// The teacher's dashboard with a class's worth of real runs (written by the
+// phase 4 check, apps/desktop/src-tauri/tests/phase4.rs): every word readable
+// over the bright pad, every row on screen or reachable by scrolling, and the
+// same picture as approved.
+test('the dashboard reads clearly with a class in it', async ({ page }) => {
+  const url = frameUrl('pad_bright_noon');
+  await page.goto('/gallery.html?view=dashboard');
+  await page.evaluate((u) => {
+    document.body.style.background = `url(${u}) top left / 1280px 720px no-repeat`;
+  }, url);
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0));
+  const readings = await readability(page, url);
+  expect(readings.length).toBeGreaterThan(150);
+  for (const r of readings) {
+    expect.soft(r.contrast, `"${r.text}" is hard to read`).toBeGreaterThanOrEqual(r.disabled ? MIN_DISABLED : MIN_TEXT);
+  }
+  expect(await page.locator('tbody tr').count()).toBe(30);
+  expect(await page.locator('.thumbs img').count()).toBe(6);
+  await expect(page.locator('tbody')).toContainText('stuck');
+  await expect(page.locator('tbody')).toContainText('1 unverified');
+  await expect(page).toHaveScreenshot('dashboard.png');
+});
+
+// The classroom panels: the student's class panel, the settings and the
+// teacher's mission builder, over the brightest and the darkest frames.
+for (const frame of ['pad_bright_noon', 'space_dark_noon']) {
+  test(`classroom panels read clearly over ${frame}`, async ({ page }) => {
+    const url = frameUrl(frame);
+    await page.goto('/gallery.html?view=classroom');
+    await page.evaluate((u) => {
+      document.body.style.background = `url(${u}) top left / 1280px 720px no-repeat`;
+    }, url);
+    await page.evaluate(() => document.fonts.ready);
+    const readings = await readability(page, url);
+    expect(readings.length).toBeGreaterThan(40);
+    for (const r of readings) {
+      expect.soft(r.contrast, `"${r.text}" is hard to read`).toBeGreaterThanOrEqual(r.disabled ? MIN_DISABLED : MIN_TEXT);
+    }
+    await expect(page.getByRole('button', { name: 'Resume the flight' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Check it can be done' })).toBeVisible();
+    await expect(page).toHaveScreenshot(`classroom-${frame}.png`);
+  });
+}
