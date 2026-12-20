@@ -19,6 +19,7 @@ pub mod calc;
 pub mod classroom;
 pub mod files;
 pub mod game;
+pub mod hangar;
 pub mod ipc;
 pub mod lab;
 pub mod propellants;
@@ -146,6 +147,10 @@ struct Shared {
     lab: Option<lab::Lab>,
     /// The lab's shelves and the propellants the player has kept.
     workshop: propellants::Workshop,
+    /// The Vehicles screen's live vehicle.
+    hangar: hangar::Hangar,
+    /// What the flight view colours parts by.
+    overlay: ipc::Overlay,
 }
 
 type SharedState = Arc<Mutex<Shared>>;
@@ -392,6 +397,8 @@ fn set_screen(state: tauri::State<'_, SharedState>, args: SetScreen) -> Result<(
         if s.lab.is_none() {
             return Err("open an experiment first".into());
         }
+    } else if args.screen == Screen::Vehicles {
+        s.selected = None;
     } else if args.screen == Screen::Build {
         s.session = None;
         s.scrubbed = None;
@@ -500,6 +507,92 @@ fn half_cells() -> Vec<ipc::HalfCellInfo> {
 #[tauri::command]
 fn work_cell(args: ipc::CellAsk) -> Result<ipc::CellResult, String> {
     calc::cell_of(&args)
+}
+
+fn groups(s: &Shared) -> Result<Vec<ipc::Subassembly>, String> {
+    s.library
+        .as_ref()
+        .ok_or("the craft folder is not available")?
+        .list_groups()
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn subassemblies(state: tauri::State<'_, SharedState>) -> Result<Vec<ipc::Subassembly>, String> {
+    groups(&*lock(&state)?)
+}
+
+#[tauri::command]
+fn subassembly_save(
+    state: tauri::State<'_, SharedState>,
+    args: ipc::Subassembly,
+) -> Result<Vec<ipc::Subassembly>, String> {
+    let s = lock(&state)?;
+    s.library
+        .as_ref()
+        .ok_or("the craft folder is not available")?
+        .save_group(&args.name, &args.rows)
+        .map_err(|e| e.to_string())?;
+    groups(&s)
+}
+
+#[tauri::command]
+fn subassembly_delete(
+    state: tauri::State<'_, SharedState>,
+    args: CraftName,
+) -> Result<Vec<ipc::Subassembly>, String> {
+    let s = lock(&state)?;
+    s.library
+        .as_ref()
+        .ok_or("the craft folder is not available")?
+        .delete_group(&args.name)
+        .map_err(|e| e.to_string())?;
+    groups(&s)
+}
+
+#[tauri::command]
+fn set_overlay(state: tauri::State<'_, SharedState>, args: ipc::SetOverlay) -> Result<(), String> {
+    lock(&state)?.overlay = args.overlay;
+    Ok(())
+}
+
+#[tauri::command]
+fn sat_run(args: ipc::SatAsk) -> Result<ipc::SatReport, String> {
+    hangar::satellite(&args)
+}
+
+#[tauri::command]
+fn vehicle_start(
+    state: tauri::State<'_, SharedState>,
+    args: ipc::VehicleStart,
+) -> Result<ipc::VehicleSummary, String> {
+    let mut s = lock(&state)?;
+    s.hangar.start(&args)?;
+    s.screen = Screen::Vehicles;
+    s.selected = None;
+    s.hangar
+        .summary()
+        .ok_or_else(|| "the vehicle did not start".into())
+}
+
+#[tauri::command]
+fn vehicle_control(
+    state: tauri::State<'_, SharedState>,
+    args: ipc::VehicleControl,
+) -> Result<Option<ipc::VehicleSummary>, String> {
+    let mut s = lock(&state)?;
+    s.hangar.control = ipc::VehicleControl {
+        warp: args.warp.clamp(1, hangar::MAX_WARP),
+        ..args
+    };
+    Ok(s.hangar.summary())
+}
+
+#[tauri::command]
+fn vehicle_state(
+    state: tauri::State<'_, SharedState>,
+) -> Result<Option<ipc::VehicleSummary>, String> {
+    Ok(lock(&state)?.hangar.summary())
 }
 
 #[tauri::command]
@@ -664,6 +757,10 @@ fn sim_loop(app: tauri::AppHandle, state: SharedState) -> Result<(), String> {
                 }
                 continue;
             }
+            if s.screen == Screen::Vehicles {
+                s.hangar.frames(due);
+                continue;
+            }
             let paused = s.scrubbed.is_some() || s.class.replay.is_some();
             let manual = s.manual;
             let mut stepped = false;
@@ -693,6 +790,13 @@ fn sim_loop(app: tauri::AppHandle, state: SharedState) -> Result<(), String> {
                     let summary = l.summary();
                     drop(s);
                     let _ = app.emit("lab", summary);
+                }
+                continue;
+            }
+            if s.screen == Screen::Vehicles {
+                if let Some(v) = s.hangar.summary() {
+                    drop(s);
+                    let _ = app.emit("vehicle", v);
                 }
                 continue;
             }
@@ -839,6 +943,7 @@ fn frame_scene(s: &Shared) -> Scene {
             broken: None,
             selected: s.selected,
             arrows: None,
+            overlay: None,
             building: (t < 1.0).then_some(t),
         };
         let cam = chase_camera(&pose, s.view.yaw_deg, s.view.pitch_deg, s.view.distance_m);
@@ -858,6 +963,11 @@ fn frame_scene(s: &Shared) -> Scene {
         .zip(&f.attached)
         .map(|(l, a)| *l && *a && f.can_thrust())
         .collect();
+    let overlay = match s.overlay {
+        ipc::Overlay::Off => None,
+        ipc::Overlay::Stress => Some(game::stress(f)),
+        ipc::Overlay::Heat => Some(game::heat(f)),
+    };
     let v = FlightView {
         parts,
         attached: &f.attached,
@@ -869,6 +979,7 @@ fn frame_scene(s: &Shared) -> Scene {
         broken: f.failure.map(|x| x.body),
         selected: s.selected,
         arrows: s.arrows.then(|| game::arrows(f)),
+        overlay: overlay.as_deref(),
         building: None,
     };
     let cam = chase_camera(&pose, s.view.yaw_deg, s.view.pitch_deg, s.view.distance_m);
@@ -1085,6 +1196,8 @@ pub fn run() {
         thumbs,
         lab: None,
         workshop: propellants::Workshop::open(None),
+        hangar: hangar::Hangar::default(),
+        overlay: ipc::Overlay::Off,
     }));
     tauri::Builder::default()
         .manage(state.clone())
@@ -1116,6 +1229,14 @@ pub fn run() {
             work_equilibrium,
             half_cells,
             work_cell,
+            sat_run,
+            vehicle_start,
+            vehicle_control,
+            vehicle_state,
+            set_overlay,
+            subassemblies,
+            subassembly_save,
+            subassembly_delete,
             controls,
             set_pilot,
             set_warp,

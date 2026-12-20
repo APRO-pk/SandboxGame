@@ -23,3 +23,25 @@ Phase 5 has five tracks. This page records each one as it lands.
 
 To try it: start the app, press **Lab** on the title screen, pick **A fuel heats
 water**.
+
+## Vehicles (done)
+
+- **Vehicles screen** (toolbar → Vehicles), drawn in the HUD line style from the reference board:
+  - **Satellite:** panels, battery, loads, radiator and surface finish, flown for 1–20 orbits at any height
+    and beta angle. A chart shows battery charge and temperature with the Earth's shadow shaded, the
+    −20 °C and 50 °C limits, what went wrong first, and the radiator that would hold it near 20 °C.
+  - **Docking:** three starts. Thrusters on keys or buttons, or the V-bar autopilot. Side view of the
+    approach corridor and the chaser's path; closing speed and drift against the soft-capture limits.
+  - **Aircraft:** light trainer or airliner, from the runway or cruising. Attitude with pitch ladder,
+    speed and height tapes, angle of attack against the stall, and the four forces. Autopilot holds a
+    height and speed.
+  - **Rover:** Earth, Moon or Mars; rock, regolith or sand; any hill; motor torque and centre-of-mass
+    height to change. The hill in profile, the slope against where it tips and where grip goes.
+- **Subassemblies:** in the builder, pick a row and save it and every row below as a named group;
+  insert a group into any craft. Stored as `subassemblies/<name>.json` in the craft folder.
+- **Stress and heat overlay:** in flight, *Stress* colours each part by the share of its strength in
+  use (the break check's sum) and *Heat* by the skin temperature the air flow drives it to (Sutton–Graves
+  at the nose, falling down the body), against 500 K. Derived from the flight, so replays don't change.
+- Tests: hangar tests (docking autopilot docks softly, aircraft holds cruise, rover climbs a Moon hill,
+  a tall rover tips on 40°), overlay test on the orbiter's ascent, group save/list/delete, and four
+  new screenshot tests.

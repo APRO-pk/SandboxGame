@@ -245,3 +245,16 @@ for (const tab of ['amounts', 'equilibrium', 'cells']) {
     await expect(page).toHaveScreenshot(`work-${tab}.png`, TEXT_HEAVY);
   });
 }
+
+for (const [tab, first] of [
+  ['satellite', 'Power and heat'],
+  ['docking', 'Approach, side view'],
+  ['aircraft', 'Attitude'],
+  ['rover', 'Course · Moon, Loose dust (regolith)'],
+] as const) {
+  test(`vehicles ${tab} reads clearly`, async ({ page }) => {
+    await page.goto(`/gallery.html?view=vehicles&tab=${tab}`);
+    await expect(page.getByRole('region', { name: first })).toBeVisible();
+    await expect(page).toHaveScreenshot(`vehicles-${tab}.png`, TEXT_HEAVY);
+  });
+}

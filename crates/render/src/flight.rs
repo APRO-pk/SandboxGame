@@ -87,6 +87,9 @@ pub struct FlightView<'a> {
     pub broken: Option<usize>,
     pub selected: Option<usize>,
     pub arrows: Option<Arrows>,
+    /// Stress or heat per part, 0 to 1 and over (1 is the limit): parts are
+    /// coloured from cool blue-green through yellow to the critical colour.
+    pub overlay: Option<&'a [f64]>,
     /// The build clock, 0 to 1, while the craft assembles on the pad.
     /// `Some(1.0)` draws exactly what `None` draws.
     pub building: Option<f32>,
@@ -233,6 +236,40 @@ fn place(pose: &Pose, local: [f64; 3]) -> [f64; 3] {
             [0.0, 0.0, local[2]],
         ),
     )
+}
+
+/// The overlay ramp: bluish green at no load, yellow at half, orange at
+/// 0.8 and the critical colour at the limit.
+#[must_use]
+pub fn overlay_color(v: f64) -> Rgb {
+    let stops = [
+        (0.0, accent("bluish_green")),
+        (0.5, accent("yellow")),
+        (0.8, accent("orange")),
+        (1.0, hex(&tokens().status["critical"])),
+    ];
+    let v = if v.is_finite() {
+        v.clamp(0.0, 1.0)
+    } else {
+        1.0
+    };
+    for w in stops.windows(2) {
+        let ((a, ca), (b, cb)) = (w[0], w[1]);
+        if v <= b {
+            let t = ((v - a) / (b - a)) as f32;
+            let mix = |x: u8, y: u8| {
+                #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                let m = (f32::from(x) + (f32::from(y) - f32::from(x)) * t).round() as u8;
+                m
+            };
+            return Rgb {
+                r: mix(ca.r, cb.r),
+                g: mix(ca.g, cb.g),
+                b: mix(ca.b, cb.b),
+            };
+        }
+    }
+    stops[3].1
 }
 
 fn part_color(p: &PartView) -> Rgb {
@@ -447,6 +484,8 @@ pub fn flight_objects(v: &FlightView<'_>, camera_altitude_m: f64) -> Vec<Object>
             hex(&tokens().status["critical"])
         } else if v.selected == Some(i) {
             accent("yellow")
+        } else if let Some(o) = v.overlay {
+            overlay_color(o.get(i).copied().unwrap_or(0.0))
         } else {
             part_color(p)
         };
@@ -703,6 +742,7 @@ mod tests {
             broken: None,
             selected: None,
             arrows: None,
+            overlay: None,
             building: None,
         };
         let o = flight_objects(&v, 10.0);
@@ -740,6 +780,7 @@ mod tests {
             broken: None,
             selected: None,
             arrows: None,
+            overlay: None,
             building,
         };
         assert_eq!(
@@ -774,6 +815,7 @@ mod tests {
             broken: None,
             selected: None,
             arrows: None,
+            overlay: None,
             building: None,
         };
         let o = flight_objects(&v, 1_000.0);

@@ -98,6 +98,7 @@ fn draw(
         broken: None,
         selected: None,
         arrows: None,
+        overlay: None,
         building: None,
     };
     let mut cam = chase_camera(&v.pose, THUMB_YAW_DEG, 4.0, height * 1.45 + 8.0);

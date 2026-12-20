@@ -34,6 +34,7 @@ fn view<'a>(
         broken: f.failure.map(|x| x.body),
         selected: None,
         arrows: arrows.then(|| game::arrows(f)),
+        overlay: None,
         building: None,
     }
 }
@@ -134,6 +135,7 @@ fn main() {
             broken: None,
             selected: None,
             arrows: None,
+            overlay: None,
             building: t,
         };
         let cam = chase_camera(&v.pose, 30.0, 12.0, 70.0);

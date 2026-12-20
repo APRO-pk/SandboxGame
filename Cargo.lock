@@ -3818,6 +3818,7 @@ dependencies = [
  "sandbox-render",
  "sandbox-server",
  "sandbox-sim",
+ "sandbox-vehicles",
  "serde",
  "serde_json",
  "tauri",

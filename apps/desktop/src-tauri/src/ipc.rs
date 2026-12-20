@@ -269,12 +269,203 @@ pub enum Screen {
     Flight,
     Map,
     Lab,
+    Vehicles,
+}
+
+/// A saved group of stack rows (a subassembly), bottom first.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct Subassembly {
+    pub name: String,
+    pub rows: Vec<StackRow>,
+}
+
+/// What the flight view colours its parts by.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[cfg_attr(test, derive(TS))]
+#[serde(rename_all = "lowercase")]
+pub enum Overlay {
+    #[default]
+    Off,
+    Stress,
+    Heat,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct SetOverlay {
+    pub overlay: Overlay,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize)]
 #[cfg_attr(test, derive(TS))]
 pub struct SetScreen {
     pub screen: Screen,
+}
+
+/// A satellite to work out: its power and heat design and its orbit.
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct SatAsk {
+    pub panel_m2: f64,
+    pub cell_efficiency: f64,
+    pub battery_wh: f64,
+    pub load_w: f64,
+    pub radiator_m2: f64,
+    pub absorptivity: f64,
+    pub emissivity: f64,
+    pub mass_kg: f64,
+    pub altitude_km: f64,
+    /// How far the orbit is tipped out of the Sun's direction.
+    pub beta_deg: f64,
+    pub orbits: u32,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct SatSample {
+    pub t_min: f64,
+    pub sunlit: bool,
+    pub charge_pct: f64,
+    pub temperature_c: f64,
+    pub solar_w: f64,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct SatReport {
+    pub period_min: f64,
+    pub eclipse_pct: f64,
+    pub min_charge_pct: f64,
+    pub min_temperature_c: f64,
+    pub max_temperature_c: f64,
+    pub mean_solar_w: f64,
+    pub load_w: f64,
+    /// The radiator that would hold the satellite near 20 °C.
+    pub radiator_suggest_m2: f64,
+    pub troubles: Vec<String>,
+    pub samples: Vec<SatSample>,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[cfg_attr(test, derive(TS))]
+#[serde(rename_all = "lowercase")]
+pub enum VehicleKind {
+    #[default]
+    Docking,
+    Aircraft,
+    Rover,
+}
+
+/// Starts a live vehicle on the Vehicles screen.
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct VehicleStart {
+    pub kind: VehicleKind,
+    /// Docking: behind, below or drifting. Aircraft: runway or cruise.
+    pub scenario: String,
+    /// Aircraft: trainer or airliner.
+    pub design: String,
+    /// Rover: earth, moon or mars.
+    pub world: String,
+    /// Rover: rock, regolith or sand.
+    pub surface: String,
+    pub slope_deg: f64,
+    #[serde(default)]
+    #[cfg_attr(test, ts(optional))]
+    pub rover_torque_nm: Option<f64>,
+    #[serde(default)]
+    #[cfg_attr(test, ts(optional))]
+    pub rover_com_height_m: Option<f64>,
+}
+
+/// The player's controls for the live vehicle.
+#[derive(Clone, Copy, Debug, Default, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct VehicleControl {
+    pub autopilot: bool,
+    /// Steps per frame, 1 to 16.
+    pub warp: u32,
+    /// Docking thrusters, each -1 to 1: x up, y along the orbit, z sideways.
+    pub thrust: [f64; 3],
+    pub throttle: f64,
+    pub stick: f64,
+    pub brake: bool,
+    pub drive: f64,
+    pub hold_altitude_m: f64,
+    pub hold_speed_m_s: f64,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct DockView {
+    pub pos: [f64; 3],
+    pub vel: [f64; 3],
+    pub distance_m: f64,
+    pub closing_m_s: f64,
+    pub lateral_m_s: f64,
+    pub spent_m_s: f64,
+    pub soft_closing_m_s: f64,
+    pub soft_lateral_m_s: f64,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct AirView {
+    pub x_m: f64,
+    pub altitude_m: f64,
+    pub speed_m_s: f64,
+    pub pitch_deg: f64,
+    pub alpha_deg: f64,
+    pub stall_alpha_deg: f64,
+    pub vertical_speed_m_s: f64,
+    pub fuel_kg: f64,
+    pub fuel_full_kg: f64,
+    pub thrust_n: f64,
+    pub lift_n: f64,
+    pub drag_n: f64,
+    pub weight_n: f64,
+    pub stall_speed_m_s: f64,
+    pub stall_warning: bool,
+    pub stalled: bool,
+    pub on_ground: bool,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct RoverView {
+    pub x_m: f64,
+    pub height_m: f64,
+    pub speed_m_s: f64,
+    pub slope_deg: f64,
+    pub tip_slope_deg: f64,
+    pub battery_pct: f64,
+    pub slipping: bool,
+    pub length_m: f64,
+    pub world: String,
+    pub surface: String,
+    pub gravity_m_s2: f64,
+    pub friction: f64,
+}
+
+/// The live vehicle, sent 20 times a second on the "vehicle" event.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct VehicleSummary {
+    pub kind: VehicleKind,
+    pub t_s: f64,
+    pub outcome: String,
+    pub ended: bool,
+    pub failed: bool,
+    pub hash: String,
+    /// Recent positions: docking (along the orbit, up), aircraft (distance,
+    /// height), rover (distance, height).
+    pub trail: Vec<[f64; 2]>,
+    pub dock: Option<DockView>,
+    pub air: Option<AirView>,
+    pub rover: Option<RoverView>,
+    /// The rover's hill, as (distance, height) points.
+    pub profile: Vec<[f64; 2]>,
 }
 
 /// An experiment the lab offers.
@@ -964,7 +1155,7 @@ pub struct ReplayInfo {
 /// Every command, its argument (sent as `{ args }`) and its result. The
 /// handler list in `lib.rs` must match; a test checks the names.
 #[cfg_attr(not(test), allow(dead_code))]
-pub const COMMANDS: [(&str, &str, &str); 57] = [
+pub const COMMANDS: [(&str, &str, &str); 65] = [
     ("sim_step_seconds", "null", "number"),
     ("set_panels", "SetPanels", "null"),
     ("set_blur", "Toggle", "null"),
@@ -992,6 +1183,14 @@ pub const COMMANDS: [(&str, &str, &str); 57] = [
     ("work_equilibrium", "EquilibriumAsk", "EquilibriumResult"),
     ("half_cells", "null", "HalfCellInfo[]"),
     ("work_cell", "CellAsk", "CellResult"),
+    ("sat_run", "SatAsk", "SatReport"),
+    ("vehicle_start", "VehicleStart", "VehicleSummary"),
+    ("vehicle_control", "VehicleControl", "VehicleSummary | null"),
+    ("vehicle_state", "null", "VehicleSummary | null"),
+    ("set_overlay", "SetOverlay", "null"),
+    ("subassemblies", "null", "Subassembly[]"),
+    ("subassembly_save", "Subassembly", "Subassembly[]"),
+    ("subassembly_delete", "CraftName", "Subassembly[]"),
     ("controls", "Controls", "null"),
     ("set_pilot", "Id", "null"),
     ("set_warp", "Level", "number"),
@@ -1026,7 +1225,8 @@ pub const COMMANDS: [(&str, &str, &str); 57] = [
 
 /// The events the app sends and their payloads.
 #[cfg_attr(not(test), allow(dead_code))]
-pub const EVENTS: [(&str, &str); 6] = [
+pub const EVENTS: [(&str, &str); 7] = [
+    ("vehicle", "VehicleSummary"),
     ("frame", "FrameInfo"),
     ("summary", "Summary"),
     ("autosaved", "CraftInfo"),
@@ -1120,6 +1320,19 @@ mod tests {
             HalfCellInfo::decl(),
             CellAsk::decl(),
             CellResult::decl(),
+            Subassembly::decl(),
+            Overlay::decl(),
+            SetOverlay::decl(),
+            SatAsk::decl(),
+            SatSample::decl(),
+            SatReport::decl(),
+            VehicleKind::decl(),
+            VehicleStart::decl(),
+            VehicleControl::decl(),
+            DockView::decl(),
+            AirView::decl(),
+            RoverView::decl(),
+            VehicleSummary::decl(),
         ];
         let mut out = String::from(
             "// Generated from apps/desktop/src-tauri/src/ipc.rs. Do not edit:\n\

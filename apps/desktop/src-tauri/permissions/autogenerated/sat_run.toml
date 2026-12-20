@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-sat-run"
+description = "Enables the sat_run command without any pre-configured scope."
+commands.allow = ["sat_run"]
+
+[[permission]]
+identifier = "deny-sat-run"
+description = "Denies the sat_run command without any pre-configured scope."
+commands.deny = ["sat_run"]

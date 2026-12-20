@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-vehicle-state"
+description = "Enables the vehicle_state command without any pre-configured scope."
+commands.allow = ["vehicle_state"]
+
+[[permission]]
+identifier = "deny-vehicle-state"
+description = "Denies the vehicle_state command without any pre-configured scope."
+commands.deny = ["vehicle_state"]

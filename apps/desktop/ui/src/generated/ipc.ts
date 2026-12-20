@@ -126,7 +126,7 @@ series: string, points: number, };
 
 export type SeriesData = { series: string, points: Array<[number, number]>, };
 
-export type Screen = "build" | "flight" | "map" | "lab";
+export type Screen = "build" | "flight" | "map" | "lab" | "vehicles";
 
 export type SetScreen = { screen: Screen, };
 
@@ -456,6 +456,73 @@ q: number, temperature_k: number, };
 
 export type CellResult = { cathode: string, anode: string, electrons: number, e0_v: number, e_v: number, dg_kj: number, working: Array<string>, };
 
+export type Subassembly = { name: string, rows: Array<StackRow>, };
+
+export type Overlay = "off" | "stress" | "heat";
+
+export type SetOverlay = { overlay: Overlay, };
+
+export type SatAsk = { panel_m2: number, cell_efficiency: number, battery_wh: number, load_w: number, radiator_m2: number, absorptivity: number, emissivity: number, mass_kg: number, altitude_km: number, 
+/**
+ * How far the orbit is tipped out of the Sun's direction.
+ */
+beta_deg: number, orbits: number, };
+
+export type SatSample = { t_min: number, sunlit: boolean, charge_pct: number, temperature_c: number, solar_w: number, };
+
+export type SatReport = { period_min: number, eclipse_pct: number, min_charge_pct: number, min_temperature_c: number, max_temperature_c: number, mean_solar_w: number, load_w: number, 
+/**
+ * The radiator that would hold the satellite near 20 °C.
+ */
+radiator_suggest_m2: number, troubles: Array<string>, samples: Array<SatSample>, };
+
+export type VehicleKind = "docking" | "aircraft" | "rover";
+
+export type VehicleStart = { kind: VehicleKind, 
+/**
+ * Docking: behind, below or drifting. Aircraft: runway or cruise.
+ */
+scenario: string, 
+/**
+ * Aircraft: trainer or airliner.
+ */
+design: string, 
+/**
+ * Rover: earth, moon or mars.
+ */
+world: string, 
+/**
+ * Rover: rock, regolith or sand.
+ */
+surface: string, slope_deg: number, rover_torque_nm?: number, rover_com_height_m?: number, };
+
+export type VehicleControl = { autopilot: boolean, 
+/**
+ * Steps per frame, 1 to 16.
+ */
+warp: number, 
+/**
+ * Docking thrusters, each -1 to 1: x up, y along the orbit, z sideways.
+ */
+thrust: [number, number, number], throttle: number, stick: number, brake: boolean, drive: number, hold_altitude_m: number, hold_speed_m_s: number, };
+
+export type DockView = { pos: [number, number, number], vel: [number, number, number], distance_m: number, closing_m_s: number, lateral_m_s: number, spent_m_s: number, soft_closing_m_s: number, soft_lateral_m_s: number, };
+
+export type AirView = { x_m: number, altitude_m: number, speed_m_s: number, pitch_deg: number, alpha_deg: number, stall_alpha_deg: number, vertical_speed_m_s: number, fuel_kg: number, fuel_full_kg: number, thrust_n: number, lift_n: number, drag_n: number, weight_n: number, stall_speed_m_s: number, stall_warning: boolean, stalled: boolean, on_ground: boolean, };
+
+export type RoverView = { x_m: number, height_m: number, speed_m_s: number, slope_deg: number, tip_slope_deg: number, battery_pct: number, slipping: boolean, length_m: number, world: string, surface: string, gravity_m_s2: number, friction: number, };
+
+export type VehicleSummary = { kind: VehicleKind, t_s: number, outcome: string, ended: boolean, failed: boolean, hash: string, 
+/**
+ * Recent positions: docking (along the orbit, up), aircraft (distance,
+ * height), rover (distance, height).
+ */
+trail: Array<[number, number]>, dock: DockView | null, air: AirView | null, rover: RoverView | null, 
+/**
+ * The rover's hill, as (distance, height) points.
+ */
+profile: Array<[number, number]>, };
+
 export const SUMMARY_HZ = 20;
 
 export type Commands = {
@@ -486,6 +553,14 @@ export type Commands = {
   work_equilibrium: { args: EquilibriumAsk; result: EquilibriumResult };
   half_cells: { args: null; result: HalfCellInfo[] };
   work_cell: { args: CellAsk; result: CellResult };
+  sat_run: { args: SatAsk; result: SatReport };
+  vehicle_start: { args: VehicleStart; result: VehicleSummary };
+  vehicle_control: { args: VehicleControl; result: VehicleSummary | null };
+  vehicle_state: { args: null; result: VehicleSummary | null };
+  set_overlay: { args: SetOverlay; result: null };
+  subassemblies: { args: null; result: Subassembly[] };
+  subassembly_save: { args: Subassembly; result: Subassembly[] };
+  subassembly_delete: { args: CraftName; result: Subassembly[] };
   controls: { args: Controls; result: null };
   set_pilot: { args: Id; result: null };
   set_warp: { args: Level; result: number };
@@ -519,6 +594,7 @@ export type Commands = {
 };
 
 export type Events = {
+  vehicle: VehicleSummary;
   frame: FrameInfo;
   summary: Summary;
   autosaved: CraftInfo;

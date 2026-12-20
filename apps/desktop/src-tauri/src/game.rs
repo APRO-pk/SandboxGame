@@ -650,6 +650,66 @@ pub fn circularise_m_s(f: &Flight) -> Option<f64> {
     Some(v_circ - v_at)
 }
 
+/// Share of each part's strength in use, from the last step's compression
+/// and bending (the same sum the break check uses): 1 is the limit.
+#[must_use]
+pub fn stress(f: &Flight) -> Vec<f64> {
+    let loads = f.station_loads();
+    f.vehicle
+        .bodies
+        .iter()
+        .zip(loads)
+        .map(|(b, (comp, bend))| {
+            comp.max(0.0) / b.axial_strength_n.max(1.0) + bend.abs() / b.bend_strength_nm.max(1.0)
+        })
+        .collect()
+}
+
+/// The temperature each part's skin would settle at in the air flow now,
+/// as a share of `HEAT_LIMIT_K` (bare aluminium starts to weaken there):
+/// stagnation heating (Sutton-Graves) at the nose, falling off down the body.
+#[must_use]
+pub fn heat(f: &Flight) -> Vec<f64> {
+    use sandbox_vehicles::heating;
+    let altitude = f.position.length() - sandbox_core::rocket::EARTH_RADIUS_M;
+    let speed = f.velocity.length();
+    let bodies = &f.vehicle.bodies;
+    let attached: Vec<&sandbox_core::vehicle::Body> = bodies
+        .iter()
+        .zip(&f.attached)
+        .filter(|(_, a)| **a)
+        .map(|(b, _)| b)
+        .collect();
+    let nose = attached
+        .iter()
+        .map(|b| b.position_m[1] + b.length_m * 0.5)
+        .fold(f64::MIN, f64::max);
+    let nose_r = attached
+        .iter()
+        .max_by(|a, b| a.position_m[1].total_cmp(&b.position_m[1]))
+        .map_or(1.0, |b| b.radius_m.max(0.1));
+    let flux = if altitude < 120_000.0 {
+        heating::stagnation_w_m2(altitude.max(0.0), speed, nose_r)
+    } else {
+        0.0
+    };
+    bodies
+        .iter()
+        .map(|b| {
+            let from_nose = (nose - (b.position_m[1] + b.length_m * 0.5)).max(0.0);
+            let q = flux * heating::share_back(from_nose, nose_r);
+            if q <= 0.0 {
+                0.0
+            } else {
+                heating::equilibrium_k(q, 0.8) / HEAT_LIMIT_K
+            }
+        })
+        .collect()
+}
+
+/// Where the heat overlay reads 1.
+pub const HEAT_LIMIT_K: f64 = 500.0;
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -737,6 +797,31 @@ mod tests {
         );
         assert!(builder_state(&d, &[]).error.is_some());
         assert!(stats(&d).is_none());
+    }
+
+    #[test]
+    fn the_overlays_show_load_and_heat_on_the_way_up() {
+        let d = Design::template("kerosene_orbiter", &tables()).expect("t");
+        let a = d.assembly.expect("assembles");
+        let mut s = Session::new(a.vehicle, 7);
+        s.pilot = Pilot::ToOrbit;
+        let manual = sandbox_core::rocket::Input::default();
+        let (mut top_stress, mut top_heat, mut q_max) = (0.0_f64, 0.0_f64, 0.0_f64);
+        for _ in 0..60 * 150 {
+            s.frame(manual);
+            let q = s.flight.readout.dynamic_pressure_pa;
+            q_max = q_max.max(q);
+            top_stress = top_stress.max(stress(&s.flight).into_iter().fold(0.0, f64::max));
+            top_heat = top_heat.max(heat(&s.flight).into_iter().fold(0.0, f64::max));
+        }
+        assert!(q_max > 10_000.0, "max-q {q_max}");
+        // It flies to orbit, so no part reaches its limit, but the load shows.
+        assert!((0.05..1.0).contains(&top_stress), "stress {top_stress}");
+        // Air at 2 km/s and 50 km heats the nose well above room temperature.
+        assert!(top_heat > 0.7, "heat {top_heat}");
+        let n = s.flight.vehicle.bodies.len();
+        assert_eq!(stress(&s.flight).len(), n);
+        assert_eq!(heat(&s.flight).len(), n);
     }
 
     #[test]

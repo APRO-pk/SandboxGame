@@ -118,6 +118,62 @@ impl Library {
     ///
     /// # Errors
     /// A bad name, an invalid craft, or a failed write.
+    /// Saves a group of stack rows under `name` to insert into other crafts.
+    ///
+    /// # Errors
+    /// A bad name, more than 64 rows, or a disk error.
+    pub fn save_group(&self, name: &str, rows: &[crate::ipc::StackRow]) -> Result<(), FileError> {
+        if !valid_name(name) {
+            return Err(FileError::BadName);
+        }
+        if rows.is_empty() || rows.len() > 64 {
+            return Err(FileError::Io("a group holds 1 to 64 parts".into()));
+        }
+        let bytes = serde_json::to_vec_pretty(rows).map_err(|e| FileError::Io(e.to_string()))?;
+        Self::write_atomic(
+            &self.dir("subassemblies")?.join(format!("{name}.json")),
+            &bytes,
+        )
+    }
+
+    /// Every saved group, by name.
+    ///
+    /// # Errors
+    /// A disk error.
+    pub fn list_groups(&self) -> Result<Vec<crate::ipc::Subassembly>, FileError> {
+        let mut out = Vec::new();
+        for e in std::fs::read_dir(self.dir("subassemblies")?)? {
+            let p = e?.path();
+            let Some(name) = p.file_stem().and_then(|s| s.to_str()).map(str::to_string) else {
+                continue;
+            };
+            if p.extension().and_then(|x| x.to_str()) != Some("json") || !valid_name(&name) {
+                continue;
+            }
+            let Ok(bytes) = std::fs::read(&p) else {
+                continue;
+            };
+            if let Ok(rows) = serde_json::from_slice::<Vec<crate::ipc::StackRow>>(&bytes) {
+                out.push(crate::ipc::Subassembly { name, rows });
+            }
+        }
+        out.sort_by_key(|g| g.name.to_lowercase());
+        Ok(out)
+    }
+
+    /// Deletes a saved group.
+    ///
+    /// # Errors
+    /// A bad name or a disk error.
+    pub fn delete_group(&self, name: &str) -> Result<(), FileError> {
+        if !valid_name(name) {
+            return Err(FileError::BadName);
+        }
+        std::fs::remove_file(self.dir("subassemblies")?.join(format!("{name}.json")))
+            .map_err(|_| FileError::NotFound)?;
+        Ok(())
+    }
+
     pub fn save_craft(&self, name: &str, craft: &CraftFile) -> Result<(), FileError> {
         let path = self.craft_path(name)?;
         craft.check().map_err(|e| FileError::Craft(e.to_string()))?;
@@ -229,6 +285,33 @@ mod tests {
         for good in ["Rocket", "my rocket 2", "orbit-try_3", "راکٹ"] {
             assert!(valid_name(good), "{good:?} should be allowed");
         }
+    }
+
+    #[test]
+    fn groups_save_list_and_delete() {
+        let dir = tempfile::tempdir().expect("tmp");
+        let lib = Library::open(dir.path()).expect("lib");
+        let row = crate::ipc::StackRow {
+            id: "tank_short".into(),
+            name: String::new(),
+            material: "aluminium".into(),
+            propellant: None,
+            fill: 1.0,
+            fins: 3,
+            is_tank: true,
+            is_engine: false,
+        };
+        lib.save_group("Lower stage", &[row.clone(), row])
+            .expect("save");
+        assert!(lib.save_group("../x", &[]).is_err());
+        let g = lib.list_groups().expect("list");
+        assert_eq!(g.len(), 1);
+        assert_eq!(
+            (g[0].name.as_str(), g[0].rows.len(), g[0].rows[0].fins),
+            ("Lower stage", 2, 3)
+        );
+        lib.delete_group("Lower stage").expect("delete");
+        assert!(lib.list_groups().expect("list").is_empty());
     }
 
     #[test]

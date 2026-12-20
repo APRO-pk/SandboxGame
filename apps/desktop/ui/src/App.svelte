@@ -48,6 +48,7 @@
   import LabPanel from './lab/LabPanel.svelte';
   import PropellantPanel from './lab/PropellantPanel.svelte';
   import WorkPanel from './lab/WorkPanel.svelte';
+  import VehiclesScreen from './vehicles/VehiclesScreen.svelte';
   import { captionsBetween, type Moment } from './class/captions';
   import {
     call,
@@ -63,6 +64,8 @@
     type ReplayInfo,
     type PartInfo,
     type Screen,
+    type Subassembly,
+    type Overlay,
     type StackRow,
     type Summary,
     type View,
@@ -174,6 +177,36 @@
     const at = rowIndex === null ? r.length : rowIndex + 1;
     r.splice(at, 0, { id, name: '', material: 'aluminium', propellant: null, fill: 1, fins: 0, is_tank: false, is_engine: false });
     void setStack(r, at);
+  }
+
+  // ---- Subassemblies: saved groups of rows ----
+  let groups = $state<Subassembly[]>([]);
+  let groupName = $state('');
+  async function loadGroups() {
+    try { groups = (await call('subassemblies')) ?? []; } catch { groups = []; }
+  }
+  async function saveGroup() {
+    if (rowIndex === null) return;
+    try {
+      groups = (await call('subassembly_save', { name: groupName.trim(), rows: rows().slice(0, rowIndex + 1) })) ?? groups;
+      groupName = '';
+    } catch (e) {
+      message = said(e);
+    }
+  }
+  function insertGroup(g: Subassembly) {
+    const r = rows();
+    const at = rowIndex === null ? r.length : rowIndex + 1;
+    r.splice(at, 0, ...g.rows.map((x) => ({ ...x })));
+    void setStack(r, at + g.rows.length - 1);
+  }
+  async function deleteGroup(name: string) {
+    try { groups = (await call('subassembly_delete', { name })) ?? groups; } catch (e) { message = said(e); }
+  }
+  let overlay = $state<Overlay>('off');
+  function setOverlay(o: Overlay) {
+    overlay = overlay === o ? 'off' : o;
+    void call('set_overlay', { overlay });
   }
 
   function removeRow(i: number) {
@@ -599,6 +632,7 @@
         <Tooltip text={t('top.lab_tip')}>
           <Button pressed={inLab} onclick={openLab}>{t('top.lab')}</Button>
         </Tooltip>
+        <Button pressed={screen === 'vehicles'} onclick={() => show('vehicles')}>Vehicles</Button>
         <Tooltip text={t('top.blur_tip')}>
           <Button pressed={blur} onclick={() => { blur = !blur; void call('set_blur', { on: blur }); }}>{t('top.blur')}</Button>
         </Tooltip>
@@ -623,12 +657,24 @@
         </Tooltip>
         <Button pressed={panel === 'settings'} onclick={() => (panel = panel === 'settings' ? 'none' : 'settings')}>{t('top.settings')}</Button>
         {#if flying}
+          <Tooltip text="Colour each part by the share of its strength in use">
+            <Button pressed={overlay === 'stress'} onclick={() => setOverlay('stress')}>Stress</Button>
+          </Tooltip>
+          <Tooltip text="Colour each part by how hot the air flow makes it">
+            <Button pressed={overlay === 'heat'} onclick={() => setOverlay('heat')}>Heat</Button>
+          </Tooltip>
           <Tooltip text={t('top.forces_tip')}>
             <Button pressed={forces} onclick={() => { forces = !forces; void call('set_arrows', { on: forces }); }}>{t('top.forces')}</Button>
           </Tooltip>
         {/if}
       </Toolbar>
     </Panel>
+    {#if flying && overlay !== 'off'}
+      <div class="legend" role="note">
+        <span>{overlay === 'stress' ? 'Share of strength in use' : 'Skin temperature, share of 500 K'}</span>
+        <span class="ramp"></span><span>0</span><span>½</span><span>limit</span>
+      </div>
+    {/if}
   </div>
 
   {#if screen === 'build' && build}
@@ -677,6 +723,19 @@
           <Button primary disabled={!!build.error} onclick={launch}>{t('build.launch')}</Button>
           <Button disabled={!!build.error} onclick={save}>{t('common.save')}</Button>
         </div>
+        <details class="groups" ontoggle={(e) => { if ((e.target as HTMLDetailsElement).open) void loadGroups(); }}>
+          <summary>Groups of parts</summary>
+          <p class="hint">Pick a row, then save it and every row below it as a group to put into other crafts.</p>
+          <label class="field"><span>Group name</span><input bind:value={groupName} maxlength="64" placeholder="Lower stage" /></label>
+          <Button small disabled={rowIndex === null || !groupName.trim()} onclick={saveGroup}>Save as a group</Button>
+          <ul>
+            {#each groups as g (g.name)}
+              <li><span>{g.name} · {g.rows.length} parts</span>
+                <Button small onclick={() => insertGroup(g)}>Insert</Button>
+                <button aria-label="Delete the group {g.name}" onclick={() => deleteGroup(g.name)}>✕</button></li>
+            {:else}<li class="hint">No groups yet.</li>{/each}
+          </ul>
+        </details>
       </Panel>
 
       {#if row && rowIndex !== null}
@@ -978,6 +1037,10 @@
     />
   {:else if panel === 'settings'}
     <div class="settings"><Settings settings={access} onchange={setAccess} onclose={() => (panel = 'none')} /></div>
+  {/if}
+
+  {#if screen === 'vehicles'}
+    <div class="vehicles-screen"><VehiclesScreen onerror={(m) => (message = m)} /></div>
   {/if}
 
   {#if inLab}
@@ -1338,4 +1401,20 @@
     outline: 2px solid var(--glass-focus);
     outline-offset: 2px;
   }
+  .vehicles-screen {
+    position: absolute;
+    top: 96px;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    overflow: auto;
+  }
+  .groups { margin-top: 10px; }
+  .groups summary { cursor: pointer; color: var(--text-secondary); }
+  .groups ul { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 4px; }
+  .groups li { display: flex; gap: 6px; align-items: center; font-size: 13px; }
+  .groups li span { flex: 1; }
+  .groups button[aria-label] { background: none; border: 0; color: var(--text-secondary); cursor: pointer; }
+  .legend { pointer-events: none; margin-top: 6px; display: inline-flex; gap: 8px; align-items: center; font-size: 12px; color: var(--text-secondary); background: var(--glass-panel); padding: 4px 10px; border-radius: 8px; }
+  .legend .ramp { width: 120px; height: 8px; background: linear-gradient(90deg, var(--accent-bluish-green), var(--accent-yellow) 50%, var(--accent-orange) 80%, var(--status-critical)); }
 </style>
