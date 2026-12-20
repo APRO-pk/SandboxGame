@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-career-end"
+description = "Enables the career_end command without any pre-configured scope."
+commands.allow = ["career_end"]
+
+[[permission]]
+identifier = "deny-career-end"
+description = "Denies the career_end command without any pre-configured scope."
+commands.deny = ["career_end"]

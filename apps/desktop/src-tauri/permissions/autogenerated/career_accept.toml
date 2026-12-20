@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-career-accept"
+description = "Enables the career_accept command without any pre-configured scope."
+commands.allow = ["career_accept"]
+
+[[permission]]
+identifier = "deny-career-accept"
+description = "Denies the career_accept command without any pre-configured scope."
+commands.deny = ["career_accept"]

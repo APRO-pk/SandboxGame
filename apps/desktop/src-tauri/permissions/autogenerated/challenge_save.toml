@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-challenge-save"
+description = "Enables the challenge_save command without any pre-configured scope."
+commands.allow = ["challenge_save"]
+
+[[permission]]
+identifier = "deny-challenge-save"
+description = "Denies the challenge_save command without any pre-configured scope."
+commands.deny = ["challenge_save"]

@@ -126,7 +126,7 @@ series: string, points: number, };
 
 export type SeriesData = { series: string, points: Array<[number, number]>, };
 
-export type Screen = "build" | "flight" | "map" | "lab" | "vehicles" | "worlds";
+export type Screen = "build" | "flight" | "map" | "lab" | "vehicles" | "worlds" | "game";
 
 export type SetScreen = { screen: Screen, };
 
@@ -570,6 +570,79 @@ trail: Array<[number, number]>, dock: DockView | null, air: AirView | null, rove
  */
 profile: Array<[number, number]>, };
 
+export type Unlock = { 
+/**
+ * page or badge.
+ */
+kind: string, title: string, };
+
+export type IdeaView = { id: string, title: string, topic: string, level: number, brief: string, 
+/**
+ * The idea in the goal editor's form, ready to change.
+ */
+form: MissionForm, };
+
+export type ChallengeRow = { name: string, form: MissionForm, };
+
+export type SaveChallenge = { name: string, form: MissionForm, };
+
+export type ContractView = { idea: string, title: string, level: number, brief: string, 
+/**
+ * The reward, written out in credits.
+ */
+reward: string, reputation: number, };
+
+export type CareerView = { agency: string, 
+/**
+ * Funds, written out in credits.
+ */
+funds: string, reputation: number, level: number, launches: number, completed: number, active: ContractView | null, offers: Array<ContractView>, 
+/**
+ * Too little money left to launch anything.
+ */
+bankrupt: boolean, 
+/**
+ * What the career last did, in words.
+ */
+last: string | null, };
+
+export type PageView = { id: string, title: string, topic: string, 
+/**
+ * Empty while the page is locked.
+ */
+body: string, formula: string, unlocked: boolean, 
+/**
+ * How to unlock it, in words.
+ */
+how: string, };
+
+export type BadgeView = { id: string, title: string, description: string, progress: number, times: number, earned: boolean, };
+
+export type CodexView = { pages: Array<PageView>, badges: Array<BadgeView>, };
+
+export type ProgramBlock = { 
+/**
+ * throttle, pitch, pitch_over_height, stage, wait, wait_until or end.
+ */
+kind: string, a: number, b: number, c: number, d: number, 
+/**
+ * For wait_until: time, altitude_km, speed_m_s, vertical_speed_m_s,
+ * apoapsis_km, periapsis_km or thrust_kn.
+ */
+sensor: string, 
+/**
+ * above or below.
+ */
+compare: string, };
+
+export type ProgramView = { blocks: Array<ProgramBlock>, running: boolean, finished: boolean, };
+
+export type GameState = { ideas: Array<IdeaView>, challenges: Array<ChallengeRow>, career: CareerView | null, codex: CodexView, program: ProgramView, 
+/**
+ * The title of the player's own or career mission being flown.
+ */
+active: string | null, };
+
 export const SUMMARY_HZ = 20;
 
 export type Commands = {
@@ -643,9 +716,22 @@ export type Commands = {
   view_run: { args: ServerId; result: ReplayInfo };
   export_csv: { args: ServerId; result: Written };
   export_pack: { args: ServerId; result: Written };
+  game_state: { args: null; result: GameState };
+  play_challenge: { args: MissionForm; result: GameState };
+  challenge_save: { args: SaveChallenge; result: GameState };
+  challenge_delete: { args: NameArg; result: GameState };
+  career_start: { args: NameArg; result: GameState };
+  career_accept: { args: NameArg; result: GameState };
+  career_abandon: { args: null; result: GameState };
+  career_end: { args: null; result: GameState };
+  program_set: { args: ProgramView; result: GameState };
+  program_run: { args: null; result: GameState };
+  program_stop: { args: null; result: GameState };
+  unlocks: { args: null; result: Unlock[] };
 };
 
 export type Events = {
+  unlocked: Unlock[];
   vehicle: VehicleSummary;
   frame: FrameInfo;
   summary: Summary;

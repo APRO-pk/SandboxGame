@@ -1,0 +1,19 @@
+[package]
+name = "sandbox-game"
+description = "Goals, the idea bank, career and contracts, the codex and badges, and block programs. Simulation crate: no UI, file or network I/O."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+sandbox-core.workspace = true
+sandbox-formats.workspace = true
+serde = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

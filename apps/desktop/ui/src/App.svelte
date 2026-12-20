@@ -50,6 +50,7 @@
   import WorkPanel from './lab/WorkPanel.svelte';
   import VehiclesScreen from './vehicles/VehiclesScreen.svelte';
   import WorldsScreen from './worlds/WorldsScreen.svelte';
+  import GameScreen from './game/GameScreen.svelte';
   import { captionsBetween, type Moment } from './class/captions';
   import {
     call,
@@ -412,6 +413,19 @@
     started = true;
   }
 
+  async function playedChallenge() {
+    try {
+      await refreshBuilder();
+      cls = await call('class_state');
+      screen = 'build';
+      summary = null;
+      handed = null;
+      started = true;
+    } catch (e) {
+      message = String(e);
+    }
+  }
+
   async function resumed() {
     panel = 'none';
     started = true;
@@ -476,6 +490,7 @@
       }),
       on('autosaved', () => (message = t('build.autosaved'))),
       on('class_changed', (c) => (cls = c)),
+      on('unlocked', (u) => { if (u.length) message = u.map((x) => `New ${x.kind === 'badge' ? 'badge' : 'codex page'}: ${x.title}`).join(' · '); }),
     ];
     void refreshBuilder();
     void refreshClass();
@@ -635,6 +650,7 @@
         </Tooltip>
         <Button pressed={screen === 'vehicles'} onclick={() => show('vehicles')}>Vehicles</Button>
         <Button pressed={screen === 'worlds'} onclick={() => show('worlds')}>Worlds</Button>
+        <Button pressed={screen === 'game'} onclick={() => show('game')}>Game</Button>
         <Tooltip text={t('top.blur_tip')}>
           <Button pressed={blur} onclick={() => { blur = !blur; void call('set_blur', { on: blur }); }}>{t('top.blur')}</Button>
         </Tooltip>
@@ -1041,6 +1057,9 @@
     <div class="settings"><Settings settings={access} onchange={setAccess} onclose={() => (panel = 'none')} /></div>
   {/if}
 
+  {#if screen === 'game'}
+    <div class="vehicles-screen"><GameScreen onerror={(m) => (message = m)} onplay={playedChallenge} onrun={() => (screen = 'flight')} /></div>
+  {/if}
   {#if screen === 'worlds'}
     <div class="vehicles-screen"><WorldsScreen onerror={(m) => (message = m)} /></div>
   {/if}

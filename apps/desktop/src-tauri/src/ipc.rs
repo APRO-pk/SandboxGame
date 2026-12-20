@@ -271,6 +271,7 @@ pub enum Screen {
     Lab,
     Vehicles,
     Worlds,
+    Game,
 }
 
 /// The laws for free play and the rules workbench.
@@ -1259,7 +1260,145 @@ pub struct ReplayInfo {
 /// Every command, its argument (sent as `{ args }`) and its result. The
 /// handler list in `lib.rs` must match; a test checks the names.
 #[cfg_attr(not(test), allow(dead_code))]
-pub const COMMANDS: [(&str, &str, &str); 70] = [
+/// A codex page or badge just unlocked.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct Unlock {
+    /// page or badge.
+    pub kind: String,
+    pub title: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct IdeaView {
+    pub id: String,
+    pub title: String,
+    pub topic: String,
+    pub level: u8,
+    pub brief: String,
+    /// The idea in the goal editor's form, ready to change.
+    pub form: MissionForm,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct ChallengeRow {
+    pub name: String,
+    pub form: MissionForm,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct SaveChallenge {
+    pub name: String,
+    pub form: MissionForm,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct ContractView {
+    pub idea: String,
+    pub title: String,
+    pub level: u8,
+    pub brief: String,
+    /// The reward, written out in credits.
+    pub reward: String,
+    pub reputation: u32,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct CareerView {
+    pub agency: String,
+    /// Funds, written out in credits.
+    pub funds: String,
+    pub reputation: u32,
+    pub level: u8,
+    pub launches: u32,
+    pub completed: u32,
+    pub active: Option<ContractView>,
+    pub offers: Vec<ContractView>,
+    /// Too little money left to launch anything.
+    pub bankrupt: bool,
+    /// What the career last did, in words.
+    pub last: Option<String>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct PageView {
+    pub id: String,
+    pub title: String,
+    pub topic: String,
+    /// Empty while the page is locked.
+    pub body: String,
+    pub formula: String,
+    pub unlocked: bool,
+    /// How to unlock it, in words.
+    pub how: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct BadgeView {
+    pub id: String,
+    pub title: String,
+    pub description: String,
+    pub progress: u32,
+    pub times: u32,
+    pub earned: bool,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct CodexView {
+    pub pages: Vec<PageView>,
+    pub badges: Vec<BadgeView>,
+}
+
+/// One block in the program editor. `a` to `d` are the block's numbers in
+/// order: throttle %, pitch degrees, wait seconds, or for
+/// pitch_over_height from km, to km, from degrees, to degrees.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct ProgramBlock {
+    /// throttle, pitch, pitch_over_height, stage, wait, wait_until or end.
+    pub kind: String,
+    pub a: f64,
+    pub b: f64,
+    pub c: f64,
+    pub d: f64,
+    /// For wait_until: time, altitude_km, speed_m_s, vertical_speed_m_s,
+    /// apoapsis_km, periapsis_km or thrust_kn.
+    pub sensor: String,
+    /// above or below.
+    pub compare: String,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct ProgramView {
+    pub blocks: Vec<ProgramBlock>,
+    #[serde(default)]
+    pub running: bool,
+    #[serde(default)]
+    pub finished: bool,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct GameState {
+    pub ideas: Vec<IdeaView>,
+    pub challenges: Vec<ChallengeRow>,
+    pub career: Option<CareerView>,
+    pub codex: CodexView,
+    pub program: ProgramView,
+    /// The title of the player's own or career mission being flown.
+    pub active: Option<String>,
+}
+
+pub const COMMANDS: [(&str, &str, &str); 82] = [
     ("sim_step_seconds", "null", "number"),
     ("set_panels", "SetPanels", "null"),
     ("set_blur", "Toggle", "null"),
@@ -1330,11 +1469,24 @@ pub const COMMANDS: [(&str, &str, &str); 70] = [
     ("view_run", "ServerId", "ReplayInfo"),
     ("export_csv", "ServerId", "Written"),
     ("export_pack", "ServerId", "Written"),
+    ("game_state", "null", "GameState"),
+    ("play_challenge", "MissionForm", "GameState"),
+    ("challenge_save", "SaveChallenge", "GameState"),
+    ("challenge_delete", "NameArg", "GameState"),
+    ("career_start", "NameArg", "GameState"),
+    ("career_accept", "NameArg", "GameState"),
+    ("career_abandon", "null", "GameState"),
+    ("career_end", "null", "GameState"),
+    ("program_set", "ProgramView", "GameState"),
+    ("program_run", "null", "GameState"),
+    ("program_stop", "null", "GameState"),
+    ("unlocks", "null", "Unlock[]"),
 ];
 
 /// The events the app sends and their payloads.
 #[cfg_attr(not(test), allow(dead_code))]
-pub const EVENTS: [(&str, &str); 7] = [
+pub const EVENTS: [(&str, &str); 8] = [
+    ("unlocked", "Unlock[]"),
     ("vehicle", "VehicleSummary"),
     ("frame", "FrameInfo"),
     ("summary", "Summary"),
@@ -1451,6 +1603,18 @@ mod tests {
             AirView::decl(),
             RoverView::decl(),
             VehicleSummary::decl(),
+            Unlock::decl(),
+            IdeaView::decl(),
+            ChallengeRow::decl(),
+            SaveChallenge::decl(),
+            ContractView::decl(),
+            CareerView::decl(),
+            PageView::decl(),
+            BadgeView::decl(),
+            CodexView::decl(),
+            ProgramBlock::decl(),
+            ProgramView::decl(),
+            GameState::decl(),
         ];
         let mut out = String::from(
             "// Generated from apps/desktop/src-tauri/src/ipc.rs. Do not edit:\n\

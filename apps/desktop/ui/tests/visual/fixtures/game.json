@@ -1,0 +1,1073 @@
+{
+  "ideas": [
+    {
+      "id": "hop_10",
+      "title": "Ten-kilometre hop",
+      "topic": "forces",
+      "level": 1,
+      "brief": "Get any rocket 10 km up.",
+      "form": {
+        "title": "Ten-kilometre hop",
+        "brief": "Get any rocket 10 km up.",
+        "goal": "reach_altitude",
+        "altitude_km": 10.0,
+        "tolerance_km": 20.0,
+        "speed_m_s": 2000.0,
+        "payload_kg": 500.0,
+        "judge": "pass_fail",
+        "seconds": 600.0,
+        "allowed_parts": [],
+        "allowed_propellants": [],
+        "mass_limit_t": null,
+        "budget": null,
+        "gravity": 1.0,
+        "air": 1.0,
+        "deadline": null,
+        "hints": [
+          "Thrust must beat weight to leave the pad.",
+          "Check the thrust-to-weight number in the builder: it must be over 1.",
+          "One tank and one booster engine is enough."
+        ],
+        "autopilot": true
+      }
+    },
+    {
+      "id": "edge_of_space",
+      "title": "Edge of space",
+      "topic": "forces",
+      "level": 1,
+      "brief": "Cross the Kármán line, 100 km up, where space begins.",
+      "form": {
+        "title": "Edge of space",
+        "brief": "Cross the Kármán line, 100 km up, where space begins.",
+        "goal": "reach_altitude",
+        "altitude_km": 100.0,
+        "tolerance_km": 20.0,
+        "speed_m_s": 2000.0,
+        "payload_kg": 500.0,
+        "judge": "pass_fail",
+        "seconds": 600.0,
+        "allowed_parts": [],
+        "allowed_propellants": [],
+        "mass_limit_t": null,
+        "budget": null,
+        "gravity": 1.0,
+        "air": 1.0,
+        "deadline": null,
+        "hints": [
+          "Air slows you most low down: climb straight up first.",
+          "More propellant means more mass to lift too.",
+          "A second stage drops the empty tank's weight."
+        ],
+        "autopilot": true
+      }
+    },
+    {
+      "id": "sound_barrier",
+      "title": "Break the sound barrier",
+      "topic": "forces",
+      "level": 1,
+      "brief": "Fly faster than sound: 343 m/s at sea level.",
+      "form": {
+        "title": "Break the sound barrier",
+        "brief": "Fly faster than sound: 343 m/s at sea level.",
+        "goal": "reach_speed",
+        "altitude_km": 300.0,
+        "tolerance_km": 20.0,
+        "speed_m_s": 343.0,
+        "payload_kg": 500.0,
+        "judge": "pass_fail",
+        "seconds": 600.0,
+        "allowed_parts": [],
+        "allowed_propellants": [],
+        "mass_limit_t": null,
+        "budget": null,
+        "gravity": 1.0,
+        "air": 1.0,
+        "deadline": null,
+        "hints": [
+          "Speed comes from thrust minus drag and weight.",
+          "A nose cone cuts the drag.",
+          "Keep the engine burning: you'll pass Mach 1 low down."
+        ],
+        "autopilot": false
+      }
+    },
+    {
+      "id": "light_hop",
+      "title": "Lightest to 50 km",
+      "topic": "design",
+      "level": 2,
+      "brief": "Reach 50 km with the lightest rocket you can.",
+      "form": {
+        "title": "Lightest to 50 km",
+        "brief": "Reach 50 km with the lightest rocket you can.",
+        "goal": "reach_altitude",
+        "altitude_km": 50.0,
+        "tolerance_km": 20.0,
+        "speed_m_s": 2000.0,
+        "payload_kg": 500.0,
+        "judge": "least_mass",
+        "seconds": 600.0,
+        "allowed_parts": [],
+        "allowed_propellants": [],
+        "mass_limit_t": null,
+        "budget": null,
+        "gravity": 1.0,
+        "air": 1.0,
+        "deadline": null,
+        "hints": [
+          "Every kilogram on the pad must be lifted.",
+          "Fill tanks only as much as you need.",
+          "A small engine on a short tank can do it."
+        ],
+        "autopilot": true
+      }
+    },
+    {
+      "id": "few_parts",
+      "title": "Fewest parts to space",
+      "topic": "design",
+      "level": 2,
+      "brief": "Reach 100 km with as few parts as possible.",
+      "form": {
+        "title": "Fewest parts to space",
+        "brief": "Reach 100 km with as few parts as possible.",
+        "goal": "reach_altitude",
+        "altitude_km": 100.0,
+        "tolerance_km": 20.0,
+        "speed_m_s": 2000.0,
+        "payload_kg": 500.0,
+        "judge": "fewest_parts",
+        "seconds": 600.0,
+        "allowed_parts": [],
+        "allowed_propellants": [],
+        "mass_limit_t": null,
+        "budget": null,
+        "gravity": 1.0,
+        "air": 1.0,
+        "deadline": null,
+        "hints": [
+          "Fins and nose cones help but count as parts.",
+          "Bigger tanks mean fewer tanks.",
+          "Try one long tank on one booster."
+        ],
+        "autopilot": true
+      }
+    },
+    {
+      "id": "quick_climb",
+      "title": "Fast climb",
+      "topic": "forces",
+      "level": 2,
+      "brief": "Reach 30 km within 60 seconds.",
+      "form": {
+        "title": "Fast climb",
+        "brief": "Reach 30 km within 60 seconds.",
+        "goal": "reach_altitude",
+        "altitude_km": 30.0,
+        "tolerance_km": 20.0,
+        "speed_m_s": 2000.0,
+        "payload_kg": 500.0,
+        "judge": "within_time",
+        "seconds": 60.0,
+        "allowed_parts": [],
+        "allowed_propellants": [],
+        "mass_limit_t": null,
+        "budget": null,
+        "gravity": 1.0,
+        "air": 1.0,
+        "deadline": null,
+        "hints": [
+          "Acceleration is net force over mass.",
+          "A high thrust-to-weight ratio climbs faster.",
+          "Too fast low down means huge drag: find the balance."
+        ],
+        "autopilot": false
+      }
+    },
+    {
+      "id": "first_orbit",
+      "title": "First orbit",
+      "topic": "orbits",
+      "level": 2,
+      "brief": "Reach a stable orbit 300 km up.",
+      "form": {
+        "title": "First orbit",
+        "brief": "Reach a stable orbit 300 km up.",
+        "goal": "reach_orbit",
+        "altitude_km": 300.0,
+        "tolerance_km": 20.0,
+        "speed_m_s": 2000.0,
+        "payload_kg": 500.0,
+        "judge": "pass_fail",
+        "seconds": 600.0,
+        "allowed_parts": [],
+        "allowed_propellants": [],
+        "mass_limit_t": 80.0,
+        "budget": null,
+        "gravity": 1.0,
+        "air": 1.0,
+        "deadline": null,
+        "hints": [
+          "An orbit is falling around Earth fast enough to keep missing it.",
+          "Turn east as you climb: orbit needs about 7.7 km/s sideways.",
+          "Raise the high point to 300 km, coast, then burn sideways at the top."
+        ],
+        "autopilot": true
+      }
+    },
+    {
+      "id": "low_orbit_light",
+      "title": "Light orbiter",
+      "topic": "orbits",
+      "level": 3,
+      "brief": "Reach a 250 km orbit with the lightest rocket.",
+      "form": {
+        "title": "Light orbiter",
+        "brief": "Reach a 250 km orbit with the lightest rocket.",
+        "goal": "reach_orbit",
+        "altitude_km": 250.0,
+        "tolerance_km": 30.0,
+        "speed_m_s": 2000.0,
+        "payload_kg": 500.0,
+        "judge": "least_mass",
+        "seconds": 600.0,
+        "allowed_parts": [],
+        "allowed_propellants": [],
+        "mass_limit_t": null,
+        "budget": null,
+        "gravity": 1.0,
+        "air": 1.0,
+        "deadline": null,
+        "hints": [
+          "Staging is the key to orbit.",
+          "The upper stage should be small and efficient.",
+          "Hydrogen engines give more push per kilogram of fuel."
+        ],
+        "autopilot": true
+      }
+    },
+    {
+      "id": "hand_orbit",
+      "title": "Orbit by hand",
+      "topic": "orbits",
+      "level": 3,
+      "brief": "Reach orbit with no autopilot.",
+      "form": {
+        "title": "Orbit by hand",
+        "brief": "Reach orbit with no autopilot.",
+        "goal": "reach_orbit",
+        "altitude_km": 300.0,
+        "tolerance_km": 50.0,
+        "speed_m_s": 2000.0,
+        "payload_kg": 500.0,
+        "judge": "pass_fail",
+        "seconds": 600.0,
+        "allowed_parts": [],
+        "allowed_propellants": [],
+        "mass_limit_t": null,
+        "budget": null,
+        "gravity": 1.0,
+        "air": 1.0,
+        "deadline": null,
+        "hints": [
+          "Start turning east at about 1 km up.",
+          "Lie almost flat by 40 km.",
+          "Watch the high point: cut the engine at 300 km and coast."
+        ],
+        "autopilot": false
+      }
+    },
+    {
+      "id": "satellite_drop",
+      "title": "Deliver a satellite",
+      "topic": "orbits",
+      "level": 3,
+      "brief": "Carry a 500 kg payload to a 400 km orbit.",
+      "form": {
+        "title": "Deliver a satellite",
+        "brief": "Carry a 500 kg payload to a 400 km orbit.",
+        "goal": "carry_payload",
+        "altitude_km": 400.0,
+        "tolerance_km": 40.0,
+        "speed_m_s": 2000.0,
+        "payload_kg": 500.0,
+        "judge": "pass_fail",
+        "seconds": 600.0,
+        "allowed_parts": [],
+        "allowed_propellants": [],
+        "mass_limit_t": null,
+        "budget": null,
+        "gravity": 1.0,
+        "air": 1.0,
+        "deadline": null,
+        "hints": [
+          "The payload is dead weight until orbit.",
+          "You need more fuel than for an empty orbit.",
+          "Put the probe core on top of the upper stage."
+        ],
+        "autopilot": true
+      }
+    },
+    {
+      "id": "budget_space",
+      "title": "Space on a budget",
+      "topic": "design",
+      "level": 2,
+      "brief": "Reach 100 km for under 200 000 credits.",
+      "form": {
+        "title": "Space on a budget",
+        "brief": "Reach 100 km for under 200 000 credits.",
+        "goal": "reach_altitude",
+        "altitude_km": 100.0,
+        "tolerance_km": 20.0,
+        "speed_m_s": 2000.0,
+        "payload_kg": 500.0,
+        "judge": "pass_fail",
+        "seconds": 600.0,
+        "allowed_parts": [],
+        "allowed_propellants": [],
+        "mass_limit_t": null,
+        "budget": 200000.0,
+        "gravity": 1.0,
+        "air": 1.0,
+        "deadline": null,
+        "hints": [
+          "The builder shows the cost of each part.",
+          "Aluminium is cheaper than titanium or carbon fibre.",
+          "Do you need all that fuel?"
+        ],
+        "autopilot": true
+      }
+    },
+    {
+      "id": "moon_gravity",
+      "title": "Low-gravity hop",
+      "topic": "worlds",
+      "level": 1,
+      "brief": "On a world with a sixth of Earth's gravity, reach 100 km.",
+      "form": {
+        "title": "Low-gravity hop",
+        "brief": "On a world with a sixth of Earth's gravity, reach 100 km.",
+        "goal": "reach_altitude",
+        "altitude_km": 100.0,
+        "tolerance_km": 20.0,
+        "speed_m_s": 2000.0,
+        "payload_kg": 500.0,
+        "judge": "least_mass",
+        "seconds": 600.0,
+        "allowed_parts": [],
+        "allowed_propellants": [],
+        "mass_limit_t": null,
+        "budget": null,
+        "gravity": 0.165,
+        "air": 1.0,
+        "deadline": null,
+        "hints": [
+          "Weight falls with gravity; mass does not.",
+          "A tiny engine is enough here.",
+          "Air still drags: the air is kept as Earth's."
+        ],
+        "autopilot": true
+      }
+    },
+    {
+      "id": "no_air",
+      "title": "No air at all",
+      "topic": "worlds",
+      "level": 2,
+      "brief": "Reach orbit on an Earth with no atmosphere.",
+      "form": {
+        "title": "No air at all",
+        "brief": "Reach orbit on an Earth with no atmosphere.",
+        "goal": "reach_orbit",
+        "altitude_km": 200.0,
+        "tolerance_km": 30.0,
+        "speed_m_s": 2000.0,
+        "payload_kg": 500.0,
+        "judge": "least_mass",
+        "seconds": 600.0,
+        "allowed_parts": [],
+        "allowed_propellants": [],
+        "mass_limit_t": null,
+        "budget": null,
+        "gravity": 1.0,
+        "air": 0.0001,
+        "deadline": null,
+        "hints": [
+          "No air means no drag and no heating.",
+          "You can turn east almost at once.",
+          "Compare it with real Earth in the rules workbench."
+        ],
+        "autopilot": true
+      }
+    },
+    {
+      "id": "thick_air",
+      "title": "Thick air",
+      "topic": "worlds",
+      "level": 2,
+      "brief": "Reach 50 km through air three times as dense.",
+      "form": {
+        "title": "Thick air",
+        "brief": "Reach 50 km through air three times as dense.",
+        "goal": "reach_altitude",
+        "altitude_km": 50.0,
+        "tolerance_km": 20.0,
+        "speed_m_s": 2000.0,
+        "payload_kg": 500.0,
+        "judge": "pass_fail",
+        "seconds": 600.0,
+        "allowed_parts": [],
+        "allowed_propellants": [],
+        "mass_limit_t": null,
+        "budget": null,
+        "gravity": 1.0,
+        "air": 3.0,
+        "deadline": null,
+        "hints": [
+          "Drag grows with air density.",
+          "Streamline the rocket: a nose cone matters more now.",
+          "Climb straight up through the thick air first."
+        ],
+        "autopilot": true
+      }
+    },
+    {
+      "id": "heavy_world",
+      "title": "Heavy world",
+      "topic": "worlds",
+      "level": 3,
+      "brief": "Reach 100 km with gravity 1.5 times Earth's.",
+      "form": {
+        "title": "Heavy world",
+        "brief": "Reach 100 km with gravity 1.5 times Earth's.",
+        "goal": "reach_altitude",
+        "altitude_km": 100.0,
+        "tolerance_km": 20.0,
+        "speed_m_s": 2000.0,
+        "payload_kg": 500.0,
+        "judge": "pass_fail",
+        "seconds": 600.0,
+        "allowed_parts": [],
+        "allowed_propellants": [],
+        "mass_limit_t": null,
+        "budget": null,
+        "gravity": 1.5,
+        "air": 1.0,
+        "deadline": null,
+        "hints": [
+          "Weight is 1.5 times greater, so thrust must be too.",
+          "Check thrust-to-weight above 1.5 at launch.",
+          "More stages help on heavy worlds."
+        ],
+        "autopilot": true
+      }
+    },
+    {
+      "id": "mach_3",
+      "title": "Mach 3",
+      "topic": "energy",
+      "level": 2,
+      "brief": "Reach 1 000 m/s.",
+      "form": {
+        "title": "Mach 3",
+        "brief": "Reach 1 000 m/s.",
+        "goal": "reach_speed",
+        "altitude_km": 300.0,
+        "tolerance_km": 20.0,
+        "speed_m_s": 1000.0,
+        "payload_kg": 500.0,
+        "judge": "pass_fail",
+        "seconds": 600.0,
+        "allowed_parts": [],
+        "allowed_propellants": [],
+        "mass_limit_t": null,
+        "budget": null,
+        "gravity": 1.0,
+        "air": 1.0,
+        "deadline": null,
+        "hints": [
+          "Kinetic energy grows with the square of speed.",
+          "Climb out of the thick air before going fast.",
+          "Stage when the first tank runs dry."
+        ],
+        "autopilot": true
+      }
+    },
+    {
+      "id": "escape_speed",
+      "title": "Towards escape",
+      "topic": "energy",
+      "level": 3,
+      "brief": "Reach 9 000 m/s.",
+      "form": {
+        "title": "Towards escape",
+        "brief": "Reach 9 000 m/s.",
+        "goal": "reach_speed",
+        "altitude_km": 300.0,
+        "tolerance_km": 20.0,
+        "speed_m_s": 9000.0,
+        "payload_kg": 500.0,
+        "judge": "pass_fail",
+        "seconds": 600.0,
+        "allowed_parts": [],
+        "allowed_propellants": [],
+        "mass_limit_t": null,
+        "budget": null,
+        "gravity": 1.0,
+        "air": 1.0,
+        "deadline": null,
+        "hints": [
+          "Escape speed from Earth is 11.2 km/s.",
+          "The rocket equation: speed depends on the mass ratio.",
+          "Three stages, with an efficient top stage."
+        ],
+        "autopilot": true
+      }
+    },
+    {
+      "id": "big_payload",
+      "title": "Heavy lifter",
+      "topic": "design",
+      "level": 3,
+      "brief": "Carry 2 000 kg to a 300 km orbit.",
+      "form": {
+        "title": "Heavy lifter",
+        "brief": "Carry 2 000 kg to a 300 km orbit.",
+        "goal": "carry_payload",
+        "altitude_km": 300.0,
+        "tolerance_km": 40.0,
+        "speed_m_s": 2000.0,
+        "payload_kg": 2000.0,
+        "judge": "least_mass",
+        "seconds": 600.0,
+        "allowed_parts": [],
+        "allowed_propellants": [],
+        "mass_limit_t": null,
+        "budget": null,
+        "gravity": 1.0,
+        "air": 1.0,
+        "deadline": null,
+        "hints": [
+          "Payload mass multiplies the fuel you need.",
+          "Use the strongest booster for the first stage.",
+          "Keep the upper stage light."
+        ],
+        "autopilot": true
+      }
+    }
+  ],
+  "challenges": [],
+  "career": {
+    "agency": "Indus Rocketry",
+    "funds": "600 000",
+    "reputation": 0,
+    "level": 1,
+    "launches": 0,
+    "completed": 0,
+    "active": null,
+    "offers": [
+      {
+        "idea": "edge_of_space",
+        "title": "Edge of space",
+        "level": 1,
+        "brief": "Cross the Kármán line, 100 km up, where space begins.",
+        "reward": "250 000",
+        "reputation": 10
+      },
+      {
+        "idea": "hop_10",
+        "title": "Ten-kilometre hop",
+        "level": 1,
+        "brief": "Get any rocket 10 km up.",
+        "reward": "250 000",
+        "reputation": 10
+      },
+      {
+        "idea": "moon_gravity",
+        "title": "Low-gravity hop",
+        "level": 1,
+        "brief": "On a world with a sixth of Earth's gravity, reach 100 km.",
+        "reward": "250 000",
+        "reputation": 10
+      }
+    ],
+    "bankrupt": false,
+    "last": "Indus Rocketry opens with 600 000 credits."
+  },
+  "codex": {
+    "pages": [
+      {
+        "id": "thrust",
+        "title": "Thrust and weight",
+        "topic": "Forces",
+        "body": "A rocket leaves the pad only when its engines push harder than gravity pulls. The builder's thrust-to-weight number must be above 1; above 1.3 it climbs briskly.",
+        "formula": "a = (thrust − weight − drag) ÷ mass",
+        "unlocked": true,
+        "how": "Launch a rocket"
+      },
+      {
+        "id": "max_q",
+        "title": "Max-q",
+        "topic": "Forces",
+        "body": "The air pushes hardest on a rocket a minute or so after launch: it is going fast while the air is still thick. Engineers throttle down through max-q so the rocket is not crushed.",
+        "formula": "q = ½ ρ v²",
+        "unlocked": true,
+        "how": "Fly through the hardest push of the air"
+      },
+      {
+        "id": "karman",
+        "title": "Where space begins",
+        "topic": "Worlds",
+        "body": "By convention space starts at 100 km, the Kármán line. The air there is a millionth as dense as at sea level, too thin for wings to hold anything up.",
+        "formula": "",
+        "unlocked": true,
+        "how": "Reach space (100 km)"
+      },
+      {
+        "id": "orbit",
+        "title": "What an orbit is",
+        "topic": "Orbits",
+        "body": "",
+        "formula": "",
+        "unlocked": false,
+        "how": "Reach orbit"
+      },
+      {
+        "id": "structure",
+        "title": "Why rockets break",
+        "topic": "Design",
+        "body": "",
+        "formula": "",
+        "unlocked": false,
+        "how": "Break a rocket apart"
+      },
+      {
+        "id": "staging",
+        "title": "Staging",
+        "topic": "Design",
+        "body": "Dropping an empty tank means the engines no longer push its weight. Each stage starts lighter, so the same fuel buys more speed.",
+        "formula": "Δv = vₑ ln(m₀ ÷ m₁)",
+        "unlocked": true,
+        "how": "Drop a stage in flight"
+      },
+      {
+        "id": "reactions",
+        "title": "Reactions and energy",
+        "topic": "Chemistry",
+        "body": "Burning breaks bonds in the fuel and oxygen and makes stronger ones in water and carbon dioxide; the difference comes out as heat. That heat is what pushes a rocket.",
+        "formula": "ΔH = Σ bonds broken − Σ bonds made",
+        "unlocked": true,
+        "how": "Run an experiment in the lab"
+      },
+      {
+        "id": "propellants",
+        "title": "Choosing propellants",
+        "topic": "Chemistry",
+        "body": "",
+        "formula": "",
+        "unlocked": false,
+        "how": "Keep a propellant from the workshop"
+      },
+      {
+        "id": "eclipse",
+        "title": "Power in the shadow",
+        "topic": "Orbits",
+        "body": "",
+        "formula": "",
+        "unlocked": false,
+        "how": "Run a satellite"
+      },
+      {
+        "id": "docking",
+        "title": "Steering in orbit",
+        "topic": "Orbits",
+        "body": "",
+        "formula": "",
+        "unlocked": false,
+        "how": "Dock in orbit"
+      },
+      {
+        "id": "soft_capture",
+        "title": "Too fast to dock",
+        "topic": "Orbits",
+        "body": "",
+        "formula": "",
+        "unlocked": false,
+        "how": "Keep playing"
+      },
+      {
+        "id": "stall",
+        "title": "Lift and the stall",
+        "topic": "Forces",
+        "body": "",
+        "formula": "",
+        "unlocked": false,
+        "how": "Keep playing"
+      },
+      {
+        "id": "flight",
+        "title": "The four forces",
+        "topic": "Forces",
+        "body": "",
+        "formula": "",
+        "unlocked": false,
+        "how": "Fly an aircraft"
+      },
+      {
+        "id": "grip",
+        "title": "Grip on a hill",
+        "topic": "Forces",
+        "body": "",
+        "formula": "",
+        "unlocked": false,
+        "how": "Drive a rover to the flag"
+      },
+      {
+        "id": "tipping",
+        "title": "Tipping over",
+        "topic": "Forces",
+        "body": "",
+        "formula": "",
+        "unlocked": false,
+        "how": "Keep playing"
+      },
+      {
+        "id": "laws",
+        "title": "Changing the rules",
+        "topic": "Worlds",
+        "body": "",
+        "formula": "",
+        "unlocked": false,
+        "how": "Compare your rules with the real ones"
+      },
+      {
+        "id": "solar_system",
+        "title": "The Solar System",
+        "topic": "Worlds",
+        "body": "",
+        "formula": "",
+        "unlocked": false,
+        "how": "Open the Solar System"
+      },
+      {
+        "id": "day_night",
+        "title": "Day and night",
+        "topic": "Worlds",
+        "body": "",
+        "formula": "",
+        "unlocked": false,
+        "how": "Launch at night"
+      },
+      {
+        "id": "programs",
+        "title": "Programs fly rockets",
+        "topic": "Design",
+        "body": "",
+        "formula": "",
+        "unlocked": false,
+        "how": "Fly a block program"
+      }
+    ],
+    "badges": [
+      {
+        "id": "liftoff",
+        "title": "Lift-off",
+        "description": "Launch a rocket.",
+        "progress": 1,
+        "times": 1,
+        "earned": true
+      },
+      {
+        "id": "regular",
+        "title": "Regular launcher",
+        "description": "Launch 10 rockets.",
+        "progress": 3,
+        "times": 10,
+        "earned": false
+      },
+      {
+        "id": "astronaut",
+        "title": "Space",
+        "description": "Cross 100 km.",
+        "progress": 1,
+        "times": 1,
+        "earned": true
+      },
+      {
+        "id": "orbiter",
+        "title": "Orbiter",
+        "description": "Reach a stable orbit.",
+        "progress": 0,
+        "times": 1,
+        "earned": false
+      },
+      {
+        "id": "orbit_pro",
+        "title": "Orbit pro",
+        "description": "Reach orbit 5 times.",
+        "progress": 0,
+        "times": 5,
+        "earned": false
+      },
+      {
+        "id": "learner",
+        "title": "Learning from failure",
+        "description": "Have a rocket break apart, and look at why.",
+        "progress": 0,
+        "times": 1,
+        "earned": false
+      },
+      {
+        "id": "chemist",
+        "title": "Chemist",
+        "description": "Watch a reaction on the bench.",
+        "progress": 1,
+        "times": 1,
+        "earned": true
+      },
+      {
+        "id": "fuel_maker",
+        "title": "Fuel maker",
+        "description": "Keep a propellant of your own.",
+        "progress": 0,
+        "times": 1,
+        "earned": false
+      },
+      {
+        "id": "docker",
+        "title": "Soft capture",
+        "description": "Dock with the target.",
+        "progress": 0,
+        "times": 1,
+        "earned": false
+      },
+      {
+        "id": "pilot",
+        "title": "Pilot",
+        "description": "Fly an aircraft.",
+        "progress": 0,
+        "times": 1,
+        "earned": false
+      },
+      {
+        "id": "explorer",
+        "title": "Rover driver",
+        "description": "Drive a rover to the end of a course.",
+        "progress": 0,
+        "times": 1,
+        "earned": false
+      },
+      {
+        "id": "rule_bender",
+        "title": "Rule bender",
+        "description": "Compare a flight under your own rules.",
+        "progress": 0,
+        "times": 1,
+        "earned": false
+      },
+      {
+        "id": "night_owl",
+        "title": "Night launch",
+        "description": "Launch after sunset.",
+        "progress": 0,
+        "times": 1,
+        "earned": false
+      },
+      {
+        "id": "contractor",
+        "title": "Contractor",
+        "description": "Complete a career contract.",
+        "progress": 0,
+        "times": 1,
+        "earned": false
+      },
+      {
+        "id": "agency",
+        "title": "Space agency",
+        "description": "Complete 5 contracts.",
+        "progress": 0,
+        "times": 5,
+        "earned": false
+      },
+      {
+        "id": "coder",
+        "title": "Coder",
+        "description": "Fly a rocket with a block program.",
+        "progress": 0,
+        "times": 1,
+        "earned": false
+      },
+      {
+        "id": "setter",
+        "title": "Challenge setter",
+        "description": "Make and fly your own challenge.",
+        "progress": 0,
+        "times": 1,
+        "earned": false
+      }
+    ]
+  },
+  "program": {
+    "blocks": [
+      {
+        "kind": "throttle",
+        "a": 100.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 0.0,
+        "sensor": "altitude_km",
+        "compare": "above"
+      },
+      {
+        "kind": "stage",
+        "a": 0.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 0.0,
+        "sensor": "altitude_km",
+        "compare": "above"
+      },
+      {
+        "kind": "wait_until",
+        "a": 1.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 0.0,
+        "sensor": "altitude_km",
+        "compare": "above"
+      },
+      {
+        "kind": "pitch_over_height",
+        "a": 1.0,
+        "b": 45.0,
+        "c": 0.0,
+        "d": 80.0,
+        "sensor": "altitude_km",
+        "compare": "above"
+      },
+      {
+        "kind": "wait_until",
+        "a": 1.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 0.0,
+        "sensor": "thrust_kn",
+        "compare": "below"
+      },
+      {
+        "kind": "stage",
+        "a": 0.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 0.0,
+        "sensor": "altitude_km",
+        "compare": "above"
+      },
+      {
+        "kind": "wait",
+        "a": 1.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 0.0,
+        "sensor": "altitude_km",
+        "compare": "above"
+      },
+      {
+        "kind": "stage",
+        "a": 0.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 0.0,
+        "sensor": "altitude_km",
+        "compare": "above"
+      },
+      {
+        "kind": "pitch",
+        "a": 88.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 0.0,
+        "sensor": "altitude_km",
+        "compare": "above"
+      },
+      {
+        "kind": "wait_until",
+        "a": 300.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 0.0,
+        "sensor": "apoapsis_km",
+        "compare": "above"
+      },
+      {
+        "kind": "throttle",
+        "a": 0.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 0.0,
+        "sensor": "altitude_km",
+        "compare": "above"
+      },
+      {
+        "kind": "wait_until",
+        "a": 5.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 0.0,
+        "sensor": "vertical_speed_m_s",
+        "compare": "below"
+      },
+      {
+        "kind": "pitch",
+        "a": 90.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 0.0,
+        "sensor": "altitude_km",
+        "compare": "above"
+      },
+      {
+        "kind": "throttle",
+        "a": 100.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 0.0,
+        "sensor": "altitude_km",
+        "compare": "above"
+      },
+      {
+        "kind": "wait_until",
+        "a": 250.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 0.0,
+        "sensor": "periapsis_km",
+        "compare": "above"
+      },
+      {
+        "kind": "throttle",
+        "a": 0.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 0.0,
+        "sensor": "altitude_km",
+        "compare": "above"
+      },
+      {
+        "kind": "end",
+        "a": 0.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 0.0,
+        "sensor": "altitude_km",
+        "compare": "above"
+      }
+    ],
+    "running": false,
+    "finished": false
+  },
+  "active": null
+}

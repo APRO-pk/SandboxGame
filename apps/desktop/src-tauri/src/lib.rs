@@ -22,6 +22,7 @@ pub mod game;
 pub mod hangar;
 pub mod ipc;
 pub mod lab;
+mod play;
 pub mod propellants;
 pub mod thumbs;
 pub mod worlds;
@@ -155,6 +156,8 @@ struct Shared {
     /// Free play's laws (a mission brings its own).
     free_laws: sandbox_core::flight::Laws,
     sky: ipc::SkySettings,
+    /// Career, codex, badges and the block program.
+    play: play::Play,
 }
 
 type SharedState = Arc<Mutex<Shared>>;
@@ -381,6 +384,10 @@ fn launch(state: tauri::State<'_, SharedState>) -> Result<(), String> {
         .vehicle
         .clone();
     let seed = s.design.craft.content_hash();
+    let cost = s.design.assembly.as_ref().map_or(0.0, |a| a.cost());
+    let night = worlds::sun_elevation_deg(s.sky.hour, s.sky.declination_deg, 0.0) < 0.0;
+    play::on_launch(&mut s, cost, night)?;
+    s.play.runner = None;
     s.class.replay = None;
     let session = class_cmds::mission_session(&mut s, vehicle, seed);
     s.session = Some(session);
@@ -401,7 +408,10 @@ fn set_screen(state: tauri::State<'_, SharedState>, args: SetScreen) -> Result<(
         if s.lab.is_none() {
             return Err("open an experiment first".into());
         }
-    } else if args.screen == Screen::Vehicles || args.screen == Screen::Worlds {
+    } else if args.screen == Screen::Vehicles
+        || args.screen == Screen::Worlds
+        || args.screen == Screen::Game
+    {
         s.selected = None;
     } else if args.screen == Screen::Build {
         s.session = None;
@@ -426,6 +436,7 @@ fn lab_open(state: tauri::State<'_, SharedState>, args: LabOpen) -> Result<LabSu
     let mut s = lock(&state)?;
     let l = lab::Lab::open(&args.id)?;
     let summary = l.summary();
+    play::record(&mut s, "lab_reaction");
     s.lab = Some(l);
     s.screen = Screen::Lab;
     s.selected = None;
@@ -465,6 +476,7 @@ fn propellant_keep(
     let mut s = lock(&state)?;
     let tables = Arc::clone(&s.tables);
     s.workshop.keep(&args, &tables)?;
+    play::record(&mut s, "lab_propellant");
     Ok(s.workshop
         .propellants
         .iter()
@@ -531,7 +543,11 @@ fn world_state(state: tauri::State<'_, SharedState>) -> Result<ipc::WorldState, 
 }
 
 #[tauri::command]
-fn world_solar(args: ipc::SolarAsk) -> Result<ipc::SolarView, String> {
+fn world_solar(
+    state: tauri::State<'_, SharedState>,
+    args: ipc::SolarAsk,
+) -> Result<ipc::SolarView, String> {
+    play::record(&mut *lock(&state)?, "solar_system");
     worlds::solar_view(&args)
 }
 
@@ -542,7 +558,8 @@ async fn world_compare(
 ) -> Result<ipc::CompareResult, String> {
     let laws = worlds::laws_of(&args)?;
     let (vehicle, seed) = {
-        let s = lock(&state)?;
+        let mut s = lock(&state)?;
+        play::record(&mut s, "compared_rules");
         let v = s
             .design
             .assembly
@@ -628,8 +645,13 @@ fn set_overlay(state: tauri::State<'_, SharedState>, args: ipc::SetOverlay) -> R
 }
 
 #[tauri::command]
-fn sat_run(args: ipc::SatAsk) -> Result<ipc::SatReport, String> {
-    hangar::satellite(&args)
+fn sat_run(
+    state: tauri::State<'_, SharedState>,
+    args: ipc::SatAsk,
+) -> Result<ipc::SatReport, String> {
+    let r = hangar::satellite(&args)?;
+    play::record(&mut *lock(&state)?, "satellite_run");
+    Ok(r)
 }
 
 #[tauri::command]
@@ -639,6 +661,10 @@ fn vehicle_start(
 ) -> Result<ipc::VehicleSummary, String> {
     let mut s = lock(&state)?;
     s.hangar.start(&args)?;
+    s.play.vehicle_counted = false;
+    if args.kind == ipc::VehicleKind::Aircraft {
+        play::record(&mut s, "flew_aircraft");
+    }
     s.screen = Screen::Vehicles;
     s.selected = None;
     s.hangar
@@ -835,27 +861,36 @@ fn sim_loop(app: tauri::AppHandle, state: SharedState) -> Result<(), String> {
             let paused = s.scrubbed.is_some() || s.class.replay.is_some();
             let manual = s.manual;
             let mut stepped = false;
+            let mut staged = false;
             let sh = &mut *s;
             if let Some(x) = sh.session.as_mut()
                 && !paused
                 && matches!(x.flight.status, Status::OnPad | Status::Flying)
             {
+                let stage_before = x.flight.next_stage;
                 for _ in 0..due {
-                    x.frame(manual);
+                    let input = play::program_input(&mut sh.play, x).unwrap_or(manual);
+                    x.frame(input);
                     if let Some(t) = sh.class.tracker.as_mut() {
                         t.step(&x.flight);
                     }
                 }
                 stepped = true;
+                staged = x.flight.next_stage != stage_before && x.flight.tick.0 > 120;
             }
             if stepped {
                 // Staging is a single press.
                 s.manual.stage = false;
+                play::after_frame(&mut s, staged);
             }
         }
         if Instant::now() >= next_summary {
             next_summary += summary_every;
-            let s = lock(&state)?;
+            let mut s = lock(&state)?;
+            if !s.play.unlocks.is_empty() {
+                let u = std::mem::take(&mut s.play.unlocks);
+                let _ = app.emit("unlocked", u);
+            }
             if s.screen == Screen::Lab {
                 if let Some(l) = s.lab.as_ref() {
                     let summary = l.summary();
@@ -866,6 +901,21 @@ fn sim_loop(app: tauri::AppHandle, state: SharedState) -> Result<(), String> {
             }
             if s.screen == Screen::Vehicles {
                 if let Some(v) = s.hangar.summary() {
+                    if v.ended && !s.play.vehicle_counted {
+                        s.play.vehicle_counted = true;
+                        let o = v.outcome.to_lowercase();
+                        for (word, event) in [
+                            ("docked", "docked"),
+                            ("bump", "bumped"),
+                            ("arrived", "rover_arrived"),
+                            ("tip", "rover_tipped"),
+                            ("stall", "stalled"),
+                        ] {
+                            if o.contains(word) {
+                                play::record(&mut s, event);
+                            }
+                        }
+                    }
                     drop(s);
                     let _ = app.emit("vehicle", v);
                 }
@@ -1275,6 +1325,7 @@ pub fn run() {
             hour: 10.0,
             declination_deg: 0.0,
         },
+        play: play::Play::default(),
     }));
     tauri::Builder::default()
         .manage(state.clone())
@@ -1317,6 +1368,18 @@ pub fn run() {
             world_compare,
             world_laws,
             world_sky,
+            play::game_state,
+            play::play_challenge,
+            play::challenge_save,
+            play::challenge_delete,
+            play::career_start,
+            play::career_accept,
+            play::career_abandon,
+            play::career_end,
+            play::program_set,
+            play::program_run,
+            play::program_stop,
+            play::unlocks,
             subassembly_save,
             subassembly_delete,
             controls,
@@ -1364,6 +1427,7 @@ pub fn run() {
                     s.class.settings = classroom::Settings::load(&lib);
                     s.class.restorable = classroom::load_snapshot(&lib);
                     s.workshop = propellants::Workshop::open(lib.dir("lab").ok().as_deref());
+                    s.play = play::Play::load(&lib);
                     s.library = Some(lib);
                 }
                 Err(e) => eprintln!("the craft folder is not available: {e}"),

@@ -270,3 +270,16 @@ for (const [tab, first] of [
     await expect(page).toHaveScreenshot(`worlds-${tab}.png`, TEXT_HEAVY);
   });
 }
+
+for (const [tab, first] of [
+  ['challenges', 'Goal editor'],
+  ['career', 'Contracts on offer'],
+  ['codex', 'Badges · 3 of 17'],
+  ['program', 'Run'],
+] as const) {
+  test(`game ${tab} reads clearly`, async ({ page }) => {
+    await page.goto(`/gallery.html?view=game&tab=${tab}`);
+    await expect(page.getByRole('region', { name: first })).toBeVisible();
+    await expect(page).toHaveScreenshot(`game-${tab}.png`, TEXT_HEAVY);
+  });
+}

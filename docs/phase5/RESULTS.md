@@ -67,3 +67,17 @@ water**.
 - **Night** in the renderer: below the horizon the dusk sky fades to the night sky by −12°, and the
   light becomes dim, blue moonlight.
 - Not done: wind and the time of day are free-play settings, not saved in mission or run files yet.
+
+## Goals and game
+
+New crate `crates/game` (deterministic, no floats in judging) and the **Game** screen (toolbar → Game).
+
+- **Idea bank:** 18 ready challenges across forces, design, orbits, worlds and energy, from a 10 km hop to escape speed. Filter by topic; pick one to load it into the editor.
+- **Goal editor:** every slot of a mission (title, brief, goal and its numbers, how it's judged, gravity, air, mass limit, budget, autopilot). Play it straight away, or keep it under a name in "My challenges" (saved in the library's `challenges` folder).
+- **Career:** start an agency with 600 000 credits. Each launch costs what the rocket's parts cost; a contract pays its reward and reputation when the goal is met (judged by the same tracker as class missions). Reputation opens Stretch then Expert contracts; three are on offer at a time. Below 50 000 credits a career can't launch. Saved in `game/career.json`.
+- **Codex and badges:** 19 pages and 17 badges, opened by doing things: launches, max-q, space, orbit, staging, break-ups, night launches, lab reactions and propellants, satellites, docking, aircraft, rovers, the Solar System, rule comparisons, contracts, programs and your own challenges. A note appears in the app when something opens. Saved in `game/profile.json`.
+- **Block programs:** a list of blocks (throttle, point, turn while climbing, fire next stage, wait, wait until a reading is above or below a value, end). Launch, then run it: it flies the rocket in place of the player with warp held at 1×. The example program is a two-stage gravity turn.
+
+Checks: `cargo test -p sandbox-game` (career money and levels, codex unlocks, block runner), `play` tests in the desktop crate (editor round trip, every idea makes a valid mission, unlock notes, career view), and four visual tests (`game-*.png`).
+
+Not yet: block programs aren't saved to files (the editor keeps one program per session), and career contracts all use the compact Earth.

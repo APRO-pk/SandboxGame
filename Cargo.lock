@@ -3813,6 +3813,7 @@ dependencies = [
  "sandbox-class",
  "sandbox-core",
  "sandbox-formats",
+ "sandbox-game",
  "sandbox-orbits",
  "sandbox-parts",
  "sandbox-render",
@@ -3835,6 +3836,16 @@ name = "sandbox-formats"
 version = "0.1.0"
 dependencies = [
  "sandbox-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "sandbox-game"
+version = "0.1.0"
+dependencies = [
+ "sandbox-core",
+ "sandbox-formats",
  "serde",
  "serde_json",
 ]
