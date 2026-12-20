@@ -8,6 +8,14 @@
 //! points is interpolated with plain arithmetic and `det_math`, so the same
 //! engine gives the same numbers on every machine.
 
+pub mod balance;
+pub mod cells;
+pub mod elements;
+pub mod equilibrium;
+pub mod formula;
+pub mod stoich;
+pub mod substances;
+
 use sandbox_core::det_math;
 use sandbox_core::hash::StateHasher;
 use serde::Deserialize;
