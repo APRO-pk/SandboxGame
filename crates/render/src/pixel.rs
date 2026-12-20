@@ -5,15 +5,21 @@
 //! snapped to a five-step ramp from the shared colour tokens; motion moves in
 //! whole cells on the 1/60 s tick.
 //!
-//! The spike draws a 320 x 180 bench on the GPU in one pass and checks the
-//! result against a CPU reference of the same rules.
+//! Each cell carries a material and a glow. The material picks a ramp; the
+//! light at the cell picks the step, and a glowing cell (a flame, red-hot
+//! steel) is never drawn below its glow step. The pass draws a 320 x 180
+//! bench on the GPU and is checked against a CPU reference of the same
+//! rules.
 
 use sandbox_tokens::{Rgb, ramp};
 
 /// Art target size in cells.
 pub const ART: (u32, u32) = (320, 180);
 
-/// Materials on the bench, each with its own ramp from the tokens.
+/// Most materials one palette holds (the shader's palette array).
+pub const MAX_MATERIALS: usize = 64;
+
+/// The spike's test materials, each with its own ramp from the tokens.
 pub const MATERIALS: [&str; 5] = [
     "space",
     "steel",
@@ -44,12 +50,30 @@ pub struct Light {
     pub intensity: f32,
 }
 
-/// The palette: five colours for each material, material-major.
+/// The palette of the spike's test materials.
 #[must_use]
 pub fn palette() -> Vec<Rgb> {
-    MATERIALS
+    palette_of(&MATERIALS)
+}
+
+/// The palette for `materials`: five colours each, material-major. A name
+/// with no ramp in the tokens is drawn in the steel ramp, so a typo shows as
+/// grey rather than vanishing.
+#[must_use]
+pub fn palette_of(materials: &[&str]) -> Vec<Rgb> {
+    materials
         .iter()
-        .flat_map(|m| ramp(m).unwrap_or_default())
+        .take(MAX_MATERIALS)
+        .flat_map(|m| ramp(m).or_else(|| ramp("steel")).unwrap_or_default())
+        .collect()
+}
+
+/// A grid of plain materials as cells with no glow, except `FLAME`, which
+/// glows at full brightness.
+#[must_use]
+pub fn cells_of(grid: &[u8]) -> Vec<[u8; 2]> {
+    grid.iter()
+        .map(|&m| [m, if m == FLAME { 4 } else { 0 }])
         .collect()
 }
 
@@ -109,21 +133,17 @@ pub fn lit_step(cell: (u32, u32), lights: &[Light]) -> usize {
     (light * 4.0).floor().clamp(0.0, 4.0) as usize
 }
 
-/// CPU reference: the colour of every art cell.
+/// CPU reference: the colour of every art cell. `cells` holds a material
+/// and a glow step for each cell, row by row.
 #[must_use]
-pub fn reference(grid: &[u8], lights: &[Light]) -> Vec<Rgb> {
-    let pal = palette();
+pub fn reference(cells: &[[u8; 2]], palette: &[Rgb], lights: &[Light]) -> Vec<Rgb> {
     let (w, h) = ART;
     let mut out = Vec::with_capacity((w * h) as usize);
     for y in 0..h {
         for x in 0..w {
-            let m = grid[(y * w + x) as usize] as usize;
-            let step = if m == FLAME as usize {
-                4
-            } else {
-                lit_step((x, y), lights)
-            };
-            out.push(pal[m * 5 + step]);
+            let [m, g] = cells[(y * w + x) as usize];
+            let step = lit_step((x, y), lights).max(usize::from(g.min(4)));
+            out.push(palette[usize::from(m) * 5 + step]);
         }
     }
     out
@@ -133,7 +153,8 @@ pub fn reference(grid: &[u8], lights: &[Light]) -> Vec<Rgb> {
 pub fn render(
     device: &wgpu::Device,
     queue: &wgpu::Queue,
-    grid: &[u8],
+    cells: &[[u8; 2]],
+    palette: &[Rgb],
     lights: &[Light],
     scale: u32,
 ) -> Vec<u8> {
@@ -149,7 +170,7 @@ pub fn render(
         mip_level_count: 1,
         sample_count: 1,
         dimension: wgpu::TextureDimension::D2,
-        format: wgpu::TextureFormat::R8Uint,
+        format: wgpu::TextureFormat::Rg8Uint,
         usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
         view_formats: &[],
         texture_binding_view_dimension: None,
@@ -161,10 +182,10 @@ pub fn render(
             origin: wgpu::Origin3d::ZERO,
             aspect: wgpu::TextureAspect::All,
         },
-        grid,
+        cells.as_flattened(),
         wgpu::TexelCopyBufferLayout {
             offset: 0,
-            bytes_per_row: Some(w),
+            bytes_per_row: Some(w * 2),
             rows_per_image: Some(h),
         },
         wgpu::Extent3d {
@@ -193,13 +214,14 @@ pub fn render(
         }
     }
     let params_buf = buffer(device, queue, &params, wgpu::BufferUsages::UNIFORM);
-    let mut pal = Vec::with_capacity(40 * 16);
-    for c in palette() {
+    let slots = MAX_MATERIALS * 5;
+    let mut pal = Vec::with_capacity(slots * 16);
+    for c in palette.iter().take(slots) {
         for v in [c.r, c.g, c.b, 255] {
             pal.extend_from_slice(&(f32::from(v) / 255.0).to_le_bytes());
         }
     }
-    pal.resize(40 * 16, 0);
+    pal.resize(slots * 16, 0);
     let pal_buf = buffer(device, queue, &pal, wgpu::BufferUsages::UNIFORM);
 
     let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
@@ -317,6 +339,20 @@ mod tests {
     #[test]
     fn palette_has_five_steps_per_material() {
         assert_eq!(palette().len(), MATERIALS.len() * 5);
+        assert_eq!(palette_of(&["steel", "no_such_ramp"]).len(), 10);
+        assert_eq!(palette_of(&["no_such_ramp"]), palette_of(&["steel"]));
+    }
+
+    #[test]
+    fn glow_sets_the_lowest_step() {
+        let pal = palette();
+        let (w, h) = ART;
+        let mut cells = vec![[1u8, 0u8]; (w * h) as usize];
+        cells[0] = [1, 3];
+        let out = reference(&cells, &pal, &[]);
+        // No lights: ambient only, step 0, unless the cell glows.
+        assert_eq!(out[1], pal[5]);
+        assert_eq!(out[0], pal[5 + 3]);
     }
 
     /// The spike test. Skips with a note on a machine with no GPU adapter.
@@ -328,12 +364,13 @@ mod tests {
         };
         eprintln!("adapter: {:?}", adapter.get_info());
         let (grid, lights) = test_bench();
+        let cells = cells_of(&grid);
+        let pal = palette();
         let scale = 4;
-        let rgba = render(&device, &queue, &grid, &lights, scale);
+        let rgba = render(&device, &queue, &cells, &pal, &lights, scale);
         let (w, h) = (ART.0 * scale, ART.1 * scale);
         assert_eq!(rgba.len(), (w * h * 4) as usize);
-        let pal = palette();
-        let expected = reference(&grid, &lights);
+        let expected = reference(&cells, &pal, &lights);
         let mut wrong_cells = 0;
         for cy in 0..ART.1 {
             for cx in 0..ART.0 {

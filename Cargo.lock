@@ -3860,6 +3860,7 @@ version = "0.1.0"
 dependencies = [
  "png",
  "pollster",
+ "sandbox-bench",
  "sandbox-tokens",
  "serde",
  "serde_json",

@@ -49,6 +49,9 @@ pub struct Reaction {
     pub dh_kj: f64,
 }
 
+/// Ticks a burning reaction's gases show as flame (0.4 s).
+pub const FLAME_TICKS: u8 = 24;
+
 const fn rx(
     name: &'static str,
     equation: &'static str,
@@ -506,9 +509,18 @@ fn apply(b: &mut Bench, ri: usize, k: usize, p: &Plan) -> bool {
         }
     }
     let st = b.stamp();
+    // A burning reaction shows as flame where its gases go.
+    let burns = matches!(r.rate, Rate::Ignites { .. });
     for (i, j) in p.slots.iter().chain(room.iter()).enumerate() {
         let cell = match products.get(i) {
-            Some(s) => make(*s, t_out),
+            Some(s) => Cell {
+                lit: if burns && get(*s).phase == Phase::Gas {
+                    FLAME_TICKS
+                } else {
+                    0
+                },
+                ..make(*s, t_out)
+            },
             None => Cell {
                 o2: 0,
                 ..Cell::new(AIR, t_out)

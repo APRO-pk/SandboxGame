@@ -183,7 +183,7 @@ pub fn setup(id: &str, seed: u64) -> Option<(Bench, Instruments)> {
             sealed(&mut b, burner);
             b.fill(Rect::new(149, floor - 11, 171, floor - 1), sp::ETHANOL);
             b.fill(Rect::new(159, floor - 13, 162, floor - 2), sp::WICK);
-            b.spark(160, floor - 14);
+            b.splint(160, floor - 14, 60);
             Instruments {
                 balance: Some(burner),
                 gas: vec![],
@@ -208,7 +208,7 @@ pub fn setup(id: &str, seed: u64) -> Option<(Bench, Instruments)> {
                     b.fill(Rect::new(x - 2, floor - 10, x + 3, floor - 9), sp::STEEL);
                     b.sources.last_mut().unwrap_or_else(|| unreachable!()).y = floor - 12;
                 }
-                b.spark(x, floor - 14);
+                b.splint(x, floor - 14, 60);
             }
             Instruments {
                 balance: None,
@@ -335,7 +335,7 @@ pub fn setup(id: &str, seed: u64) -> Option<(Bench, Instruments)> {
                 every: 1,
                 on: true,
             });
-            b.spark(160, floor - 14);
+            b.splint(160, floor - 14, 60);
             Instruments {
                 balance: None,
                 gas: vec![],

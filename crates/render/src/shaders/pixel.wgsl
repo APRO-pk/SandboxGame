@@ -15,10 +15,11 @@ struct Params {
     lights: array<vec4<f32>, 16>,
 };
 
+// r: material, g: glow (the lowest step the cell is drawn at).
 @group(0) @binding(0) var grid: texture_2d<u32>;
 @group(0) @binding(1) var<uniform> params: Params;
-// Five colours per material, material-major.
-@group(0) @binding(2) var<uniform> palette: array<vec4<f32>, 40>;
+// Five colours per material, material-major, up to 64 materials.
+@group(0) @binding(2) var<uniform> palette: array<vec4<f32>, 320>;
 
 @vertex
 fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4<f32> {
@@ -30,11 +31,9 @@ fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4<f32> {
 @fragment
 fn fs(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     let cell = vec2<u32>(u32(pos.x) / params.scale, u32(pos.y) / params.scale);
-    let material = textureLoad(grid, vec2<i32>(cell), 0).r;
-    // Emitters are drawn at full brightness.
-    if (material == 4u) {
-        return palette[material * 5u + 4u];
-    }
+    let texel = textureLoad(grid, vec2<i32>(cell), 0);
+    let material = min(texel.r, 63u);
+    let glow = min(texel.g, 4u);
     var light = params.ambient;
     let c = vec2<f32>(cell) + vec2<f32>(0.5, 0.5);
     for (var k = 0u; k < params.light_count; k = k + 1u) {
@@ -42,6 +41,6 @@ fn fs(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
         let d = c - l.xy;
         light = light + l.w / (1.0 + dot(d, d) / (l.z * l.z));
     }
-    let step = u32(clamp(floor(light * 4.0), 0.0, 4.0));
+    let step = max(u32(clamp(floor(light * 4.0), 0.0, 4.0)), glow);
     return palette[material * 5u + step];
 }

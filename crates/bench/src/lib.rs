@@ -14,6 +14,7 @@
 pub mod experiments;
 pub mod react;
 pub mod species;
+pub mod view;
 
 use react::Reaction;
 use sandbox_chem::substances::{Database, R};
@@ -48,6 +49,10 @@ pub struct Cell {
     /// Water only: heat stored towards boiling (positive) or given up
     /// towards freezing (negative), J.
     pub latent: f64,
+    /// Ticks left of visible flame: set where a burning reaction puts its
+    /// products, counted down every tick. For drawing only; it never changes
+    /// what happens.
+    pub lit: u8,
     /// Tick stamp, so a cell moves or reacts once per tick.
     stamp: u8,
 }
@@ -65,6 +70,7 @@ impl Cell {
                 0.0
             },
             latent: 0.0,
+            lit: 0,
             stamp: 0,
         }
     }
@@ -126,6 +132,9 @@ pub struct Bench {
     pub open_top: bool,
     pending_o: u32,
     pub sources: Vec<Source>,
+    /// Lit splints: (x, y, ticks left), each holding a small spot at flame
+    /// heat while it lasts.
+    splints: Vec<(usize, usize, u32)>,
     escaped: Vec<u64>,
     runs: BTreeMap<&'static str, u64>,
     pub(crate) molar: Vec<f64>,
@@ -172,6 +181,7 @@ impl Bench {
             open_top: true,
             pending_o: 0,
             sources: Vec::new(),
+            splints: Vec::new(),
             escaped: vec![0; SPECIES.len()],
             runs: BTreeMap::new(),
             molar,
@@ -240,6 +250,13 @@ impl Bench {
         );
     }
 
+    /// Holds a lit splint at (x, y) for `ticks`: the spot stays at flame
+    /// heat, so gas arriving there catches. A spark is over in one tick and
+    /// in open air its heat is gone before the gas arrives.
+    pub fn splint(&mut self, x: usize, y: usize, ticks: u32) {
+        self.splints.push((x, y, ticks));
+    }
+
     fn roll(&mut self) -> f64 {
         0.5 * (self.rng.next_signed_unit() + 1.0)
     }
@@ -257,9 +274,27 @@ impl Bench {
         self.tick += 1;
         self.emit();
         self.motion();
+        self.hold_splints();
         react::run(self);
         self.conduct();
         self.phase_changes();
+    }
+
+    fn hold_splints(&mut self) {
+        for c in &mut self.cells {
+            c.lit = c.lit.saturating_sub(1);
+        }
+        let mut i = 0;
+        while i < self.splints.len() {
+            let (x, y, left) = self.splints[i];
+            self.spark(x, y);
+            if left <= 1 {
+                self.splints.remove(i);
+            } else {
+                self.splints[i].2 = left - 1;
+                i += 1;
+            }
+        }
     }
 
     pub(crate) fn stamp(&self) -> u8 {
@@ -701,7 +736,7 @@ impl Bench {
         const BOIL: f64 = 351.4;
         let heat = 38_560.0 * PACKET_MOL;
         let c = self.cells[k];
-        if (c.t - BOIL) * c.capacity() < heat || !self.chance(0.06) {
+        if (c.t - BOIL) * c.capacity() < heat || !self.chance(0.12) {
             return;
         }
         let (x, y) = ((k % W) as isize, (k / W) as isize);
@@ -948,6 +983,9 @@ impl Bench {
             h.f64(c.t);
             h.f64(c.water);
             h.f64(c.latent);
+        }
+        for &(x, y, left) in &self.splints {
+            h.u64(x as u64 | ((y as u64) << 16) | (u64::from(left) << 32));
         }
         for s in &self.sources {
             h.u64(
