@@ -5,3 +5,6 @@ apps/desktop/src-tauri/gen/
 *.log
 .DS_Store
 apps/desktop/ui/src/glass/tokens.css
+
+# Impeccable skill: its engine binary is downloaded per machine, never committed.
+.claude/skills/impeccable/scripts/bin/
