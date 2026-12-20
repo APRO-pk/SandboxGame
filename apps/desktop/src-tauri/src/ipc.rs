@@ -270,6 +270,110 @@ pub enum Screen {
     Map,
     Lab,
     Vehicles,
+    Worlds,
+}
+
+/// The laws for free play and the rules workbench.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq)]
+#[cfg_attr(test, derive(TS))]
+pub struct LawsView {
+    pub gravity_scale: f64,
+    pub air_density_scale: f64,
+    /// Ground wind from the west, m/s (negative from the east).
+    pub wind_m_s: f64,
+}
+
+/// One flight of a comparison.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct CompareTrace {
+    pub laws: LawsView,
+    /// (downrange km, altitude km), once a second.
+    pub points: Vec<[f64; 2]>,
+    pub phase: Phase,
+    pub outcome: String,
+    pub seconds: f64,
+    pub max_altitude_km: f64,
+    pub max_q_kpa: f64,
+    pub speed_m_s: f64,
+}
+
+/// The same craft flown under real Earth (the ghost) and the chosen laws.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct CompareResult {
+    pub real: CompareTrace,
+    pub yours: CompareTrace,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct SolarAsk {
+    pub year: i32,
+    pub month: u32,
+    pub day: u32,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct PlanetView {
+    pub id: String,
+    pub name: String,
+    /// Position in the ecliptic plane, AU.
+    pub at_au: [f64; 2],
+    pub orbit_au: f64,
+    pub eccentricity: f64,
+    pub from_sun_au: f64,
+    pub from_earth_au: f64,
+    pub light_minutes: f64,
+    pub radius_km: f64,
+    pub gravity_m_s2: f64,
+    pub escape_km_s: f64,
+    pub year_days: f64,
+    pub day_h: f64,
+    pub mean_temp_c: f64,
+    pub moons: u32,
+    /// A Hohmann transfer from Earth: the trip and the two burns together.
+    pub transfer_days: f64,
+    pub transfer_dv_km_s: f64,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct SolarView {
+    pub days_since_j2000: f64,
+    pub sun_radius_km: f64,
+    pub au_km: f64,
+    pub planets: Vec<PlanetView>,
+}
+
+/// The time of day and season at the launch site.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq)]
+#[cfg_attr(test, derive(TS))]
+pub struct SkySettings {
+    /// Local solar time, 0 to 24.
+    pub hour: f64,
+    /// The Sun's declination: +23.4 in June, 0 in March and September,
+    /// -23.4 in December.
+    pub declination_deg: f64,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct SkyView {
+    pub settings: SkySettings,
+    pub sun_elevation_deg: f64,
+    pub sunrise_h: f64,
+    pub sunset_h: f64,
+    /// (hour, elevation) across the day.
+    pub path: Vec<[f64; 2]>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct WorldState {
+    pub laws: LawsView,
+    pub sky: SkyView,
 }
 
 /// A saved group of stack rows (a subassembly), bottom first.
@@ -1155,7 +1259,7 @@ pub struct ReplayInfo {
 /// Every command, its argument (sent as `{ args }`) and its result. The
 /// handler list in `lib.rs` must match; a test checks the names.
 #[cfg_attr(not(test), allow(dead_code))]
-pub const COMMANDS: [(&str, &str, &str); 65] = [
+pub const COMMANDS: [(&str, &str, &str); 70] = [
     ("sim_step_seconds", "null", "number"),
     ("set_panels", "SetPanels", "null"),
     ("set_blur", "Toggle", "null"),
@@ -1189,6 +1293,11 @@ pub const COMMANDS: [(&str, &str, &str); 65] = [
     ("vehicle_state", "null", "VehicleSummary | null"),
     ("set_overlay", "SetOverlay", "null"),
     ("subassemblies", "null", "Subassembly[]"),
+    ("world_state", "null", "WorldState"),
+    ("world_solar", "SolarAsk", "SolarView"),
+    ("world_compare", "LawsView", "CompareResult"),
+    ("world_laws", "LawsView", "WorldState"),
+    ("world_sky", "SkySettings", "WorldState"),
     ("subassembly_save", "Subassembly", "Subassembly[]"),
     ("subassembly_delete", "CraftName", "Subassembly[]"),
     ("controls", "Controls", "null"),
@@ -1321,6 +1430,15 @@ mod tests {
             CellAsk::decl(),
             CellResult::decl(),
             Subassembly::decl(),
+            LawsView::decl(),
+            CompareTrace::decl(),
+            CompareResult::decl(),
+            SolarAsk::decl(),
+            PlanetView::decl(),
+            SolarView::decl(),
+            SkySettings::decl(),
+            SkyView::decl(),
+            WorldState::decl(),
             Overlay::decl(),
             SetOverlay::decl(),
             SatAsk::decl(),

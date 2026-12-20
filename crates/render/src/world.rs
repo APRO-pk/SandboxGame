@@ -1056,12 +1056,23 @@ pub fn sky_colors(
             .to_linear()
     };
     let dusk = sun_elevation_deg < 15.0;
+    let (space_top, space_horizon) = (pick("space", 0), pick("space", 1));
     let (top, horizon) = if dusk {
-        (pick("sky_dusk", 1), pick("sky_dusk", 4))
+        let (t, h) = (pick("sky_dusk", 1), pick("sky_dusk", 4));
+        // Below the horizon the dusk fades to the night sky by -12 degrees
+        // (nautical twilight's end).
+        let n = (-sun_elevation_deg / 12.0).clamp(0.0, 1.0) as f32;
+        let to = |a: [f32; 3], b: [f32; 3]| {
+            [
+                a[0] + (b[0] - a[0]) * n,
+                a[1] + (b[1] - a[1]) * n,
+                a[2] + (b[2] - a[2]) * n,
+            ]
+        };
+        (to(t, space_top), to(h, space_horizon))
     } else {
         (pick("sky_day", 2), pick("sky_day", 4))
     };
-    let (space_top, space_horizon) = (pick("space", 0), pick("space", 1));
     let u = if atmosphere {
         let x = (altitude_m / SPACE_ALTITUDE_M).clamp(0.0, 1.0) as f32;
         // The sky darkens fast at first: half the air is below 5.5 km.
@@ -1136,14 +1147,18 @@ fn frame_uniform(scene: &Scene, size: (u32, u32), options: RenderOptions) -> Vec
     let vp = scene
         .camera
         .view_proj(f64::from(size.0) / f64::from(size.1.max(1)));
-    let sun = sun_direction(scene.sun_elevation_deg);
+    let night = scene.sun_elevation_deg < -6.0;
+    // At night the light is the Moon's: from high up, dim and blue.
+    let sun = sun_direction(if night { 50.0 } else { scene.sun_elevation_deg });
     let dusk = scene.sun_elevation_deg < 15.0;
     let (top, horizon) = sky_colors(
         scene.altitude_m,
         scene.sun_elevation_deg,
         options.atmosphere,
     );
-    let (sun_rgb, ambient) = if dusk {
+    let (sun_rgb, ambient) = if night {
+        ([0.22f32, 0.26, 0.36], 0.09f32)
+    } else if dusk {
         ([1.0f32, 0.62, 0.38], 0.18f32)
     } else {
         ([1.0f32, 0.98, 0.92], 0.28f32)
@@ -1169,6 +1184,21 @@ fn frame_uniform(scene: &Scene, size: (u32, u32), options: RenderOptions) -> Vec
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn the_sky_turns_to_night_after_dusk() {
+        let night = sky_colors(0.0, -20.0, true);
+        let space = sky_colors(200_000.0, 50.0, true);
+        let close = |a: [f32; 3], b: [f32; 3]| a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-6);
+        assert!(
+            close(night.0, space.0) && close(night.1, space.1),
+            "night is the space ramp"
+        );
+        let dusk = sky_colors(0.0, 5.0, true);
+        let twilight = sky_colors(0.0, -6.0, true);
+        assert!(twilight.0[2] < dusk.0[2] && twilight.0[2] > night.0[2]);
+    }
+
     use super::*;
 
     fn cam() -> Camera {

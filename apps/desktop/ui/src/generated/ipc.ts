@@ -126,7 +126,7 @@ series: string, points: number, };
 
 export type SeriesData = { series: string, points: Array<[number, number]>, };
 
-export type Screen = "build" | "flight" | "map" | "lab" | "vehicles";
+export type Screen = "build" | "flight" | "map" | "lab" | "vehicles" | "worlds";
 
 export type SetScreen = { screen: Screen, };
 
@@ -458,6 +458,53 @@ export type CellResult = { cathode: string, anode: string, electrons: number, e0
 
 export type Subassembly = { name: string, rows: Array<StackRow>, };
 
+export type LawsView = { gravity_scale: number, air_density_scale: number, 
+/**
+ * Ground wind from the west, m/s (negative from the east).
+ */
+wind_m_s: number, };
+
+export type CompareTrace = { laws: LawsView, 
+/**
+ * (downrange km, altitude km), once a second.
+ */
+points: Array<[number, number]>, phase: Phase, outcome: string, seconds: number, max_altitude_km: number, max_q_kpa: number, speed_m_s: number, };
+
+export type CompareResult = { real: CompareTrace, yours: CompareTrace, };
+
+export type SolarAsk = { year: number, month: number, day: number, };
+
+export type PlanetView = { id: string, name: string, 
+/**
+ * Position in the ecliptic plane, AU.
+ */
+at_au: [number, number], orbit_au: number, eccentricity: number, from_sun_au: number, from_earth_au: number, light_minutes: number, radius_km: number, gravity_m_s2: number, escape_km_s: number, year_days: number, day_h: number, mean_temp_c: number, moons: number, 
+/**
+ * A Hohmann transfer from Earth: the trip and the two burns together.
+ */
+transfer_days: number, transfer_dv_km_s: number, };
+
+export type SolarView = { days_since_j2000: number, sun_radius_km: number, au_km: number, planets: Array<PlanetView>, };
+
+export type SkySettings = { 
+/**
+ * Local solar time, 0 to 24.
+ */
+hour: number, 
+/**
+ * The Sun's declination: +23.4 in June, 0 in March and September,
+ * -23.4 in December.
+ */
+declination_deg: number, };
+
+export type SkyView = { settings: SkySettings, sun_elevation_deg: number, sunrise_h: number, sunset_h: number, 
+/**
+ * (hour, elevation) across the day.
+ */
+path: Array<[number, number]>, };
+
+export type WorldState = { laws: LawsView, sky: SkyView, };
+
 export type Overlay = "off" | "stress" | "heat";
 
 export type SetOverlay = { overlay: Overlay, };
@@ -559,6 +606,11 @@ export type Commands = {
   vehicle_state: { args: null; result: VehicleSummary | null };
   set_overlay: { args: SetOverlay; result: null };
   subassemblies: { args: null; result: Subassembly[] };
+  world_state: { args: null; result: WorldState };
+  world_solar: { args: SolarAsk; result: SolarView };
+  world_compare: { args: LawsView; result: CompareResult };
+  world_laws: { args: LawsView; result: WorldState };
+  world_sky: { args: SkySettings; result: WorldState };
   subassembly_save: { args: Subassembly; result: Subassembly[] };
   subassembly_delete: { args: CraftName; result: Subassembly[] };
   controls: { args: Controls; result: null };

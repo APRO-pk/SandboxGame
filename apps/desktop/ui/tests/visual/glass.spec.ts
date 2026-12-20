@@ -258,3 +258,15 @@ for (const [tab, first] of [
     await expect(page).toHaveScreenshot(`vehicles-${tab}.png`, TEXT_HEAVY);
   });
 }
+
+for (const [tab, first] of [
+  ['solar', 'Mars'],
+  ['rules', 'Path to orbit · the ghost is real Earth'],
+  ['sky', 'The Sun across the day'],
+] as const) {
+  test(`worlds ${tab} reads clearly`, async ({ page }) => {
+    await page.goto(`/gallery.html?view=worlds&tab=${tab}`);
+    await expect(page.getByRole('region', { name: first })).toBeVisible();
+    await expect(page).toHaveScreenshot(`worlds-${tab}.png`, TEXT_HEAVY);
+  });
+}

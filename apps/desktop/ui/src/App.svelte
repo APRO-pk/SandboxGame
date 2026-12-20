@@ -49,6 +49,7 @@
   import PropellantPanel from './lab/PropellantPanel.svelte';
   import WorkPanel from './lab/WorkPanel.svelte';
   import VehiclesScreen from './vehicles/VehiclesScreen.svelte';
+  import WorldsScreen from './worlds/WorldsScreen.svelte';
   import { captionsBetween, type Moment } from './class/captions';
   import {
     call,
@@ -633,6 +634,7 @@
           <Button pressed={inLab} onclick={openLab}>{t('top.lab')}</Button>
         </Tooltip>
         <Button pressed={screen === 'vehicles'} onclick={() => show('vehicles')}>Vehicles</Button>
+        <Button pressed={screen === 'worlds'} onclick={() => show('worlds')}>Worlds</Button>
         <Tooltip text={t('top.blur_tip')}>
           <Button pressed={blur} onclick={() => { blur = !blur; void call('set_blur', { on: blur }); }}>{t('top.blur')}</Button>
         </Tooltip>
@@ -1037,6 +1039,10 @@
     />
   {:else if panel === 'settings'}
     <div class="settings"><Settings settings={access} onchange={setAccess} onclose={() => (panel = 'none')} /></div>
+  {/if}
+
+  {#if screen === 'worlds'}
+    <div class="vehicles-screen"><WorldsScreen onerror={(m) => (message = m)} /></div>
   {/if}
 
   {#if screen === 'vehicles'}

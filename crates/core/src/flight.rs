@@ -142,6 +142,10 @@ pub struct Debris {
 pub struct Laws {
     pub gravity_scale: f64,
     pub air_density_scale: f64,
+    /// Steady wind from the west at ground level, m/s (negative from the
+    /// east). It grows with height to a jet stream 2.5 times as strong near
+    /// 11 km, then dies away; 0 is still air apart from the gusts.
+    pub wind_m_s: f64,
 }
 
 impl Default for Laws {
@@ -149,6 +153,7 @@ impl Default for Laws {
         Laws {
             gravity_scale: 1.0,
             air_density_scale: 1.0,
+            wind_m_s: 0.0,
         }
     }
 }
@@ -158,6 +163,21 @@ impl Laws {
     #[must_use]
     pub fn mu(&self) -> f64 {
         EARTH_MU * self.gravity_scale
+    }
+
+    /// The wind toward the east at `altitude_m`, m/s.
+    #[must_use]
+    pub fn wind_at(&self, altitude_m: f64) -> f64 {
+        if self.wind_m_s == 0.0 {
+            return 0.0;
+        }
+        let jet = (altitude_m - 11_000.0) / 5_000.0;
+        let fade = if altitude_m > 30_000.0 {
+            det_math::exp(-(altitude_m - 30_000.0) / 5_000.0)
+        } else {
+            1.0
+        };
+        self.wind_m_s * (1.0 + 1.5 * det_math::exp(-jet * jet)) * fade
     }
 
     /// The air at `altitude_m` under these laws: density and pressure
@@ -407,7 +427,7 @@ impl Flight {
         let air = self.laws.air(altitude);
         let thin = air.density_kg_m3 / SEA_LEVEL_DENSITY;
         let gust = self.rng.next_signed_unit() * GUST_M_S * thin;
-        let air_velocity = self.velocity - east * gust;
+        let air_velocity = self.velocity - east * (gust + self.laws.wind_at(altitude));
         let speed = air_velocity.length();
         let d = self.axis();
         let n = Vec3::new(-d.y, d.x, 0.0);
@@ -941,6 +961,7 @@ mod tests {
         });
         let thin = climb(Laws {
             air_density_scale: 0.1,
+            wind_m_s: 0.0,
             ..Laws::default()
         });
         assert!(low_g.0 > real.0 * 1.1, "{} vs {}", low_g.0, real.0);

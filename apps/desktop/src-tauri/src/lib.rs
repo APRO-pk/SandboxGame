@@ -24,6 +24,7 @@ pub mod ipc;
 pub mod lab;
 pub mod propellants;
 pub mod thumbs;
+pub mod worlds;
 
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -151,6 +152,9 @@ struct Shared {
     hangar: hangar::Hangar,
     /// What the flight view colours parts by.
     overlay: ipc::Overlay,
+    /// Free play's laws (a mission brings its own).
+    free_laws: sandbox_core::flight::Laws,
+    sky: ipc::SkySettings,
 }
 
 type SharedState = Arc<Mutex<Shared>>;
@@ -397,7 +401,7 @@ fn set_screen(state: tauri::State<'_, SharedState>, args: SetScreen) -> Result<(
         if s.lab.is_none() {
             return Err("open an experiment first".into());
         }
-    } else if args.screen == Screen::Vehicles {
+    } else if args.screen == Screen::Vehicles || args.screen == Screen::Worlds {
         s.selected = None;
     } else if args.screen == Screen::Build {
         s.session = None;
@@ -507,6 +511,73 @@ fn half_cells() -> Vec<ipc::HalfCellInfo> {
 #[tauri::command]
 fn work_cell(args: ipc::CellAsk) -> Result<ipc::CellResult, String> {
     calc::cell_of(&args)
+}
+
+fn world_of(s: &Shared) -> ipc::WorldState {
+    let l = s.free_laws;
+    ipc::WorldState {
+        laws: ipc::LawsView {
+            gravity_scale: l.gravity_scale,
+            air_density_scale: l.air_density_scale,
+            wind_m_s: l.wind_m_s,
+        },
+        sky: worlds::sky_view(&s.sky),
+    }
+}
+
+#[tauri::command]
+fn world_state(state: tauri::State<'_, SharedState>) -> Result<ipc::WorldState, String> {
+    Ok(world_of(&*lock(&state)?))
+}
+
+#[tauri::command]
+fn world_solar(args: ipc::SolarAsk) -> Result<ipc::SolarView, String> {
+    worlds::solar_view(&args)
+}
+
+#[tauri::command]
+async fn world_compare(
+    state: tauri::State<'_, SharedState>,
+    args: ipc::LawsView,
+) -> Result<ipc::CompareResult, String> {
+    let laws = worlds::laws_of(&args)?;
+    let (vehicle, seed) = {
+        let s = lock(&state)?;
+        let v = s
+            .design
+            .assembly
+            .as_ref()
+            .map_err(Clone::clone)?
+            .vehicle
+            .clone();
+        (v, s.design.craft.content_hash())
+    };
+    tauri::async_runtime::spawn_blocking(move || worlds::compare(&vehicle, seed, laws))
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn world_laws(
+    state: tauri::State<'_, SharedState>,
+    args: ipc::LawsView,
+) -> Result<ipc::WorldState, String> {
+    let mut s = lock(&state)?;
+    s.free_laws = worlds::laws_of(&args)?;
+    Ok(world_of(&s))
+}
+
+#[tauri::command]
+fn world_sky(
+    state: tauri::State<'_, SharedState>,
+    args: ipc::SkySettings,
+) -> Result<ipc::WorldState, String> {
+    if !(0.0..=24.0).contains(&args.hour) || !(-23.5..=23.5).contains(&args.declination_deg) {
+        return Err("pick an hour from 0 to 24 and a season".into());
+    }
+    let mut s = lock(&state)?;
+    s.sky = args;
+    Ok(world_of(&s))
 }
 
 fn groups(s: &Shared) -> Result<Vec<ipc::Subassembly>, String> {
@@ -907,7 +978,8 @@ fn queue_loop(app: &tauri::AppHandle, state: &SharedState) {
 
 /// The scene for this frame, from the shared state.
 fn frame_scene(s: &Shared) -> Scene {
-    let sun = 55.0;
+    let altitude = shown(s).map_or(0.0, |f| f.readout.altitude_m);
+    let sun = worlds::sun_elevation_deg(s.sky.hour, s.sky.declination_deg, altitude);
     let parts = &s.design.parts;
     let all = vec![true; parts.len()];
     let none = vec![false; parts.len()];
@@ -1198,6 +1270,11 @@ pub fn run() {
         workshop: propellants::Workshop::open(None),
         hangar: hangar::Hangar::default(),
         overlay: ipc::Overlay::Off,
+        free_laws: sandbox_core::flight::Laws::default(),
+        sky: ipc::SkySettings {
+            hour: 10.0,
+            declination_deg: 0.0,
+        },
     }));
     tauri::Builder::default()
         .manage(state.clone())
@@ -1235,6 +1312,11 @@ pub fn run() {
             vehicle_state,
             set_overlay,
             subassemblies,
+            world_state,
+            world_solar,
+            world_compare,
+            world_laws,
+            world_sky,
             subassembly_save,
             subassembly_delete,
             controls,

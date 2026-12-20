@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-world-sky"
+description = "Enables the world_sky command without any pre-configured scope."
+commands.allow = ["world_sky"]
+
+[[permission]]
+identifier = "deny-world-sky"
+description = "Denies the world_sky command without any pre-configured scope."
+commands.deny = ["world_sky"]

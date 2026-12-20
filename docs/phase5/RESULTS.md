@@ -45,3 +45,25 @@ water**.
 - Tests: hangar tests (docking autopilot docks softly, aircraft holds cruise, rover climbs a Moon hill,
   a tall rover tips on 40°), overlay test on the orbiter's ascent, group save/list/delete, and four
   new screenshot tests.
+
+## Worlds and laws (done)
+
+- **Worlds screen** (toolbar → Worlds):
+  - **Solar System:** the eight planets on any date from 1800 to 2050, seen from above, from JPL's
+    mean orbital elements (Standish, table 1). Spread-out or true distances, *Run time* to watch them
+    move. Each planet's distance from the Sun and from Earth (with light time), year, day, gravity,
+    escape speed, size, temperature, moons, and a Hohmann transfer from Earth (days and km/s).
+    Checked against the Earth's perihelion and aphelion in 2024 and Mars's closest approach in 2003.
+  - **Rules workbench:** gravity (0.1–3×), air (0–5×) and wind (±40 m/s). *Compare with real Earth*
+    flies the craft in the builder with the to-orbit autopilot under both, up to 10 minutes each, and
+    draws your path over the real-Earth ghost, with height, max-q and time for each.
+    *Use for my launches* makes them the free-play laws (a mission still brings its own).
+  - **Sky:** time of day and season at Sonmiani (25.2° N): the Sun's height, sunrise and sunset, and
+    its path across the day. Every launch is lit by it, and the horizon dips as the rocket climbs, so a
+    dawn launch climbs into sunlight.
+- **Wind** is part of the flight physics: steady wind from the west or east, growing to 2.5× near 11 km
+  and fading above 30 km, added to the gusts. With no wind the arithmetic is unchanged, so every
+  existing replay still matches.
+- **Night** in the renderer: below the horizon the dusk sky fades to the night sky by −12°, and the
+  light becomes dim, blue moonlight.
+- Not done: wind and the time of day are free-play settings, not saved in mission or run files yet.

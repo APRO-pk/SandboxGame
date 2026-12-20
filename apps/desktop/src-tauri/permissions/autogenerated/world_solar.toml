@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-world-solar"
+description = "Enables the world_solar command without any pre-configured scope."
+commands.allow = ["world_solar"]
+
+[[permission]]
+identifier = "deny-world-solar"
+description = "Denies the world_solar command without any pre-configured scope."
+commands.deny = ["world_solar"]

@@ -24,6 +24,7 @@ pub fn laws_of(m: &MissionFile) -> Laws {
     Laws {
         gravity_scale: m.laws.gravity_scale,
         air_density_scale: m.laws.air_density_scale,
+        wind_m_s: 0.0,
     }
 }
 

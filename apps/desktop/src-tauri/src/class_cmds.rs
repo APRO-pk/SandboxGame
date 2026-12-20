@@ -265,7 +265,7 @@ pub fn mission_session(
         }
         None => {
             s.class.tracker = None;
-            Session::new(vehicle, seed)
+            Session::with_laws(vehicle, seed, s.free_laws)
         }
     }
 }
@@ -415,6 +415,7 @@ pub fn resume_flight(state: tauri::State<'_, SharedState>) -> Result<(), String>
     let laws = sandbox_core::flight::Laws {
         gravity_scale: snap.gravity_scale,
         air_density_scale: snap.air_density_scale,
+        wind_m_s: 0.0,
     };
     let inputs = inputs_of(&snap.inputs);
     let rails = rails_of(&snap.rails);

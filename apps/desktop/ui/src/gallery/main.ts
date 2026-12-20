@@ -8,6 +8,7 @@ import LabPage from './LabPage.svelte';
 import WorkshopPage from './WorkshopPage.svelte';
 import WorkPage from './WorkPage.svelte';
 import VehiclesPage from './VehiclesPage.svelte';
+import WorldsPage from './WorldsPage.svelte';
 import App from '../App.svelte';
 
 const target = document.getElementById('app');
@@ -15,6 +16,6 @@ if (!target) throw new Error('missing #app');
 
 const view = new URLSearchParams(location.search).get('view');
 // view=app: the real HUD outside the app (the title screen and toolbar).
-const pages = { dashboard: DashboardPage, classroom: ClassroomPage, lab: LabPage, workshop: WorkshopPage, work: WorkPage, vehicles: VehiclesPage, app: App };
+const pages = { dashboard: DashboardPage, classroom: ClassroomPage, lab: LabPage, workshop: WorkshopPage, work: WorkPage, vehicles: VehiclesPage, worlds: WorldsPage, app: App };
 const page = (view && pages[view as keyof typeof pages]) || Gallery;
 export default mount(page, { target });
