@@ -13,6 +13,7 @@ pub mod cells;
 pub mod elements;
 pub mod equilibrium;
 pub mod formula;
+pub mod perf;
 pub mod stoich;
 pub mod substances;
 
