@@ -26,26 +26,251 @@ pub struct FrameInfo {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[cfg_attr(test, derive(TS))]
-#[serde(rename_all = "lowercase")]
+#[serde(rename_all = "snake_case")]
 pub enum Phase {
     Building,
     Ready,
     Flying,
+    /// Flying with a low point above 140 km.
+    Orbit,
+    Landed,
     Crashed,
+    BrokeUp,
     Failed,
 }
 
-/// Sent [`SUMMARY_HZ`] times a second by the sim thread.
+/// The part that broke and why: the load against its limit.
 #[derive(Clone, Debug, Serialize)]
 #[cfg_attr(test, derive(TS))]
-pub struct FlightSummary {
-    pub phase: Phase,
-    pub altitude_m: f64,
-    pub speed_m_s: f64,
+pub struct FailureInfo {
+    pub part: String,
+    pub body: u32,
+    /// compression, tension or bending.
+    pub kind: String,
+    pub load: f64,
+    pub limit: f64,
+    /// Load over limit, all loads together; above 1 it broke.
+    pub share: f64,
     #[cfg_attr(test, ts(type = "number"))]
     pub tick: u64,
+}
+
+/// A planned burn and the orbit it leads to.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct PlanInfo {
+    /// Seconds until the burn's middle.
+    pub in_s: f64,
+    pub prograde_m_s: f64,
+    pub radial_m_s: f64,
+    pub low_km: Option<f64>,
+    pub high_km: Option<f64>,
+    pub burn_s: Option<f64>,
+}
+
+/// Sent [`SUMMARY_HZ`] times a second while a craft is on the pad or flying.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct Summary {
+    pub phase: Phase,
+    #[cfg_attr(test, ts(type = "number"))]
+    pub tick: u64,
+    /// The latest recorded tick: the scrubber's end.
+    #[cfg_attr(test, ts(type = "number"))]
+    pub last_tick: u64,
+    pub scrubbing: bool,
+    pub altitude_m: f64,
+    pub speed_m_s: f64,
+    pub vertical_speed_m_s: f64,
+    pub mach: f64,
+    pub dynamic_pressure_pa: f64,
+    pub g_load: f64,
+    pub throttle: f64,
+    pub angle_of_attack_deg: f64,
+    /// The most loaded part's share of its limit.
+    pub worst_load: f64,
     /// Low and high points of the orbit in km, once there is one.
     pub apsides_km: Option<[f64; 2]>,
+    pub warp: u32,
+    pub on_rails: bool,
+    /// manual, to_orbit or plan.
+    pub pilot: String,
+    pub stage: u32,
+    pub stages_left: u32,
+    pub delta_v_left_m_s: f64,
+    pub failure: Option<FailureInfo>,
+    pub plan: Option<PlanInfo>,
+}
+
+/// A starter-kit part in the builder's list.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct KitEntry {
+    pub id: String,
+    pub name: String,
+    pub about: String,
+    pub height_m: f64,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct TemplateEntry {
+    pub id: String,
+    pub name: String,
+    pub about: String,
+}
+
+/// One row of the stack, bottom first.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct StackRow {
+    pub id: String,
+    /// Filled in by the app; ignored when sent.
+    #[serde(default)]
+    pub name: String,
+    pub material: String,
+    pub propellant: Option<String>,
+    pub fill: f64,
+    pub fins: u8,
+    #[serde(default)]
+    pub is_tank: bool,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct StageInfo {
+    pub delta_v_m_s: f64,
+    pub sea_level_m_s: f64,
+    pub thrust_to_weight: f64,
+    pub burn_s: f64,
+}
+
+/// The builder's live figures.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct CraftStats {
+    pub mass_kg: f64,
+    /// Centre of mass and centre of pressure above the bottom, m.
+    pub com_m: f64,
+    pub cop_m: f64,
+    pub height_m: f64,
+    /// How far the centre of pressure sits behind the centre of mass, in
+    /// body diameters; below 1 the craft may tumble.
+    pub stability_calibers: f64,
+    pub delta_v_m_s: f64,
+    pub stages: Vec<StageInfo>,
+    pub cost: f64,
+    pub parts: u32,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct BuilderState {
+    pub name: String,
+    pub kit: Vec<KitEntry>,
+    pub templates: Vec<TemplateEntry>,
+    pub materials: Vec<String>,
+    pub propellants: Vec<String>,
+    pub stack: Vec<StackRow>,
+    pub stats: Option<CraftStats>,
+    /// Why the stack does not make a craft.
+    pub error: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct SetStack {
+    pub name: String,
+    pub rows: Vec<StackRow>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct Id {
+    pub id: String,
+}
+
+/// The player's hands on the craft.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct Controls {
+    /// 0 to 1.
+    pub throttle: f64,
+    /// Tilt from straight up towards east, degrees.
+    pub pitch_deg: f64,
+    /// Fire the next stage once.
+    pub stage: bool,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct Level {
+    pub level: u32,
+}
+
+/// A burn at the next high or low point.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct BurnAt {
+    pub at_high: bool,
+    pub prograde_m_s: f64,
+    pub radial_m_s: f64,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct Scrub {
+    /// The tick to show, or null to go back to the live flight.
+    #[cfg_attr(test, ts(type = "number | null"))]
+    pub tick: Option<u64>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct SeriesArgs {
+    /// altitude, speed, vertical_speed, dynamic_pressure, angle_of_attack,
+    /// g_load, mass, thrust, drag or load.
+    pub series: String,
+    pub points: u32,
+}
+
+/// One graph: (seconds, value) pairs.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct SeriesData {
+    pub series: String,
+    pub points: Vec<[f64; 2]>,
+}
+
+/// What the main view shows.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[cfg_attr(test, derive(TS))]
+#[serde(rename_all = "snake_case")]
+pub enum Screen {
+    Build,
+    Flight,
+    Map,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct SetScreen {
+    pub screen: Screen,
+}
+
+/// The selected part, for the inspector.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct PartInfo {
+    pub index: u32,
+    pub name: String,
+    pub material: String,
+    pub mass_kg: f64,
+    pub propellant_kg: f64,
+    pub attached: bool,
+    /// Strength along the axis, N, and in bending, N·m.
+    pub axial_strength_n: f64,
+    pub bend_strength_nm: f64,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -96,24 +321,37 @@ pub struct CraftInfo {
 /// Every command, its argument (sent as `{ args }`) and its result. The
 /// handler list in `lib.rs` must match; a test checks the names.
 #[cfg_attr(not(test), allow(dead_code))]
-pub const COMMANDS: [(&str, &str, &str); 10] = [
+pub const COMMANDS: [(&str, &str, &str); 23] = [
     ("sim_step_seconds", "null", "number"),
     ("set_panels", "SetPanels", "null"),
     ("set_blur", "Toggle", "null"),
     ("set_low_detail", "Toggle", "null"),
-    ("launch", "null", "null"),
-    ("pick", "Point", "string | null"),
+    ("set_arrows", "Toggle", "null"),
+    ("pick", "Point", "PartInfo | null"),
     ("set_view", "View", "View"),
     ("list_crafts", "null", "Array<string>"),
     ("save_craft", "CraftName", "CraftInfo"),
-    ("load_craft", "CraftName", "CraftInfo"),
+    ("load_craft", "CraftName", "BuilderState"),
+    ("builder", "null", "BuilderState"),
+    ("set_stack", "SetStack", "BuilderState"),
+    ("use_template", "Id", "BuilderState"),
+    ("launch", "null", "null"),
+    ("set_screen", "SetScreen", "null"),
+    ("controls", "Controls", "null"),
+    ("set_pilot", "Id", "null"),
+    ("set_warp", "Level", "number"),
+    ("plan_burn", "BurnAt", "PlanInfo"),
+    ("circularise", "null", "PlanInfo"),
+    ("clear_plan", "null", "null"),
+    ("scrub", "Scrub", "null"),
+    ("series", "SeriesArgs", "SeriesData"),
 ];
 
 /// The events the app sends and their payloads.
 #[cfg_attr(not(test), allow(dead_code))]
 pub const EVENTS: [(&str, &str); 4] = [
     ("frame", "FrameInfo"),
-    ("summary", "FlightSummary"),
+    ("summary", "Summary"),
     ("autosaved", "CraftInfo"),
     ("renderer_error", "string"),
 ];
@@ -126,7 +364,26 @@ mod tests {
         let decls = [
             FrameInfo::decl(),
             Phase::decl(),
-            FlightSummary::decl(),
+            FailureInfo::decl(),
+            PlanInfo::decl(),
+            Summary::decl(),
+            KitEntry::decl(),
+            TemplateEntry::decl(),
+            StackRow::decl(),
+            StageInfo::decl(),
+            CraftStats::decl(),
+            BuilderState::decl(),
+            SetStack::decl(),
+            Id::decl(),
+            Controls::decl(),
+            Level::decl(),
+            BurnAt::decl(),
+            Scrub::decl(),
+            SeriesArgs::decl(),
+            SeriesData::decl(),
+            Screen::decl(),
+            SetScreen::decl(),
+            PartInfo::decl(),
             SetPanels::decl(),
             Toggle::decl(),
             Point::decl(),

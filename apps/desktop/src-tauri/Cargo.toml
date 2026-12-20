@@ -23,6 +23,10 @@ pollster.workspace = true
 serde.workspace = true
 raw-window-handle = "0.6"
 sandbox-formats.workspace = true
+sandbox-chem.workspace = true
+sandbox-orbits.workspace = true
+sandbox-parts.workspace = true
+sandbox-sim.workspace = true
 
 # The workspace forbids unsafe code. This crate only denies it, so that the one
 # audited line in surface_target (a cached X display handle) can be allowed.
@@ -36,3 +40,4 @@ dbg_macro = "warn"
 serde_json = { workspace = true }
 tempfile = "3.27.0"
 ts-rs = "11"
+png = "0.18"

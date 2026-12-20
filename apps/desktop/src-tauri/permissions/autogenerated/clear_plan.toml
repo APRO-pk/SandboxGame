@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-clear-plan"
+description = "Enables the clear_plan command without any pre-configured scope."
+commands.allow = ["clear_plan"]
+
+[[permission]]
+identifier = "deny-clear-plan"
+description = "Denies the clear_plan command without any pre-configured scope."
+commands.deny = ["clear_plan"]

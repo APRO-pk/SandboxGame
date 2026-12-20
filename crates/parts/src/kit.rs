@@ -336,6 +336,164 @@ pub fn hydrogen_orbiter() -> CraftFile {
     )
 }
 
+/// One row of the builder's stack, listed from the bottom up. Everything
+/// the builder can change about a kit part is here.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StackItem {
+    /// A starter-kit part id. Fins are not rows: they belong to a tank.
+    pub id: String,
+    pub material: String,
+    /// A tank's propellant pair; `None` keeps the kit's.
+    pub propellant: Option<String>,
+    /// A tank's fill at launch, 0 to 1.
+    pub fill: f64,
+    /// An engine's nozzle area ratio; `None` keeps the kit's.
+    pub area_ratio: Option<f64>,
+    /// Fins round this tank (0 for none), and how far above the tank's
+    /// bottom their root starts, m (negative hangs below it).
+    pub fins: u8,
+    pub fin_height_m: f64,
+}
+
+impl StackItem {
+    /// A kit part as the kit has it.
+    ///
+    /// # Errors
+    /// If there is no such part, or it is a fin.
+    pub fn of(id: &str) -> Result<Self, String> {
+        let k = kit_part(id).ok_or_else(|| format!("there is no part {id}"))?;
+        if matches!(k.kind, PartKind::Fin { .. }) {
+            return Err("fins go on a tank, not in the stack".into());
+        }
+        Ok(StackItem {
+            id: id.into(),
+            material: k.material.into(),
+            propellant: None,
+            fill: 1.0,
+            area_ratio: None,
+            fins: 0,
+            fin_height_m: 0.0,
+        })
+    }
+}
+
+/// Most fins one tank can carry.
+pub const MAX_FINS: u8 = 8;
+
+/// Builds a craft from a stack. Stages follow the stack: the bottom
+/// engines fire first, and each decoupler fires with the engines above it.
+///
+/// # Errors
+/// An unknown part or material, fins on something other than a tank, or a
+/// stack that is empty or has no engine at the bottom stage.
+pub fn stack_craft(name: &str, items: &[StackItem]) -> Result<CraftFile, String> {
+    if items.is_empty() {
+        return Err("the stack is empty".into());
+    }
+    let mut s = Stack::new();
+    let mut stages: Vec<Vec<u32>> = vec![Vec::new()];
+    let mut fins = Vec::new();
+    for item in items {
+        let k = kit_part(&item.id).ok_or_else(|| format!("there is no part {}", item.id))?;
+        if matches!(k.kind, PartKind::Fin { .. }) {
+            return Err("fins go on a tank, not in the stack".into());
+        }
+        if crate::materials::material(&item.material).is_none() {
+            return Err(format!("there is no material {}", item.material));
+        }
+        if !(0.0..=1.0).contains(&item.fill) {
+            return Err("a tank's fill is between 0 and 1".into());
+        }
+        let i = s.up(&item.id, |kind| match kind {
+            PartKind::Tank {
+                propellant, fill, ..
+            } => {
+                if let Some(p) = &item.propellant {
+                    p.clone_into(propellant);
+                }
+                *fill = item.fill;
+            }
+            PartKind::Engine { area_ratio, .. } => {
+                if let Some(e) = item.area_ratio {
+                    *area_ratio = e;
+                }
+            }
+            _ => {}
+        });
+        item.material.clone_into(&mut s.parts[i as usize].material);
+        match k.kind {
+            PartKind::Engine { .. } => stages.last_mut().map_or((), |st| st.push(i)),
+            PartKind::Decoupler { .. } => stages.push(vec![i]),
+            _ => {}
+        }
+        if item.fins > 0 {
+            if !matches!(k.kind, PartKind::Tank { .. }) {
+                return Err("fins go on a tank".into());
+            }
+            if item.fins > MAX_FINS {
+                return Err(format!("a tank takes at most {MAX_FINS} fins"));
+            }
+            fins.push((i, item.fins, item.fin_height_m));
+        }
+    }
+    if stages[0].is_empty() {
+        return Err("the bottom stage needs an engine".into());
+    }
+    for (on, count, height) in fins {
+        s.fins(on, count, height);
+    }
+    Ok(s.craft(name, "", stages))
+}
+
+/// The stack each template is built from, for the builder to edit.
+#[must_use]
+pub fn template_stack(id: &str) -> Option<Vec<StackItem>> {
+    let item = |id: &str| StackItem::of(id).unwrap_or_else(|e| panic!("{e}"));
+    let with = |id: &str, edit: &dyn Fn(&mut StackItem)| {
+        let mut i = item(id);
+        edit(&mut i);
+        i
+    };
+    match id {
+        "sounding_rocket" => Some(vec![
+            with("upper_kerolox", &|i| i.area_ratio = Some(10.0)),
+            with("tank_medium", &|i| {
+                i.fill = 0.15;
+                i.fins = 6;
+                i.fin_height_m = -2.0;
+            }),
+            item("probe_core"),
+            item("nose_cone"),
+        ]),
+        "kerosene_orbiter" | "hydrogen_orbiter" => {
+            let h = id == "hydrogen_orbiter";
+            Some(vec![
+                item(if h {
+                    "booster_methalox"
+                } else {
+                    "booster_kerolox"
+                }),
+                with("tank_long", &|i| {
+                    i.fins = 4;
+                    if h {
+                        i.propellant = Some("lox_methane".into());
+                    }
+                }),
+                item("decoupler"),
+                item(if h { "upper_hydrolox" } else { "upper_kerolox" }),
+                with(if h { "tank_medium" } else { "tank_short" }, &|i| {
+                    if h {
+                        i.propellant = Some("lox_lh2".into());
+                    }
+                }),
+                item("probe_core"),
+                item("nose_cone"),
+            ])
+        }
+        _ => None,
+    }
+}
+
 /// The three templates, in the order the builder offers them.
 #[must_use]
 pub fn templates() -> Vec<(&'static str, CraftFile)> {
@@ -344,4 +502,30 @@ pub fn templates() -> Vec<(&'static str, CraftFile)> {
         ("kerosene_orbiter", kerosene_orbiter()),
         ("hydrogen_orbiter", hydrogen_orbiter()),
     ]
+}
+
+#[cfg(test)]
+mod stack_tests {
+    use super::*;
+
+    #[test]
+    fn template_stacks_rebuild_the_templates_exactly() {
+        for (id, craft) in templates() {
+            let items = template_stack(id).expect("stack");
+            let mut built = stack_craft(&craft.name, &items).expect("builds");
+            built.description.clone_from(&craft.description);
+            assert_eq!(built, craft, "{id}");
+        }
+    }
+
+    #[test]
+    fn bad_stacks_are_refused() {
+        assert!(stack_craft("x", &[]).is_err());
+        let tank = StackItem::of("tank_short").expect("tank");
+        assert!(stack_craft("x", std::slice::from_ref(&tank)).is_err());
+        assert!(StackItem::of("fin").is_err());
+        let mut engine = StackItem::of("booster_kerolox").expect("engine");
+        engine.fins = 4;
+        assert!(stack_craft("x", &[engine, tank]).is_err());
+    }
 }

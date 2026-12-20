@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-plan-burn"
+description = "Enables the plan_burn command without any pre-configured scope."
+commands.allow = ["plan_burn"]
+
+[[permission]]
+identifier = "deny-plan-burn"
+description = "Denies the plan_burn command without any pre-configured scope."
+commands.deny = ["plan_burn"]

@@ -1,10 +1,16 @@
 <!--
   The HUD over the native wgpu world, built from the glass kit.
-  - A click on empty space picks a part; a drag on empty space turns the view,
-    and the wheel zooms. Neither ever lands on a panel.
-  - The inspector follows the selected part every frame (`frame` event).
-  - The flight gauges update from the 20 Hz `summary` event.
-  - Panel rectangles are reported so wgpu can blur the world under them.
+  - Build: templates, the starter kit, the stack (bottom first in the craft,
+    shown top first like the rocket), the selected row's material, tank and
+    fins, and the craft's live figures.
+  - Flight and Map: gauges, throttle and pitch, staging, the autopilot, time
+    warp, the burn planner, the recorder with its graphs and scrubber, and
+    the break-up card when a part fails.
+  - Empty space belongs to the world: a click picks a part, a drag turns
+    the view, the wheel zooms. Panel rectangles are reported so the world
+    blurs under them.
+  Keys in flight: Space stage, Z full throttle, X engines off, Shift and
+  Ctrl throttle up and down, A and D pitch, M map, comma and full stop warp.
 -->
 <script lang="ts">
   import { onMount, tick } from 'svelte';
@@ -16,20 +22,120 @@
   import Tooltip from './glass/Tooltip.svelte';
   import TierRow from './glass/TierRow.svelte';
   import Inspector from './glass/Inspector.svelte';
-  import { MATERIALS } from './materials';
-  import { call, inApp, on, reportPanels, type FlightSummary, type FrameInfo, type View } from './world/bridge';
+  import Graph from './flight/Graph.svelte';
+  import { MATERIALS, materialIndex } from './materials';
+  import {
+    call,
+    inApp,
+    on,
+    reportPanels,
+    type BuilderState,
+    type FrameInfo,
+    type PartInfo,
+    type Screen,
+    type StackRow,
+    type Summary,
+    type View,
+  } from './world/bridge';
 
+  const WARP_LEVELS = [1, 2, 3, 4, 10, 100, 1000, 10000, 100000];
+  const GRAPHS: { id: string; label: string; unit: string; scale: number }[] = [
+    { id: 'altitude', label: 'Altitude', unit: 'km', scale: 1 / 1000 },
+    { id: 'speed', label: 'Speed', unit: 'm/s', scale: 1 },
+    { id: 'dynamic_pressure', label: 'Air pressure on the nose', unit: 'kPa', scale: 1 / 1000 },
+    { id: 'g_load', label: 'g-force', unit: 'g', scale: 1 },
+    { id: 'load', label: 'Worst part load', unit: '× limit', scale: 1 },
+    { id: 'angle_of_attack', label: 'Angle of attack', unit: '°', scale: 180 / Math.PI },
+    { id: 'mass', label: 'Mass', unit: 't', scale: 1 / 1000 },
+  ];
+  const PROPELLANT_NAMES: Record<string, string> = {
+    lox_kerosene: 'Oxygen and kerosene',
+    lox_methane: 'Oxygen and methane',
+    lox_lh2: 'Oxygen and hydrogen',
+    n2o4_udmh: 'Hypergolic',
+  };
+
+  let screen = $state<Screen>('build');
   let frame = $state<FrameInfo | null>(null);
-  let summary = $state<FlightSummary | null>(null);
+  let summary = $state<Summary | null>(null);
+  let build = $state<BuilderState | null>(null);
+  let picked = $state<PartInfo | null>(null);
+  let rowIndex = $state<number | null>(null);
   let blur = $state(true);
   let lowDetail = $state(false);
+  let forces = $state(false);
   let fps = $state(0);
   let crafts = $state<string[]>([]);
-  let saveName = $state('My rocket');
   let message = $state('');
-  let material = $state(0);
+  let throttle = $state(1);
+  let pitch = $state(0);
+  let warpNote = $state('');
+  let burnAtHigh = $state(true);
+  let prograde = $state(0);
+  let radial = $state(0);
+  let graph = $state('altitude');
+  let graphPoints = $state<[number, number][]>([]);
   let viewport = $state({ width: window.innerWidth, height: window.innerHeight, rtl: false });
-  let view: View = { yaw_deg: 37, pitch_deg: 2, distance_m: 70 };
+  let view: View = { yaw_deg: 30, pitch_deg: 12, distance_m: 70 };
+
+  const flying = $derived(screen !== 'build');
+  const phase = $derived(summary?.phase ?? 'ready');
+  const ended = $derived(['landed', 'crashed', 'broke_up', 'failed'].includes(phase));
+  const apsides = $derived(summary?.apsides_km ?? null);
+  const graphInfo = $derived(GRAPHS.find((g) => g.id === graph) ?? GRAPHS[0]);
+  const seconds = (t: number) => t / 60;
+
+  // ---- Builder ----------------------------------------------------------
+
+  async function refreshBuilder() {
+    build = (await call('builder')) ?? build;
+  }
+
+  async function setStack(rows: StackRow[], keep: number | null = rowIndex, name = build?.name ?? 'My rocket') {
+    try {
+      const next = await call('set_stack', { name: name.trim() || 'My rocket', rows });
+      if (next) build = next;
+      rowIndex = keep !== null && keep < rows.length ? keep : null;
+    } catch (e) {
+      message = String(e);
+    }
+  }
+
+  function rows(): StackRow[] {
+    return (build?.stack ?? []).map((r) => ({ ...r }));
+  }
+
+  function addPart(id: string) {
+    const r = rows();
+    const at = rowIndex === null ? r.length : rowIndex + 1;
+    r.splice(at, 0, { id, name: '', material: 'aluminium', propellant: null, fill: 1, fins: 0, is_tank: false });
+    void setStack(r, at);
+  }
+
+  function removeRow(i: number) {
+    const r = rows();
+    r.splice(i, 1);
+    void setStack(r, null);
+  }
+
+  function moveRow(i: number, by: number) {
+    const r = rows();
+    const j = i + by;
+    if (j < 0 || j >= r.length) return;
+    [r[i], r[j]] = [r[j], r[i]];
+    void setStack(r, j);
+  }
+
+  function editRow(i: number, change: Partial<StackRow>) {
+    const r = rows();
+    r[i] = { ...r[i], ...change };
+    void setStack(r, i);
+  }
+
+  async function useTemplate(id: string) {
+    build = (await call('use_template', { id })) ?? build;
+    rowIndex = null;
+  }
 
   async function refreshCrafts() {
     crafts = (await call('list_crafts')) ?? [];
@@ -37,8 +143,8 @@
 
   async function save() {
     try {
-      const info = await call('save_craft', { name: saveName.trim() });
-      if (info) message = `Saved “${info.name}” (${info.parts} parts).`;
+      const info = await call('save_craft', { name: (build?.name ?? '').trim() || 'My rocket' });
+      if (info) message = `Saved “${info.name}”.`;
       await refreshCrafts();
     } catch (e) {
       message = String(e);
@@ -47,12 +153,110 @@
 
   async function load(name: string) {
     try {
-      const info = await call('load_craft', { name });
-      if (info) message = `Loaded “${info.name}”.`;
+      build = (await call('load_craft', { name })) ?? build;
+      rowIndex = null;
+      message = `Loaded “${name}”.`;
     } catch (e) {
       message = String(e);
     }
   }
+
+  // ---- Flight -----------------------------------------------------------
+
+  async function launch() {
+    try {
+      await call('launch');
+      screen = 'flight';
+      throttle = 1;
+      pitch = 0;
+      warpNote = '';
+      view = (await call('set_view', { yaw_deg: 30, pitch_deg: 8, distance_m: 90 })) ?? view;
+    } catch (e) {
+      message = String(e);
+    }
+  }
+
+  async function show(s: Screen) {
+    try {
+      await call('set_screen', { screen: s });
+      screen = s;
+      if (s === 'build') {
+        summary = null;
+        await refreshBuilder();
+      }
+    } catch (e) {
+      message = String(e);
+    }
+  }
+
+  function sendControls(stage = false) {
+    void call('controls', { throttle, pitch_deg: pitch, stage });
+  }
+
+  async function warp(level: number) {
+    try {
+      await call('set_warp', { level });
+      warpNote = '';
+    } catch (e) {
+      warpNote = String(e);
+    }
+  }
+
+  function warpStep(by: number) {
+    const now = WARP_LEVELS.indexOf(summary?.warp ?? 1);
+    const next = WARP_LEVELS[Math.min(WARP_LEVELS.length - 1, Math.max(0, now + by))];
+    void warp(next);
+  }
+
+  async function pilot(id: string) {
+    try {
+      await call('set_pilot', { id });
+    } catch (e) {
+      message = String(e);
+    }
+  }
+
+  async function planBurn() {
+    try {
+      await call('plan_burn', { at_high: burnAtHigh, prograde_m_s: prograde, radial_m_s: radial });
+    } catch (e) {
+      message = String(e);
+    }
+  }
+
+  async function circularise() {
+    try {
+      const p = await call('circularise');
+      if (p) {
+        prograde = Math.round(p.prograde_m_s);
+        radial = 0;
+        burnAtHigh = true;
+      }
+    } catch (e) {
+      message = String(e);
+    }
+  }
+
+  async function scrubTo(tickAt: number | null) {
+    await call('scrub', { tick: tickAt === null ? null : Math.round(tickAt) });
+  }
+
+  async function refreshGraph() {
+    if (!flying) return;
+    try {
+      const d = await call('series', { series: graph, points: 300 });
+      if (d) graphPoints = d.points.map(([t, v]) => [t, v * graphInfo.scale] as [number, number]);
+    } catch {
+      graphPoints = [];
+    }
+  }
+
+  function replayBreakUp() {
+    const f = summary?.failure;
+    if (f) void scrubTo(Math.max(0, f.tick - 5 * 60));
+  }
+
+  // ---- Wiring -----------------------------------------------------------
 
   onMount(() => {
     let times: number[] = [];
@@ -64,12 +268,20 @@
         fps = Math.round(1000 / (times.reduce((a, b) => a + b, 0) / times.length));
       }),
       on('summary', (s) => (summary = s)),
-      on('autosaved', (c) => (message = `Autosaved ${c.parts} parts.`)),
+      on('autosaved', () => (message = 'Autosaved.')),
     ];
+    void refreshBuilder();
     void refreshCrafts();
+    const graphTimer = setInterval(refreshGraph, 1000);
 
     const observer = new ResizeObserver(reportPanels);
-    document.querySelectorAll('.panel').forEach((p) => observer.observe(p));
+    const watch = () => document.querySelectorAll('.panel').forEach((p) => observer.observe(p));
+    watch();
+    const mo = new MutationObserver(() => {
+      watch();
+      reportPanels();
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
     const resize = () => {
       viewport = { ...viewport, width: window.innerWidth, height: window.innerHeight };
       reportPanels();
@@ -77,8 +289,6 @@
     window.addEventListener('resize', resize);
     reportPanels();
 
-    // Empty space belongs to the 3D world: a click picks, a drag turns the
-    // view, the wheel zooms.
     let drag: { x: number; y: number; moved: boolean } | null = null;
     const onWorld = (e: Event) => !(e.target as Element).closest('.panel');
     const down = (e: PointerEvent) => {
@@ -93,8 +303,8 @@
       view = { ...view, yaw_deg: view.yaw_deg - dx * 0.4, pitch_deg: view.pitch_deg + dy * 0.3 };
       view = (await call('set_view', view)) ?? view;
     };
-    const up = (e: PointerEvent) => {
-      if (drag && !drag.moved) void call('pick', { x: e.clientX, y: e.clientY });
+    const up = async (e: PointerEvent) => {
+      if (drag && !drag.moved) picked = (await call('pick', { x: e.clientX, y: e.clientY })) ?? null;
       drag = null;
     };
     const wheel = async (e: WheelEvent) => {
@@ -102,83 +312,321 @@
       view = { ...view, distance_m: view.distance_m * Math.exp(e.deltaY * 0.001) };
       view = (await call('set_view', view)) ?? view;
     };
+    const key = (e: KeyboardEvent) => {
+      if (!flying || (e.target as Element).closest('input, select, textarea')) return;
+      const k = e.key.toLowerCase();
+      if (k === ' ') sendControls(true);
+      else if (k === 'z') (throttle = 1), sendControls();
+      else if (k === 'x') (throttle = 0), sendControls();
+      else if (k === 'shift') (throttle = Math.min(1, throttle + 0.1)), sendControls();
+      else if (k === 'control') (throttle = Math.max(0, throttle - 0.1)), sendControls();
+      else if (k === 'a') (pitch = Math.max(-90, pitch - 1)), sendControls();
+      else if (k === 'd') (pitch = Math.min(90, pitch + 1)), sendControls();
+      else if (k === 'm') void show(screen === 'map' ? 'flight' : 'map');
+      else if (k === '.') warpStep(1);
+      else if (k === ',') warpStep(-1);
+      else return;
+      e.preventDefault();
+    };
     window.addEventListener('pointerdown', down);
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
     window.addEventListener('wheel', wheel, { passive: true });
+    window.addEventListener('keydown', key);
     return () => {
       stops.forEach((s) => s());
+      clearInterval(graphTimer);
       observer.disconnect();
+      mo.disconnect();
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointerdown', down);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('wheel', wheel);
+      window.removeEventListener('keydown', key);
     };
   });
 
-  // The inspector moves every frame, so its rectangle is reported after each move.
   $effect(() => {
     void frame?.anchor;
     void tick().then(reportPanels);
   });
 
-  const phase = $derived(summary?.phase ?? 'building');
-  const apsides = $derived(summary?.apsides_km ?? null);
-  const inOrbit = $derived(apsides !== null && apsides[0] > 140);
+  $effect(() => {
+    void graph;
+    void refreshGraph();
+  });
+
+  const row = $derived(rowIndex !== null ? (build?.stack[rowIndex] ?? null) : null);
+  const stats = $derived(build?.stats ?? null);
+  const stabilityStatus = $derived(
+    !stats ? 'normal' : stats.stability_calibers < 1 ? 'warning' : 'good',
+  );
+  const rowI = $derived(rowIndex ?? 0);
+  const mat = $derived(row ? materialIndex(row.material) : 0);
+  const plan = $derived(summary?.plan ?? null);
+  const failure = $derived(summary?.failure ?? null);
+  const twr = $derived(stats?.stages[0]?.thrust_to_weight ?? null);
 </script>
 
 <main>
   <div class="top">
-    <Panel title="Build">
-      <Toolbar label="Build">
-        <Button primary disabled={phase !== 'ready'} onclick={() => call('launch')}>Launch</Button>
+    <Panel title="Sandbox">
+      <Toolbar label="Screens and display">
+        <Button pressed={screen === 'build'} onclick={() => show('build')}>Build</Button>
+        <Button pressed={screen === 'flight'} disabled={!summary} onclick={() => show('flight')}>Flight</Button>
+        <Button pressed={screen === 'map'} disabled={!summary} onclick={() => show('map')}>Map</Button>
         <Tooltip text="Blurs the world behind the panels. Off is faster on slow computers.">
           <Button pressed={blur} onclick={() => { blur = !blur; void call('set_blur', { on: blur }); }}>Blur</Button>
         </Tooltip>
         <Tooltip text="No shadows and no blur, for slow computers.">
           <Button pressed={lowDetail} onclick={() => { lowDetail = !lowDetail; void call('set_low_detail', { on: lowDetail }); }}>Low detail</Button>
         </Tooltip>
+        {#if flying}
+          <Tooltip text="Thrust (orange), drag (blue), weight (yellow) and side force (purple) on the craft.">
+            <Button pressed={forces} onclick={() => { forces = !forces; void call('set_arrows', { on: forces }); }}>Forces</Button>
+          </Tooltip>
+        {/if}
       </Toolbar>
     </Panel>
   </div>
 
-  <div class="library">
-    <Panel title="Crafts">
-      <List label="Saved crafts" items={crafts.map((c) => ({ id: c, label: c }))} onpick={(c) => load(c.id)} empty="No saved crafts yet." />
-      <form class="save" onsubmit={(e) => { e.preventDefault(); void save(); }}>
-        <input aria-label="Craft name" bind:value={saveName} maxlength="64" />
-        <Button onclick={save}>Save</Button>
-      </form>
-      {#if message}<p class="message" role="status">{message}</p>{/if}
-    </Panel>
-  </div>
+  {#if !flying && build}
+    <!-- ================= Build ================= -->
+    <div class="left">
+      <Panel title="Templates">
+        <List label="Templates" items={build.templates.map((t) => ({ id: t.id, label: t.name, detail: t.about }))} onpick={(t) => useTemplate(t.id)} />
+      </Panel>
+      <Panel title="Parts">
+        <p class="hint">Adds the part above the selected row.</p>
+        <List label="Starter kit" items={build.kit.map((k) => ({ id: k.id, label: k.name, detail: k.about }))} onpick={(k) => addPart(k.id)} />
+      </Panel>
+    </div>
 
-  {#if frame?.selected}
-    <Inspector anchor={frame.anchor} visible={frame.anchor_visible} title="Inspector" {viewport}>
-      <p class="name">{frame.selected}</p>
-      <TierRow
-        current={MATERIALS[material]}
-        next={MATERIALS[material + 1] ?? null}
-        onprev={material > 0 ? () => material-- : undefined}
-        onnext={() => material++}
-      />
-    </Inspector>
+    <div class="right">
+      <Panel title="Stack">
+        <label class="field">
+          <span>Name</span>
+          <input
+            value={build.name}
+            maxlength="64"
+            onchange={(e) => setStack(rows(), rowIndex, (e.target as HTMLInputElement).value)}
+          />
+        </label>
+        <ol class="stack" aria-label="Stack, top first">
+          {#each build.stack.map((r, i) => ({ r, i })).reverse() as { r, i } (i)}
+            <li>
+              <button class="row" aria-pressed={rowIndex === i} onclick={() => (rowIndex = rowIndex === i ? null : i)}>
+                <span>{r.name}</span>
+                {#if r.fins > 0}<span class="tag">{r.fins} fins</span>{/if}
+              </button>
+              <span class="row-tools">
+                <button aria-label="Move {r.name} up" onclick={() => moveRow(i, 1)} disabled={i === build.stack.length - 1}>↑</button>
+                <button aria-label="Move {r.name} down" onclick={() => moveRow(i, -1)} disabled={i === 0}>↓</button>
+                <button aria-label="Remove {r.name}" onclick={() => removeRow(i)}>✕</button>
+              </span>
+            </li>
+          {/each}
+        </ol>
+        {#if build.error}<p class="error" role="alert">{build.error}</p>{/if}
+        <div class="actions">
+          <Button primary disabled={!!build.error} onclick={launch}>Launch</Button>
+          <Button disabled={!!build.error} onclick={save}>Save</Button>
+        </div>
+      </Panel>
+
+      {#if row && rowIndex !== null}
+        <Panel title={row.name}>
+          <TierRow
+            current={MATERIALS[mat]}
+            next={MATERIALS[mat + 1] ?? null}
+            onprev={mat > 0 ? () => editRow(rowI, { material: MATERIALS[mat - 1].id }) : undefined}
+            onnext={mat + 1 < MATERIALS.length ? () => editRow(rowI, { material: MATERIALS[mat + 1].id }) : undefined}
+          />
+          {#if row.is_tank}
+            <label class="field">
+              <span>Propellant</span>
+              <select value={row.propellant ?? ''} onchange={(e) => editRow(rowI, { propellant: (e.target as HTMLSelectElement).value || null })}>
+                <option value="">As built</option>
+                {#each build.propellants as p (p)}<option value={p}>{PROPELLANT_NAMES[p] ?? p}</option>{/each}
+              </select>
+            </label>
+            <label class="field">
+              <span>Fill {Math.round(row.fill * 100)} %</span>
+              <input type="range" min="0" max="1" step="0.05" value={row.fill} onchange={(e) => editRow(rowI, { fill: Number((e.target as HTMLInputElement).value) })} />
+            </label>
+            <label class="field">
+              <span>Fins</span>
+              <select value={row.fins} onchange={(e) => editRow(rowI, { fins: Number((e.target as HTMLSelectElement).value) })}>
+                {#each [0, 2, 3, 4, 6, 8] as n (n)}<option value={n}>{n === 0 ? 'None' : `${n}, evenly round`}</option>{/each}
+              </select>
+            </label>
+          {/if}
+        </Panel>
+      {/if}
+
+      <Panel title="Saved crafts">
+        <List label="Saved crafts" items={crafts.map((c) => ({ id: c, label: c }))} onpick={(c) => load(c.id)} empty="No saved crafts yet." />
+        {#if message}<p class="message" role="status">{message}</p>{/if}
+      </Panel>
+    </div>
+
+    <div class="bottom-left">
+      <Panel title="Craft">
+        {#if stats}
+          <Gauge label="Mass" value={stats.mass_kg / 1000} unit="t" digits={1} />
+          <Gauge label="Height" value={stats.height_m} unit="m" digits={1} />
+          <Gauge label="Δv in vacuum" value={stats.delta_v_m_s} unit="m/s" status={stats.delta_v_m_s >= 9400 ? 'good' : 'normal'} />
+          <Gauge label="Thrust to weight at lift-off" value={twr} digits={2} status={twr !== null && twr < 1.2 ? 'warning' : 'normal'} />
+          <Tooltip text="How far the centre of pressure sits behind the centre of mass, in body widths. Below 1 the craft may tumble.">
+            <Gauge label="Stability" value={stats.stability_calibers} unit="widths" digits={1} status={stabilityStatus} />
+          </Tooltip>
+          <p class="figures">
+            Centre of mass {stats.com_m.toFixed(1)} m, centre of pressure {stats.cop_m.toFixed(1)} m above the bottom.
+            {stats.stages.length} stage{stats.stages.length === 1 ? '' : 's'}, {stats.parts} parts, cost {Math.round(stats.cost).toLocaleString()}.
+          </p>
+        {:else}
+          <p class="hint">{inApp ? 'Fix the stack to see its figures.' : 'Open in the app to build.'}</p>
+        {/if}
+      </Panel>
+    </div>
   {/if}
 
-  <div class="gauges">
-    <Panel title="Flight">
-      {#if summary}
-        <p class="phase" data-bad={phase === 'crashed' || phase === 'failed'}><span>Phase</span><span>{phase}</span></p>
-        <Gauge label="Altitude" value={summary.altitude_m / 1000} unit="km" digits={1} min={0} max={300} />
-        <Gauge label="Speed" value={summary.speed_m_s} unit="m/s" min={0} max={7800} />
-        <Gauge label="Orbit low point" value={apsides ? apsides[0] : null} unit="km" status={inOrbit ? 'good' : 'normal'} />
-        <Gauge label="Frame rate" value={fps} unit="fps" status={fps > 0 && fps < 30 ? 'warning' : 'normal'} />
-      {:else}
-        <p class="hint">{inApp ? 'Starting the world…' : 'Open in the app to see the world.'}</p>
+  {#if flying}
+    <!-- ================= Flight and map ================= -->
+    <div class="bottom-left">
+      <Panel title={screen === 'map' ? 'Map' : 'Flight'}>
+        {#if summary}
+          <p class="phase" data-bad={['crashed', 'broke_up', 'failed'].includes(phase)} data-good={phase === 'orbit'}>
+            <span>Status</span><span>{phase.replace('_', ' ')}</span>
+          </p>
+          <Gauge label="Altitude" value={summary.altitude_m / 1000} unit="km" digits={1} min={0} max={400} />
+          <Gauge label="Speed" value={summary.speed_m_s} unit="m/s" min={0} max={8000} />
+          <Gauge label="Orbit low point" value={apsides ? apsides[0] : null} unit="km" digits={0} status={phase === 'orbit' ? 'good' : 'normal'} />
+          <Gauge label="Orbit high point" value={apsides ? apsides[1] : null} unit="km" digits={0} />
+          <Gauge label="Air pressure on the nose" value={summary.dynamic_pressure_pa / 1000} unit="kPa" digits={1} />
+          <Gauge label="Worst part load" value={summary.worst_load * 100} unit="% of limit" digits={0} status={summary.worst_load > 0.8 ? 'critical' : summary.worst_load > 0.5 ? 'warning' : 'normal'} />
+          <Gauge label="Δv left" value={summary.delta_v_left_m_s} unit="m/s" />
+          <Gauge label="Frame rate" value={fps} unit="fps" status={fps > 0 && fps < 30 ? 'warning' : 'normal'} />
+        {/if}
+      </Panel>
+    </div>
+
+    <div class="controls">
+      <Panel title="Controls">
+        <label class="field">
+          <span>Throttle {Math.round(throttle * 100)} %</span>
+          <input type="range" min="0" max="1" step="0.01" bind:value={throttle} oninput={() => sendControls()} disabled={ended} />
+        </label>
+        <label class="field">
+          <span>Tilt east {pitch}°</span>
+          <input type="range" min="-90" max="90" step="1" bind:value={pitch} oninput={() => sendControls()} disabled={ended} />
+        </label>
+        <div class="actions">
+          <Button disabled={ended || (summary?.stages_left ?? 0) === 0} onclick={() => sendControls(true)}>
+            Stage{summary ? ` (${summary.stages_left} left)` : ''}
+          </Button>
+          <Tooltip text="Flies a gravity turn to a 300 km orbit. Moving the throttle or staging takes the controls back.">
+            <Button pressed={summary?.pilot === 'to_orbit'} disabled={ended} onclick={() => pilot(summary?.pilot === 'to_orbit' ? 'manual' : 'to_orbit')}>Autopilot to orbit</Button>
+          </Tooltip>
+        </div>
+      </Panel>
+    </div>
+
+    <div class="right">
+      <Panel title="Time warp">
+        <Toolbar label="Warp levels">
+          {#each WARP_LEVELS as w (w)}
+            <Button pressed={summary?.warp === w} disabled={ended} onclick={() => warp(w)}>{w.toLocaleString()}×</Button>
+          {/each}
+        </Toolbar>
+        <p class="hint">
+          {#if warpNote}{warpNote}{:else if summary?.on_rails}On rails: the orbit is followed exactly; any burn drops back to 1×.{:else}Up to 4× runs the full physics. Faster needs 100 km and the engines off.{/if}
+        </p>
+      </Panel>
+
+      {#if screen === 'map'}
+        <Panel title="Burn planner">
+          <div class="actions">
+            <Button pressed={burnAtHigh} onclick={() => (burnAtHigh = true)}>At high point</Button>
+            <Button pressed={!burnAtHigh} onclick={() => (burnAtHigh = false)}>At low point</Button>
+          </div>
+          <label class="field"><span>Prograde, m/s</span><input type="number" step="1" bind:value={prograde} /></label>
+          <label class="field"><span>Radial out, m/s</span><input type="number" step="1" bind:value={radial} /></label>
+          <div class="actions">
+            <Button onclick={planBurn}>Plan</Button>
+            <Tooltip text="Plans the burn at the high point that makes the orbit round, and flies it.">
+              <Button onclick={circularise}>Circularise</Button>
+            </Tooltip>
+            <Button disabled={!summary?.plan} onclick={() => call('clear_plan')}>Clear</Button>
+          </div>
+          {#if plan}
+                        <p class="figures">
+              Burn in {Math.max(0, plan.in_s).toFixed(0)} s{plan.burn_s !== null ? `, lasting ${plan.burn_s.toFixed(0)} s` : ''}.
+              New orbit: {plan.low_km?.toFixed(0) ?? '—'} × {plan.high_km?.toFixed(0) ?? '—'} km.
+            </p>
+            <Button pressed={summary?.pilot === 'plan'} onclick={() => pilot(summary?.pilot === 'plan' ? 'manual' : 'plan')}>Fly the burn</Button>
+          {/if}
+        </Panel>
       {/if}
-    </Panel>
-  </div>
+
+      {#if failure}
+        <Panel title="What broke">
+          <p class="figures">
+            <strong>{failure.part}</strong> failed in {failure.kind} at {seconds(failure.tick).toFixed(1)} s:
+            the load reached {(failure.share * 100).toFixed(0)} % of what it could take.
+          </p>
+          <div class="bar" role="img" aria-label="Load {(failure.share * 100).toFixed(0)} percent of the limit">
+            <span style="inline-size: {Math.min(100, (100 / Math.max(failure.share, 1)) * 1)}%"></span>
+            <span class="over" style="inline-size: {Math.min(100, 100 - 100 / Math.max(failure.share, 1))}%"></span>
+          </div>
+          <p class="hint">Load {(failure.load / 1000).toFixed(0)} k against a limit of {(failure.limit / 1000).toFixed(0)} k ({failure.kind === 'bending' ? 'N·m' : 'N'}).</p>
+          <Button onclick={replayBreakUp}>Replay the break-up</Button>
+        </Panel>
+      {/if}
+    </div>
+
+    <div class="recorder">
+      <Panel title="Recorder">
+        <div class="actions">
+          <select aria-label="Graph" bind:value={graph}>
+            {#each GRAPHS as g (g.id)}<option value={g.id}>{g.label}</option>{/each}
+          </select>
+          {#if summary?.scrubbing}<Button onclick={() => scrubTo(null)}>Back to live</Button>{/if}
+        </div>
+        <Graph
+          points={graphPoints}
+          label={graphInfo.label}
+          unit={graphInfo.unit}
+          at={summary ? seconds(summary.tick) : null}
+        />
+        {#if summary}
+          <input
+            class="scrubber"
+            type="range"
+            aria-label="Flight time"
+            min="0"
+            max={summary.last_tick}
+            step="6"
+            value={summary.tick}
+            oninput={(e) => scrubTo(Number((e.target as HTMLInputElement).value))}
+          />
+          <p class="hint">{seconds(summary.tick).toFixed(1)} s of {seconds(summary.last_tick).toFixed(1)} s{summary.scrubbing ? ', replayed' : ''}.</p>
+        {/if}
+      </Panel>
+    </div>
+  {/if}
+
+  {#if frame?.selected && picked}
+    <Inspector anchor={frame.anchor} visible={frame.anchor_visible} title="Inspector" {viewport}>
+      <p class="name">{picked.name}</p>
+      <p class="figures">
+        {picked.material}, {Math.round(picked.mass_kg).toLocaleString()} kg{picked.propellant_kg > 0 ? `, of it ${Math.round(picked.propellant_kg).toLocaleString()} kg propellant` : ''}.
+        {picked.attached ? '' : 'No longer attached.'}
+      </p>
+      <p class="hint">Takes {(picked.axial_strength_n / 1e6).toFixed(1)} MN along its axis and {(picked.bend_strength_nm / 1e6).toFixed(1)} MN·m in bending.</p>
+    </Inspector>
+  {/if}
 </main>
 
 <style>
@@ -191,23 +639,45 @@
     inset-block-start: 16px;
     inset-inline-start: 16px;
   }
-  .library {
+  .left,
+  .right {
     position: absolute;
-    inset-block-start: 16px;
-    inset-inline-end: 16px;
-    inline-size: 240px;
+    inset-block-start: 96px;
+    display: grid;
+    gap: 8px;
+    max-block-size: calc(100% - 112px);
+    overflow-y: auto;
   }
-  .gauges {
+  .left {
+    inset-inline-start: 16px;
+    inline-size: 260px;
+    max-block-size: calc(100% - 420px);
+  }
+  .right {
+    inset-inline-end: 16px;
+    inline-size: 280px;
+  }
+  .bottom-left {
     position: absolute;
     inset-inline-start: 16px;
     inset-block-end: 16px;
-    inline-size: 260px;
-    display: grid;
-    gap: 4px;
+    inline-size: 270px;
   }
-  .gauges :global(.panel) {
+  .bottom-left :global(.panel) {
     display: grid;
     gap: 6px;
+  }
+  .controls {
+    position: absolute;
+    inset-inline-start: 302px;
+    inset-block-end: 16px;
+    inline-size: 280px;
+  }
+  .recorder {
+    position: absolute;
+    inset-inline-start: 598px;
+    inset-block-end: 16px;
+    inline-size: 340px;
   }
   .phase {
     display: flex;
@@ -219,40 +689,128 @@
   }
   .phase span:last-child {
     text-transform: capitalize;
+    font-weight: 600;
   }
   .phase[data-bad='true'] span:last-child {
     color: var(--status-critical);
-    font-weight: 600;
+  }
+  .phase[data-good='true'] span:last-child {
+    color: var(--status-good);
   }
   .name {
     margin: 0 0 6px;
     font-weight: 600;
   }
   .hint,
-  .message {
-    margin: 0;
+  .message,
+  .figures {
+    margin: 6px 0 0;
     font-size: 13px;
     color: var(--text-secondary);
   }
-  .message {
-    margin-block-start: 8px;
+  .figures {
+    color: var(--text-primary);
   }
-  .save {
+  .error {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--status-critical);
+  }
+  .actions {
     display: flex;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 6px;
     margin-block-start: 8px;
   }
-  input {
+  .field {
+    display: grid;
+    gap: 2px;
+    margin-block-start: 8px;
+    font-size: 13px;
+  }
+  .field span {
+    color: var(--text-secondary);
+  }
+  .stack {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .stack li {
+    display: flex;
+    gap: 4px;
+  }
+  .row {
     flex: 1;
-    min-inline-size: 0;
+    display: flex;
+    justify-content: space-between;
+    text-align: start;
+  }
+  .row[aria-pressed='true'] {
+    box-shadow: inset 0 0 0 2px var(--glass-focus);
+  }
+  .tag {
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+  .row-tools {
+    display: flex;
+    gap: 2px;
+  }
+  button.row,
+  .row-tools button {
+    font: inherit;
+    font-size: 13px;
+    color: inherit;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--glass-edge);
+    border-radius: 6px;
+    padding: 3px 8px;
+    cursor: pointer;
+  }
+  .row-tools button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  button:focus-visible {
+    outline: 2px solid var(--glass-focus);
+    outline-offset: 2px;
+  }
+  .bar {
+    display: flex;
+    block-size: 8px;
+    margin-block-start: 6px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.3);
+  }
+  .bar span {
+    background: var(--status-warning);
+  }
+  .bar .over {
+    background: var(--status-critical);
+  }
+  .scrubber {
+    inline-size: 100%;
+  }
+  input,
+  select {
     font: inherit;
     color: inherit;
     background: rgba(0, 0, 0, 0.25);
     border: 1px solid var(--glass-edge);
     border-radius: 6px;
     padding: 4px 8px;
+    min-inline-size: 0;
   }
-  input:focus-visible {
+  input[type='range'] {
+    padding: 0;
+    accent-color: var(--accent-sky-blue);
+  }
+  input:focus-visible,
+  select:focus-visible {
     outline: 2px solid var(--glass-focus);
     outline-offset: 2px;
   }

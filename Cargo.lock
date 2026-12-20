@@ -3384,11 +3384,16 @@ dependencies = [
 name = "sandbox-desktop"
 version = "0.1.0"
 dependencies = [
+ "png",
  "pollster",
  "raw-window-handle",
+ "sandbox-chem",
  "sandbox-core",
  "sandbox-formats",
+ "sandbox-orbits",
+ "sandbox-parts",
  "sandbox-render",
+ "sandbox-sim",
  "serde",
  "serde_json",
  "tauri",

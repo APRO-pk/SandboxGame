@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-stack"
+description = "Enables the set_stack command without any pre-configured scope."
+commands.allow = ["set_stack"]
+
+[[permission]]
+identifier = "deny-set-stack"
+description = "Denies the set_stack command without any pre-configured scope."
+commands.deny = ["set_stack"]

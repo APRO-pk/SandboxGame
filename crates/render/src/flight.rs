@@ -9,6 +9,7 @@
 //! Earth radius, so the pad is at the origin with y up, as in the build
 //! scenes. Flights happen in the x-y plane.
 
+use crate::assembly::{BuildPlan, Craft, Part, PartPose, Placement};
 use crate::world::{AXIS_X, AXIS_Y, Camera, Object, Scene, Shape};
 use sandbox_tokens::{Rgb, ramp, tokens};
 
@@ -29,6 +30,8 @@ pub enum PartKind {
 #[derive(Clone, Debug, PartialEq)]
 pub struct PartView {
     pub kind: PartKind,
+    /// The part it is attached to, listed before it.
+    pub parent: Option<usize>,
     pub material: String,
     /// The propellant pair an engine burns, for its plume colour.
     pub propellant: Option<String>,
@@ -84,6 +87,97 @@ pub struct FlightView<'a> {
     pub broken: Option<usize>,
     pub selected: Option<usize>,
     pub arrows: Option<Arrows>,
+    /// The build clock, 0 to 1, while the craft assembles on the pad.
+    /// `Some(1.0)` draws exactly what `None` draws.
+    pub building: Option<f32>,
+}
+
+/// How far above its seat each part is at build clock `t`, along the
+/// craft's axis, m; `None` for parts not there yet. Parts arrive in the
+/// order that holds them up: a part comes once its parent is seated.
+#[must_use]
+pub fn build_offsets(parts: &[PartView], t: f32) -> Vec<Option<f64>> {
+    let craft = build_craft(parts);
+    let plan = BuildPlan::new(&craft);
+    let seats = craft.loaded_positions();
+    plan.pose_at(t)
+        .into_iter()
+        .zip(seats)
+        .map(|(pose, seat)| match pose {
+            PartPose::Hidden => None,
+            PartPose::Moving(at) => Some(f64::from(at[1] - seat[1])),
+            PartPose::Seated(_) => Some(0.0),
+        })
+        .collect()
+}
+
+/// The parts as an attachment tree for the build clock.
+fn build_craft(parts: &[PartView]) -> Craft {
+    #[allow(clippy::cast_possible_truncation)]
+    let f = |v: [f64; 3]| v.map(|x| x as f32);
+    Craft {
+        parts: parts
+            .iter()
+            .map(|p| {
+                let here = f(p.position_m);
+                let base = p
+                    .parent
+                    .and_then(|i| parts.get(i))
+                    .map_or([0.0; 3], |q| f(q.position_m));
+                Part {
+                    parent: p.parent,
+                    local: Placement {
+                        translation: [here[0] - base[0], here[1] - base[1], here[2] - base[2]],
+                    },
+                    #[allow(clippy::cast_possible_truncation)]
+                    half_height: (p.length_m * 0.5) as f32,
+                }
+            })
+            .collect(),
+    }
+}
+
+/// Scaffolding and dust while the craft assembles.
+fn build_extras(v: &FlightView<'_>, t: f32, out: &mut Vec<Object>) {
+    if !(t > 0.0 && t < 1.0) {
+        return;
+    }
+    let top = v
+        .parts
+        .iter()
+        .map(|p| p.position_m[1] + p.length_m * 0.5)
+        .fold(0.0, f64::max);
+    let base = place(&v.pose, [0.0, 0.0, 0.0]);
+    for (x, z) in [(-4.0, -4.0), (4.0, -4.0), (-4.0, 4.0), (4.0, 4.0)] {
+        out.push(Object {
+            shape: Shape::Box,
+            center: [base[0] + x, base[1] + top * 0.5 + 1.0, z],
+            half_size: [0.15, top * 0.5 + 1.0, 0.15],
+            color: shade("steel", 2),
+            pickable: false,
+            shine: 0.4,
+            casts_shadow: true,
+            right: AXIS_X,
+            up: AXIS_Y,
+        });
+    }
+    // The same plan as the build, so puffs land with their parts.
+    let plan = BuildPlan::new(&build_craft(v.parts));
+    for puff in plan.dust_at(t) {
+        let r = 1.0 + 2.5 * f64::from(puff.age);
+        let at = place(&v.pose, puff.at.map(f64::from));
+        out.push(Object {
+            shape: Shape::Sphere,
+            center: at,
+            half_size: [r, r * 0.5, r],
+            color: shade("sand_coast", 1),
+            pickable: false,
+            shine: 0.0,
+            casts_shadow: false,
+            right: AXIS_X,
+            up: AXIS_Y,
+        });
+    }
 }
 
 fn hex(s: &str) -> Rgb {
@@ -236,7 +330,7 @@ fn arrow(out: &mut Vec<Object>, from: [f64; 3], v: [f64; 3], length: f64, color:
             scale(c, 1.0 / len(c))
         }
     };
-    let w = (length * 0.04).max(0.08);
+    let w = (length * 0.012).max(0.05);
     let shaft = length * 0.8;
     let glow = |shape, center, half_size| Object {
         shape,
@@ -257,7 +351,7 @@ fn arrow(out: &mut Vec<Object>, from: [f64; 3], v: [f64; 3], length: f64, color:
     out.push(glow(
         Shape::Cone,
         add(from, scale(dir, shaft + length * 0.1)),
-        [w * 3.0, length * 0.1, w * 3.0],
+        [w * 2.5, length * 0.1, w * 2.5],
     ));
 }
 
@@ -332,8 +426,23 @@ fn ground(objects: &mut Vec<Object>, camera_altitude_m: f64) {
 #[must_use]
 pub fn flight_objects(v: &FlightView<'_>, camera_altitude_m: f64) -> Vec<Object> {
     let mut objects = Vec::with_capacity(v.parts.len() * 2 + 16);
+    let offsets = v.building.map(|t| build_offsets(v.parts, t));
     for (i, p) in v.parts.iter().enumerate() {
-        let on = v.attached.get(i).copied().unwrap_or(false);
+        let mut on = v.attached.get(i).copied().unwrap_or(false);
+        let mut p = p;
+        let raised;
+        if let Some(o) = &offsets {
+            match o.get(i).copied().flatten() {
+                None => on = false,
+                Some(dy) if dy != 0.0 => {
+                    let mut q = p.clone();
+                    q.position_m[1] += dy;
+                    raised = q;
+                    p = &raised;
+                }
+                Some(_) => {}
+            }
+        }
         let color = if v.broken == Some(i) {
             hex(&tokens().status["critical"])
         } else if v.selected == Some(i) {
@@ -349,6 +458,9 @@ pub fn flight_objects(v: &FlightView<'_>, camera_altitude_m: f64) -> Vec<Object>
                 objects.push(part_object(p, &piece.pose, true, part_color(p)));
             }
         }
+    }
+    if let Some(t) = v.building {
+        build_extras(v, t, &mut objects);
     }
     if v.throttle > 0.0 {
         for (i, p) in v.parts.iter().enumerate() {
@@ -452,16 +564,22 @@ pub struct MapMark {
     pub size: f64,
 }
 
+/// The map is drawn in kilometres: at metre scale the planet seen from
+/// 20,000 km away loses so much float precision that it speckles.
+pub const MAP_SCALE: f64 = 1e-3;
+
 /// The map: the planet seen from above the flight plane, the orbits as
 /// lines and markers. Objects `0..marks.len()` are the marks, so an
 /// anchor index is a mark index (for labels in the HUD).
 #[must_use]
 pub fn map_scene(lines: &[MapLine], marks: &[MapMark], reach_m: f64, zoom: f64) -> Scene {
-    let distance = (reach_m.max(EARTH_RADIUS_M) * 3.2 / zoom.max(0.1)).max(EARTH_RADIUS_M * 1.2);
-    let centre = [0.0, -EARTH_RADIUS_M, 0.0];
+    let k = MAP_SCALE;
+    let planet = EARTH_RADIUS_M * k;
+    let at = |p: [f64; 2]| [p[0] * k, p[1] * k, 0.0];
+    let distance = (reach_m.max(EARTH_RADIUS_M) * k * 3.3 / zoom.max(0.1)).max(planet * 1.2);
     let camera = Camera {
-        position: add(centre, [0.0, 0.0, distance]),
-        look_at: centre,
+        position: [0.0, 0.0, distance],
+        look_at: [0.0, 0.0, 0.0],
         fov_deg: 40.0,
         up: AXIS_Y,
     };
@@ -471,7 +589,7 @@ pub fn map_scene(lines: &[MapLine], marks: &[MapMark], reach_m: f64, zoom: f64) 
         let r = width * m.size;
         objects.push(Object {
             shape: Shape::Sphere,
-            center: add(to_world(m.at), [0.0, 0.0, r]),
+            center: add(at(m.at), [0.0, 0.0, r]),
             half_size: [r; 3],
             color: m.color,
             pickable: false,
@@ -481,13 +599,13 @@ pub fn map_scene(lines: &[MapLine], marks: &[MapMark], reach_m: f64, zoom: f64) 
             up: AXIS_Y,
         });
     }
-    let w = width / 500.0;
+    let w = width / 300.0;
     for line in lines {
         for pair in line.points.windows(2) {
-            let (a, b) = (to_world(pair[0]), to_world(pair[1]));
+            let (a, b) = (at(pair[0]), at(pair[1]));
             let d = [b[0] - a[0], b[1] - a[1], 0.0];
             let l = len(d);
-            if l < 1.0 {
+            if l < 1e-3 {
                 continue;
             }
             let up = scale(d, 1.0 / l);
@@ -506,8 +624,8 @@ pub fn map_scene(lines: &[MapLine], marks: &[MapMark], reach_m: f64, zoom: f64) 
     }
     objects.push(Object {
         shape: Shape::Planet,
-        center: centre,
-        half_size: [EARTH_RADIUS_M; 3],
+        center: [0.0; 3],
+        half_size: [planet; 3],
         color: Rgb {
             r: 46,
             g: 92,
@@ -523,9 +641,10 @@ pub fn map_scene(lines: &[MapLine], marks: &[MapMark], reach_m: f64, zoom: f64) 
         camera,
         sun_elevation_deg: 40.0,
         objects,
-        altitude_m: distance,
-        shadow_focus: centre,
-        shadow_radius_m: EARTH_RADIUS_M,
+        // Far above the air: the sky is black.
+        altitude_m: 1e9,
+        shadow_focus: [0.0, 0.0, distance * 4.0],
+        shadow_radius_m: 1.0,
     }
 }
 
@@ -549,6 +668,7 @@ mod tests {
     fn stack() -> Vec<PartView> {
         let part = |kind, y: f64, r: f64, l: f64| PartView {
             kind,
+            parent: None,
             material: "aluminium".into(),
             propellant: Some("lox_kerosene".into()),
             position_m: [0.0, y, 0.0],
@@ -583,6 +703,7 @@ mod tests {
             broken: None,
             selected: None,
             arrows: None,
+            building: None,
         };
         let o = flight_objects(&v, 10.0);
         assert_eq!(o[0].shape, Shape::Bell);
@@ -591,6 +712,47 @@ mod tests {
         // A plume hangs under the engine and glows.
         let flame = o.iter().find(|x| x.shine < 0.0).expect("plume");
         assert!(flame.center[1] < 0.0 && flame.up[1] < -0.99);
+    }
+
+    fn chain() -> Vec<PartView> {
+        let mut p = stack();
+        p[1].parent = Some(0);
+        p[2].parent = Some(1);
+        p
+    }
+
+    #[test]
+    fn the_build_ends_on_the_loaded_craft() {
+        let parts = chain();
+        let pose = Pose {
+            position_m: [0.0, EARTH_RADIUS_M + 6.0],
+            angle_rad: core::f64::consts::FRAC_PI_2,
+            com_y_m: 6.0,
+        };
+        let view = |building| FlightView {
+            parts: &parts,
+            attached: &[true; 3],
+            burning: &[false; 3],
+            pose,
+            throttle: 0.0,
+            ambient: 1.0,
+            pieces: &[],
+            broken: None,
+            selected: None,
+            arrows: None,
+            building,
+        };
+        assert_eq!(
+            flight_objects(&view(Some(1.0)), 10.0),
+            flight_objects(&view(None), 10.0)
+        );
+        // At the start nothing is there; half way the engine is seated and
+        // the nose has not come yet.
+        let o = build_offsets(&parts, 0.0);
+        assert!(o.iter().all(|x| x.is_none() || x.is_some_and(|d| d > 0.0)));
+        let o = build_offsets(&parts, 0.5);
+        assert_eq!(o[0], Some(0.0));
+        assert_eq!(o[2], None);
     }
 
     #[test]
@@ -612,6 +774,7 @@ mod tests {
             broken: None,
             selected: None,
             arrows: None,
+            building: None,
         };
         let o = flight_objects(&v, 1_000.0);
         // Pointing along +x: the nose is 5.5 m east of the centre of mass.

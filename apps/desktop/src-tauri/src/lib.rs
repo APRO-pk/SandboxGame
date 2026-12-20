@@ -1,9 +1,10 @@
 //! The desktop shell. It opens the window and runs three threads:
 //!
-//! - the sim thread steps the world at a fixed 60 Hz and sends a flight
-//!   summary to the panels 20 times a second;
-//! - the render thread draws the wgpu world under the transparent webview,
-//!   blending between the last two sim states;
+//! - the sim thread advances the flight session one frame every 1/60 s of
+//!   wall time (time warp runs more steps per frame, or jumps on rails) and
+//!   sends a flight summary to the panels 20 times a second;
+//! - the render thread draws the wgpu world under the transparent webview:
+//!   the craft assembling on the pad, the flight, or the map;
 //! - the autosave thread writes the current craft every 5 seconds if it
 //!   changed.
 //!
@@ -11,22 +12,35 @@
 //! and the capability file allows exactly those. Files live in one folder.
 
 mod files;
-mod ipc;
+pub mod game;
+pub mod ipc;
 
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use files::{Autosaver, Library};
-use ipc::{CraftInfo, CraftName, FlightSummary, FrameInfo, Phase, Point, SetPanels, Toggle, View};
-use sandbox_core::rocket::{Status, World, scripted_input};
-use sandbox_formats::craft::CraftFile;
-use sandbox_render::demo::{self, Backdrop, Orbit};
-use sandbox_render::interp::{Interpolator, Sample};
+use game::Design;
+use ipc::{
+    BuilderState, BurnAt, Controls, CraftInfo, CraftName, FrameInfo, Id, Level, PartInfo, PlanInfo,
+    Point, Screen, Scrub, SeriesArgs, SeriesData, SetPanels, SetScreen, SetStack, StackRow, Toggle,
+    View,
+};
+use sandbox_chem::Tables;
+use sandbox_core::flight::{Flight, Status};
+use sandbox_core::rocket::Input;
+use sandbox_parts::kit::StackItem;
+use sandbox_render::flight::{self as scenes, FlightView, chase_camera};
 use sandbox_render::world::{Rect, RenderOptions, Scene, WorldRenderer};
+use sandbox_sim::recorder::Series;
+use sandbox_sim::{Pilot, Session};
 use tauri::{Emitter, Manager};
 
-/// Seconds the build animation takes.
-const BUILD_SECONDS: f32 = 4.0;
+/// Seconds the build animation takes (the plan asks for about 2).
+const BUILD_SECONDS: f32 = 2.0;
+
+/// The chase camera's range, m.
+const MIN_DISTANCE_M: f64 = 8.0;
+const MAX_DISTANCE_M: f64 = 3_000.0;
 
 /// The window as wgpu sees it: its own window handle, and one display handle
 /// read once. wgpu requires the instance and the surface to name the same
@@ -96,18 +110,25 @@ struct Shared {
     panels: Vec<Rect>,
     blur: bool,
     low_detail: bool,
-    launched_at: Option<Instant>,
+    arrows: bool,
+    screen: Screen,
     selected: Option<usize>,
-    view: Orbit,
+    view: View,
     /// The last frame's scene and its size in physical pixels, for picking.
     scene: Option<(Scene, (u32, u32))>,
     scale: f64,
-    /// The rocket's last two sim states, for drawing between steps.
-    interp: Interpolator,
-    /// The craft being worked on, and its name in the library.
-    craft: CraftFile,
-    craft_name: String,
+    tables: Arc<Tables>,
+    /// The craft in the builder.
+    design: Design,
+    /// When the design last changed: the build animation runs from here.
+    design_at: Instant,
     library: Option<Library>,
+    /// The flight, once launched.
+    session: Option<Session>,
+    /// The player's controls for the next frame.
+    manual: Input,
+    /// The flight the scrubber went back to, and its tick.
+    scrubbed: Option<(u64, Box<Flight>)>,
 }
 
 type SharedState = Arc<Mutex<Shared>>;
@@ -118,11 +139,19 @@ fn lock(state: &SharedState) -> Result<std::sync::MutexGuard<'_, Shared>, String
         .map_err(|_| "the app state is unavailable".to_string())
 }
 
-fn info(name: &str, craft: &CraftFile) -> CraftInfo {
+fn info(name: &str, craft: &sandbox_formats::craft::CraftFile) -> CraftInfo {
     CraftInfo {
         name: name.to_string(),
         parts: u32::try_from(craft.parts.len()).unwrap_or(u32::MAX),
         hash: format!("{:016x}", craft.content_hash()),
+    }
+}
+
+fn clamp_view(v: View) -> View {
+    View {
+        yaw_deg: v.yaw_deg.rem_euclid(360.0),
+        pitch_deg: v.pitch_deg.clamp(-80.0, 85.0),
+        distance_m: v.distance_m.clamp(MIN_DISTANCE_M, MAX_DISTANCE_M),
     }
 }
 
@@ -151,44 +180,58 @@ fn set_low_detail(state: tauri::State<'_, SharedState>, args: Toggle) -> Result<
 }
 
 #[tauri::command]
-fn launch(state: tauri::State<'_, SharedState>) -> Result<(), String> {
-    let mut s = lock(&state)?;
-    if s.launched_at.is_none() {
-        s.launched_at = Some(Instant::now());
-    }
+fn set_arrows(state: tauri::State<'_, SharedState>, args: Toggle) -> Result<(), String> {
+    lock(&state)?.arrows = args.on;
     Ok(())
 }
 
-/// A click on empty space at CSS pixel (x, y). Returns the part's name.
+/// The flight on screen: the scrubbed one, the live one, or none.
+fn shown(s: &Shared) -> Option<&Flight> {
+    s.scrubbed
+        .as_ref()
+        .map(|(_, f)| f.as_ref())
+        .or(s.session.as_ref().map(|x| &x.flight))
+}
+
+/// A click on empty space at CSS pixel (x, y). Returns the part clicked.
 #[tauri::command]
-fn pick(state: tauri::State<'_, SharedState>, args: Point) -> Result<Option<String>, String> {
+fn pick(state: tauri::State<'_, SharedState>, args: Point) -> Result<Option<PartInfo>, String> {
     let mut s = lock(&state)?;
     let scale = s.scale;
+    let n = s.design.parts.len();
     let hit = s
         .scene
         .as_ref()
-        .and_then(|(scene, size)| scene.pick(*size, (args.x * scale, args.y * scale)));
-    let (_, looks) = demo::rocket();
-    let hit = hit.filter(|i| *i < looks.len());
+        .and_then(|(scene, size)| scene.pick(*size, (args.x * scale, args.y * scale)))
+        .filter(|i| *i < n);
     s.selected = hit;
-    Ok(hit.map(|i| looks[i].name.to_string()))
+    Ok(hit.and_then(|i| part_info(&s, i)))
+}
+
+fn part_info(s: &Shared, i: usize) -> Option<PartInfo> {
+    let (vehicle, attached) = match shown(s) {
+        Some(f) => (&f.vehicle, f.attached.get(i).copied().unwrap_or(false)),
+        None => (&s.design.assembly.as_ref().ok()?.vehicle, true),
+    };
+    let b = vehicle.bodies.get(i)?;
+    Some(PartInfo {
+        index: u32::try_from(i).ok()?,
+        name: b.name.clone(),
+        material: game::material_name(&s.design.parts.get(i)?.material),
+        mass_kg: b.mass_kg(),
+        propellant_kg: b.propellant_kg,
+        attached,
+        axial_strength_n: b.axial_strength_n,
+        bend_strength_nm: b.bend_strength_nm,
+    })
 }
 
 /// Moves the camera. Returns the view actually used, kept in range.
 #[tauri::command]
 fn set_view(state: tauri::State<'_, SharedState>, args: View) -> Result<View, String> {
-    let v = Orbit {
-        yaw_deg: args.yaw_deg,
-        pitch_deg: args.pitch_deg,
-        distance_m: args.distance_m,
-    }
-    .clamped();
+    let v = clamp_view(args);
     lock(&state)?.view = v;
-    Ok(View {
-        yaw_deg: v.yaw_deg,
-        pitch_deg: v.pitch_deg,
-        distance_m: v.distance_m,
-    })
+    Ok(v)
 }
 
 #[tauri::command]
@@ -204,85 +247,310 @@ fn list_crafts(state: tauri::State<'_, SharedState>) -> Result<Vec<String>, Stri
 #[tauri::command]
 fn save_craft(state: tauri::State<'_, SharedState>, args: CraftName) -> Result<CraftInfo, String> {
     let mut s = lock(&state)?;
+    if s.design.assembly.is_err() {
+        return Err("this stack does not make a craft yet".into());
+    }
+    let mut craft = s.design.craft.clone();
+    craft.name.clone_from(&args.name);
     let lib = s
         .library
         .as_ref()
         .ok_or("the craft folder is not available")?;
-    lib.save_craft(&args.name, &s.craft)
+    lib.save_craft(&args.name, &craft)
         .map_err(|e| e.to_string())?;
-    s.craft_name = args.name;
-    Ok(info(&s.craft_name, &s.craft))
+    s.design.name.clone_from(&args.name);
+    s.design.craft = craft;
+    Ok(info(&args.name, &s.design.craft))
+}
+
+/// Puts a design in the builder: the flight ends and the build replays.
+fn set_design(s: &mut Shared, d: Design) -> BuilderState {
+    s.design = d;
+    s.design_at = Instant::now();
+    s.session = None;
+    s.scrubbed = None;
+    s.selected = None;
+    s.screen = Screen::Build;
+    game::builder_state(&s.design)
 }
 
 #[tauri::command]
-fn load_craft(state: tauri::State<'_, SharedState>, args: CraftName) -> Result<CraftInfo, String> {
+fn load_craft(
+    state: tauri::State<'_, SharedState>,
+    args: CraftName,
+) -> Result<BuilderState, String> {
     let mut s = lock(&state)?;
     let lib = s
         .library
         .as_ref()
         .ok_or("the craft folder is not available")?;
     let craft = lib.load_craft(&args.name).map_err(|e| e.to_string())?;
-    let out = info(&args.name, &craft);
-    s.craft = craft;
-    s.craft_name = args.name;
-    Ok(out)
+    let stack = game::stack_of(&craft).ok_or("this craft has parts the builder cannot edit yet")?;
+    let d = Design::from_craft(craft, stack, &s.tables);
+    Ok(set_design(&mut s, d))
 }
 
-fn phase(started: Instant, launched: bool, status: Status) -> Phase {
-    match status {
-        Status::Crashed => Phase::Crashed,
-        Status::Failed => Phase::Failed,
-        _ if started.elapsed().as_secs_f32() < BUILD_SECONDS => Phase::Building,
-        _ if launched => Phase::Flying,
-        _ => Phase::Ready,
+#[tauri::command]
+fn builder(state: tauri::State<'_, SharedState>) -> Result<BuilderState, String> {
+    Ok(game::builder_state(&lock(&state)?.design))
+}
+
+fn item(r: &StackRow) -> StackItem {
+    StackItem {
+        id: r.id.clone(),
+        material: r.material.clone(),
+        propellant: r.propellant.clone(),
+        fill: r.fill.clamp(0.0, 1.0),
+        area_ratio: None,
+        fins: r.fins,
+        fin_height_m: 0.0,
     }
 }
 
-/// Steps the world at a fixed 60 Hz of wall time once launched, and sends the
-/// flight summary 20 times a second.
-fn sim_loop(app: tauri::AppHandle, state: SharedState, started: Instant) -> Result<(), String> {
-    let mut world = World::test_rocket(0x5A4D_B0C5);
-    let summary_every = Duration::from_secs(1) / ipc::SUMMARY_HZ;
-    let mut next_summary = Instant::now();
-    lock(&state)?.interp.push(Sample {
-        tick: 0,
-        position_m: [0.0, 0.0, 0.0],
-    });
-    loop {
-        let launched_at = lock(&state)?.launched_at;
-        if let Some(at) = launched_at {
-            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-            let due = (at.elapsed().as_secs_f64() / sandbox_core::STEP_SECONDS) as u64;
-            let mut samples = Vec::new();
-            while world.tick.0 < due && matches!(world.status, Status::OnPad | Status::Flying) {
-                let i = scripted_input(&world);
-                world.step(i);
-                samples.push(Sample {
-                    tick: world.tick.0,
-                    position_m: [0.0, world.altitude_m().max(0.0), 0.0],
-                });
+#[tauri::command]
+fn set_stack(state: tauri::State<'_, SharedState>, args: SetStack) -> Result<BuilderState, String> {
+    let mut s = lock(&state)?;
+    // Keep what the panel cannot change (a template's nozzle or fin
+    // height) for rows that are still the same part.
+    let old = s.design.stack.clone();
+    let items: Vec<StackItem> = args
+        .rows
+        .iter()
+        .enumerate()
+        .map(|(i, r)| {
+            let mut it = item(r);
+            if let Some(o) = old.get(i).filter(|o| o.id == it.id) {
+                it.area_ratio = o.area_ratio;
+                it.fin_height_m = o.fin_height_m;
             }
-            // Only the last two matter for drawing.
-            let skip = samples.len().saturating_sub(2);
+            it
+        })
+        .collect();
+    let d = Design::new(&args.name, items, &s.tables);
+    Ok(set_design(&mut s, d))
+}
+
+#[tauri::command]
+fn use_template(state: tauri::State<'_, SharedState>, args: Id) -> Result<BuilderState, String> {
+    let mut s = lock(&state)?;
+    let d = Design::template(&args.id, &s.tables).ok_or("there is no such template")?;
+    Ok(set_design(&mut s, d))
+}
+
+/// Puts the craft on the pad, ready to fly.
+#[tauri::command]
+fn launch(state: tauri::State<'_, SharedState>) -> Result<(), String> {
+    let mut s = lock(&state)?;
+    let vehicle = s
+        .design
+        .assembly
+        .as_ref()
+        .map_err(Clone::clone)?
+        .vehicle
+        .clone();
+    let seed = s.design.craft.content_hash();
+    s.session = Some(Session::new(vehicle, seed));
+    s.manual = Input {
+        throttle: 255,
+        pitch_mdeg: 0,
+        stage: true,
+    };
+    s.scrubbed = None;
+    s.screen = Screen::Flight;
+    Ok(())
+}
+
+#[tauri::command]
+fn set_screen(state: tauri::State<'_, SharedState>, args: SetScreen) -> Result<(), String> {
+    let mut s = lock(&state)?;
+    if args.screen == Screen::Build {
+        s.session = None;
+        s.scrubbed = None;
+        s.design_at = Instant::now();
+    } else if s.session.is_none() {
+        return Err("launch first".into());
+    }
+    s.screen = args.screen;
+    Ok(())
+}
+
+#[tauri::command]
+fn controls(state: tauri::State<'_, SharedState>, args: Controls) -> Result<(), String> {
+    let mut s = lock(&state)?;
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let throttle = (args.throttle.clamp(0.0, 1.0) * 255.0).round() as u8;
+    #[allow(clippy::cast_possible_truncation)]
+    let pitch_mdeg = (args.pitch_deg.clamp(-180.0, 180.0) * 1000.0).round() as i32;
+    let stage = s.manual.stage || args.stage;
+    s.manual = Input {
+        throttle,
+        pitch_mdeg,
+        stage,
+    };
+    // Taking the controls hands the craft back to the player.
+    if let Some(x) = s.session.as_mut()
+        && (args.stage || throttle > 0)
+        && x.pilot == Pilot::ToOrbit
+    {
+        x.pilot = Pilot::Manual;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn set_pilot(state: tauri::State<'_, SharedState>, args: Id) -> Result<(), String> {
+    let mut s = lock(&state)?;
+    let x = s.session.as_mut().ok_or("launch first")?;
+    x.pilot = match args.id.as_str() {
+        "manual" => Pilot::Manual,
+        "to_orbit" => Pilot::ToOrbit,
+        "plan" if x.plan.is_some() => Pilot::Plan,
+        "plan" => return Err("plan a burn first".into()),
+        _ => return Err("no such pilot".into()),
+    };
+    Ok(())
+}
+
+#[tauri::command]
+fn set_warp(state: tauri::State<'_, SharedState>, args: Level) -> Result<u32, String> {
+    let mut s = lock(&state)?;
+    let x = s.session.as_mut().ok_or("launch first")?;
+    x.set_warp(args.level)
+        .map_err(|r| game::refusal(r).to_string())?;
+    Ok(x.warp())
+}
+
+#[tauri::command]
+fn plan_burn(state: tauri::State<'_, SharedState>, args: BurnAt) -> Result<PlanInfo, String> {
+    let mut s = lock(&state)?;
+    let x = s.session.as_mut().ok_or("launch first")?;
+    let p = game::plan_at(&x.flight, args.at_high, args.prograde_m_s, args.radial_m_s)
+        .ok_or("there is no orbit to plan on yet")?;
+    x.set_plan(Some(p));
+    Ok(game::plan_info(&x.flight, &p))
+}
+
+#[tauri::command]
+fn circularise(state: tauri::State<'_, SharedState>) -> Result<PlanInfo, String> {
+    let mut s = lock(&state)?;
+    let x = s.session.as_mut().ok_or("launch first")?;
+    let dv = game::circularise_m_s(&x.flight).ok_or("there is no orbit to plan on yet")?;
+    let p = game::plan_at(&x.flight, true, dv, 0.0).ok_or("there is no high point ahead")?;
+    x.set_plan(Some(p));
+    x.pilot = Pilot::Plan;
+    Ok(game::plan_info(&x.flight, &p))
+}
+
+#[tauri::command]
+fn clear_plan(state: tauri::State<'_, SharedState>) -> Result<(), String> {
+    let mut s = lock(&state)?;
+    if let Some(x) = s.session.as_mut() {
+        x.set_plan(None);
+    }
+    Ok(())
+}
+
+/// Goes back to a moment of the flight, replayed from the recording, or
+/// back to the live flight.
+#[tauri::command]
+fn scrub(state: tauri::State<'_, SharedState>, args: Scrub) -> Result<(), String> {
+    let mut s = lock(&state)?;
+    let x = s.session.as_ref().ok_or("launch first")?;
+    s.scrubbed = match args.tick {
+        None => None,
+        Some(t) => {
+            let t = t.min(x.recorder.last_tick());
+            Some((t, Box::new(x.replay_to(t))))
+        }
+    };
+    Ok(())
+}
+
+fn series_of(name: &str) -> Option<Series> {
+    Some(match name {
+        "altitude" => Series::Altitude,
+        "speed" => Series::Speed,
+        "vertical_speed" => Series::VerticalSpeed,
+        "dynamic_pressure" => Series::DynamicPressure,
+        "angle_of_attack" => Series::AngleOfAttack,
+        "g_load" => Series::GLoad,
+        "mass" => Series::Mass,
+        "thrust" => Series::Thrust,
+        "drag" => Series::Drag,
+        "load" => Series::Load,
+        _ => return None,
+    })
+}
+
+#[tauri::command]
+fn series(state: tauri::State<'_, SharedState>, args: SeriesArgs) -> Result<SeriesData, String> {
+    let s = lock(&state)?;
+    let x = s.session.as_ref().ok_or("launch first")?;
+    let which = series_of(&args.series).ok_or("no such graph")?;
+    let points = x
+        .recorder
+        .series(which, args.points.clamp(2, 2000) as usize)
+        .into_iter()
+        .map(|(t, v)| [t, v])
+        .collect();
+    Ok(SeriesData {
+        series: args.series,
+        points,
+    })
+}
+
+/// Advances the session one frame every 1/60 s of wall time and sends the
+/// summary 20 times a second.
+fn sim_loop(app: tauri::AppHandle, state: SharedState) -> Result<(), String> {
+    let frame = Duration::from_secs_f64(sandbox_core::STEP_SECONDS);
+    let summary_every = Duration::from_secs(1) / ipc::SUMMARY_HZ;
+    let mut next_frame = Instant::now();
+    let mut next_summary = Instant::now();
+    loop {
+        let now = Instant::now();
+        if now >= next_frame {
+            // Catch up at most a few frames after a stall.
+            let mut due = 0;
+            while next_frame <= now && due < 4 {
+                next_frame += frame;
+                due += 1;
+            }
+            if next_frame <= now {
+                next_frame = now + frame;
+            }
             let mut s = lock(&state)?;
-            for sample in samples.into_iter().skip(skip) {
-                s.interp.push(sample);
+            let paused = s.scrubbed.is_some();
+            let manual = s.manual;
+            let mut stepped = false;
+            if let Some(x) = s.session.as_mut()
+                && !paused
+                && matches!(x.flight.status, Status::OnPad | Status::Flying)
+            {
+                for _ in 0..due {
+                    x.frame(manual);
+                }
+                stepped = true;
+            }
+            if stepped {
+                // Staging is a single press.
+                s.manual.stage = false;
             }
         }
         if Instant::now() >= next_summary {
             next_summary += summary_every;
-            let summary = FlightSummary {
-                phase: phase(started, launched_at.is_some(), world.status),
-                altitude_m: world.altitude_m(),
-                speed_m_s: world.velocity.length(),
-                tick: world.tick.0,
-                apsides_km: world
-                    .apsides_altitude_m()
-                    .map(|(lo, hi)| [lo / 1000.0, hi / 1000.0]),
-            };
-            let _ = app.emit("summary", summary);
+            let s = lock(&state)?;
+            if let Some(x) = s.session.as_ref() {
+                let scrub = s.scrubbed.as_ref().map(|(t, _)| *t);
+                let f = shown(&s).unwrap_or(&x.flight);
+                let summary = game::summary(x, f, scrub);
+                drop(s);
+                let _ = app.emit("summary", summary);
+            }
         }
-        std::thread::sleep(Duration::from_secs_f64(sandbox_core::STEP_SECONDS / 4.0));
+        let wait = next_frame
+            .min(next_summary)
+            .saturating_duration_since(Instant::now());
+        std::thread::sleep(wait.min(Duration::from_millis(4)));
     }
 }
 
@@ -291,11 +559,18 @@ fn autosave_loop(app: tauri::AppHandle, state: SharedState) -> Result<(), String
     let mut saver = Autosaver::default();
     loop {
         std::thread::sleep(Duration::from_millis(500));
-        let (craft, lib) = {
+        let (craft, ok, lib) = {
             let s = lock(&state)?;
-            (s.craft.clone(), s.library.clone())
+            (
+                s.design.craft.clone(),
+                s.design.assembly.is_ok(),
+                s.library.clone(),
+            )
         };
         let Some(lib) = lib else { return Ok(()) };
+        if !ok {
+            continue;
+        }
         let now = Instant::now();
         if saver.due(now, &craft) {
             match lib.save_craft(files::AUTOSAVE, &craft) {
@@ -309,11 +584,77 @@ fn autosave_loop(app: tauri::AppHandle, state: SharedState) -> Result<(), String
     }
 }
 
-fn render_loop(
-    window: tauri::WebviewWindow,
-    state: SharedState,
-    started: Instant,
-) -> Result<(), String> {
+/// The scene for this frame, from the shared state.
+fn frame_scene(s: &Shared) -> Scene {
+    let sun = 55.0;
+    let parts = &s.design.parts;
+    let all = vec![true; parts.len()];
+    let none = vec![false; parts.len()];
+    let Some(f) = shown(s) else {
+        // The builder: the craft assembling on the pad.
+        let t = (s.design_at.elapsed().as_secs_f32() / BUILD_SECONDS).min(1.0);
+        let start = s
+            .design
+            .assembly
+            .as_ref()
+            .ok()
+            .map(|a| Flight::new(a.vehicle.clone(), 0));
+        let pose = start.as_ref().map_or(
+            scenes::Pose {
+                position_m: [0.0, scenes::EARTH_RADIUS_M],
+                angle_rad: core::f64::consts::FRAC_PI_2,
+                com_y_m: 0.0,
+            },
+            game::pose,
+        );
+        let v = FlightView {
+            parts,
+            attached: &all,
+            burning: &none,
+            pose,
+            throttle: 0.0,
+            ambient: 1.0,
+            pieces: &[],
+            broken: None,
+            selected: s.selected,
+            arrows: None,
+            building: (t < 1.0).then_some(t),
+        };
+        let cam = chase_camera(&pose, s.view.yaw_deg, s.view.pitch_deg, s.view.distance_m);
+        return scenes::flight_scene(&v, cam, sun);
+    };
+    if s.screen == Screen::Map
+        && let Some(x) = s.session.as_ref()
+    {
+        let (lines, marks, reach) = game::map_items(x, f);
+        return scenes::map_scene(&lines, &marks, reach, 1.0);
+    }
+    let pose = game::pose(f);
+    let pieces = game::pieces(f);
+    let burning: Vec<bool> = f
+        .lit
+        .iter()
+        .zip(&f.attached)
+        .map(|(l, a)| *l && *a && f.can_thrust())
+        .collect();
+    let v = FlightView {
+        parts,
+        attached: &f.attached,
+        burning: &burning,
+        pose,
+        throttle: f.readout.throttle,
+        ambient: game::ambient(f),
+        pieces: &pieces,
+        broken: f.failure.map(|x| x.body),
+        selected: s.selected,
+        arrows: s.arrows.then(|| game::arrows(f)),
+        building: None,
+    };
+    let cam = chase_camera(&pose, s.view.yaw_deg, s.view.pitch_deg, s.view.distance_m);
+    scenes::flight_scene(&v, cam, sun)
+}
+
+fn render_loop(window: tauri::WebviewWindow, state: SharedState) -> Result<(), String> {
     let target = surface_target::Target::new(window.as_ref().window())?;
     let mut desc = wgpu::InstanceDescriptor::new_with_display_handle(Box::new(target.clone()));
     desc.backends = wgpu::Backends::all();
@@ -370,7 +711,7 @@ fn render_loop(
             config = Some(c);
         }
 
-        let (panels, options, selected, view, lift) = {
+        let (panels, options, selected, names, scene) = {
             let mut s = lock(&state)?;
             s.scale = scale;
             #[allow(clippy::cast_possible_truncation)]
@@ -379,33 +720,23 @@ fn render_loop(
                 .iter()
                 .map(|r| r.map(|v| v * scale as f32))
                 .collect();
-            let options = if s.low_detail {
-                RenderOptions {
-                    blur: s.blur,
-                    ..RenderOptions::low_detail()
-                }
+            let base = if s.low_detail {
+                RenderOptions::low_detail()
             } else {
-                RenderOptions {
-                    blur: s.blur,
-                    ..RenderOptions::full()
-                }
+                RenderOptions::full()
             };
-            // Draw one tick behind the sim, so there is always a state on
-            // each side to blend between.
-            let at = s.launched_at.map_or(0.0, |t| {
-                t.elapsed().as_secs_f64() / sandbox_core::STEP_SECONDS - 1.0
-            });
-            let lift = s.interp.position_at(at).map_or(0.0, |p| p[1]);
-            (px, options, s.selected, s.view, lift)
+            let options = RenderOptions {
+                blur: s.blur,
+                ..base
+            };
+            let names: Vec<String> = s
+                .design
+                .assembly
+                .as_ref()
+                .map(|a| a.vehicle.bodies.iter().map(|b| b.name.clone()).collect())
+                .unwrap_or_default();
+            (px, options, s.selected, names, frame_scene(&s))
         };
-        let build_t = started.elapsed().as_secs_f32() / BUILD_SECONDS;
-        let backdrop = if lift > sandbox_render::world::SPACE_ALTITUDE_M {
-            Backdrop::Space
-        } else {
-            Backdrop::Pad
-        };
-        let camera = view.camera(lift);
-        let scene = demo::scene(backdrop, camera, 70.0, build_t, lift);
 
         let frame = match surface.get_current_texture() {
             wgpu::CurrentSurfaceTexture::Success(f)
@@ -419,12 +750,11 @@ fn render_loop(
         renderer.render(&device, &queue, &view, size, &scene, &panels, options);
         queue.present(frame);
 
-        let (_, looks) = demo::rocket();
         let anchor = selected.and_then(|i| scene.anchor(size, i));
         let info = FrameInfo {
             anchor: anchor.map(|((x, y), _)| [x / scale, y / scale]),
             anchor_visible: anchor.is_some_and(|(_, v)| v),
-            selected: selected.map(|i| looks[i].name.to_string()),
+            selected: selected.and_then(|i| names.get(i).cloned()),
             frame_ms: last.elapsed().as_secs_f64() * 1000.0,
             adapter: adapter_name.clone(),
         };
@@ -445,23 +775,30 @@ fn render_loop(
 /// # Panics
 /// If Tauri cannot start, which leaves nothing to fall back to.
 pub fn run() {
-    let craft = CraftFile::parse(include_str!("../../../../assets/crafts/test_rocket.json"))
-        .expect("the built-in test rocket is valid");
+    let tables = Arc::new(Tables::builtin().expect("the built-in chemistry tables are valid"));
+    let design = Design::template("kerosene_orbiter", &tables).expect("the templates assemble");
     let state: SharedState = Arc::new(Mutex::new(Shared {
         panels: Vec::new(),
         blur: true,
         low_detail: false,
-        launched_at: None,
+        arrows: false,
+        screen: Screen::Build,
         selected: None,
-        view: Orbit::START,
+        view: View {
+            yaw_deg: 30.0,
+            pitch_deg: 12.0,
+            distance_m: 70.0,
+        },
         scene: None,
         scale: 1.0,
-        interp: Interpolator::default(),
-        craft,
-        craft_name: files::AUTOSAVE.to_string(),
+        tables,
+        design,
+        design_at: Instant::now(),
         library: None,
+        session: None,
+        manual: Input::default(),
+        scrubbed: None,
     }));
-    let started = Instant::now();
     tauri::Builder::default()
         .manage(state.clone())
         .invoke_handler(tauri::generate_handler![
@@ -469,12 +806,25 @@ pub fn run() {
             set_panels,
             set_blur,
             set_low_detail,
-            launch,
+            set_arrows,
             pick,
             set_view,
             list_crafts,
             save_craft,
-            load_craft
+            load_craft,
+            builder,
+            set_stack,
+            use_template,
+            launch,
+            set_screen,
+            controls,
+            set_pilot,
+            set_warp,
+            plan_burn,
+            circularise,
+            clear_plan,
+            scrub,
+            series
         ])
         .setup(move |app| {
             // The one folder the app writes to: Documents/Sandbox, or the
@@ -492,7 +842,7 @@ pub fn run() {
             let (s1, s2, s3) = (state.clone(), state.clone(), state);
             let (h1, h2) = (app.handle().clone(), app.handle().clone());
             std::thread::spawn(move || {
-                if let Err(e) = sim_loop(h1, s1, started) {
+                if let Err(e) = sim_loop(h1, s1) {
                     eprintln!("simulation stopped: {e}");
                 }
             });
@@ -502,7 +852,7 @@ pub fn run() {
                 }
             });
             std::thread::spawn(move || {
-                if let Err(e) = render_loop(window.clone(), s3, started) {
+                if let Err(e) = render_loop(window.clone(), s3) {
                     eprintln!("world renderer stopped: {e}");
                     let _ = window.emit("renderer_error", e);
                 }

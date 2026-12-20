@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-warp"
+description = "Enables the set_warp command without any pre-configured scope."
+commands.allow = ["set_warp"]
+
+[[permission]]
+identifier = "deny-set-warp"
+description = "Denies the set_warp command without any pre-configured scope."
+commands.deny = ["set_warp"]
