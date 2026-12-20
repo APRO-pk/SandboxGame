@@ -59,7 +59,7 @@
       <Codex codex={game.codex} />
     {:else}
       <Program program={game.program}
-        onset={(blocks) => act(() => call('program_set', { blocks, running: false, finished: false }))}
+        onset={(blocks, mode, text) => act(() => call('program_set', { blocks, mode, text, log: [], error: null, running: false, finished: false }))}
         onrun={() => act(() => call('program_run'), onrun)}
         onstop={() => act(() => call('program_stop'))} />
     {/if}

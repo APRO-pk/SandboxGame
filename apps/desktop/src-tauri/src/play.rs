@@ -34,6 +34,12 @@ pub struct Play {
     pub unlocks: Vec<Unlock>,
     pub program: Vec<ProgramBlock>,
     pub runner: Option<Runner>,
+    /// "blocks" or "text".
+    pub mode: String,
+    pub text: String,
+    pub script: Option<sandbox_script::lang::Script>,
+    pub script_log: Vec<String>,
+    pub script_error: Option<String>,
     /// What this flight has already counted.
     pub marks: Marks,
     /// The Vehicles screen's run has been counted.
@@ -66,6 +72,8 @@ impl Play {
                 .and_then(|b| serde_json::from_slice(&b).ok())
                 .unwrap_or_default(),
             program: blocks::example().iter().map(block_view).collect(),
+            mode: "blocks".into(),
+            text: sandbox_script::lang::EXAMPLE.into(),
             ..Play::default()
         }
     }
@@ -140,6 +148,41 @@ pub fn on_launch(s: &mut super::Shared, cost: f64, night: bool) -> Result<(), St
 
 /// What the program wants this frame, if one is running.
 pub fn program_input(play: &mut Play, x: &mut Session) -> Option<Input> {
+    if let Some(sc) = play.script.as_mut() {
+        if x.warp() != 1 {
+            let _ = x.set_warp(1);
+        }
+        let s = sensors(&x.flight);
+        let f = &x.flight;
+        let mass: f64 = f
+            .vehicle
+            .bodies
+            .iter()
+            .zip(&f.attached)
+            .filter(|(_, a)| **a)
+            .map(|(b, _)| b.mass_kg())
+            .sum();
+        let r = sandbox_script::lang::Readings {
+            time_s: f.tick.seconds(),
+            altitude_m: s.altitude_m,
+            speed_m_s: s.speed_m_s,
+            vertical_speed_m_s: s.vertical_speed_m_s,
+            apoapsis_m: s.apoapsis_m,
+            periapsis_m: s.periapsis_m,
+            thrust_n: s.thrust_n,
+            mass_kg: mass,
+        };
+        let out = sc.tick(r);
+        play.script_log.clone_from(&sc.log);
+        return match out {
+            Ok(i) => Some(i),
+            Err(e) => {
+                play.script_error = Some(e.to_string());
+                play.script = None;
+                Some(Input::default())
+            }
+        };
+    }
     let r = play.runner.as_mut()?;
     if x.warp() != 1 {
         let _ = x.set_warp(1);
@@ -191,7 +234,11 @@ pub fn after_frame(s: &mut super::Shared, staged: bool) {
         m.staged = true;
         events.push("staged");
     }
-    if !m.program && s.play.runner.as_ref().is_some_and(Runner::finished) && alt > 1_000.0 {
+    let flying_text = s.play.script.is_some() && alt > 70_000.0;
+    if !m.program
+        && (s.play.runner.as_ref().is_some_and(Runner::finished) || flying_text)
+        && alt > 1_000.0
+    {
         m.program = true;
         events.push("program_flew");
     }
@@ -468,7 +515,11 @@ fn state_of(play: &Play, lib: Option<&Library>, active: Option<String>) -> GameS
         codex: codex_view(&play.profile),
         program: ProgramView {
             blocks: play.program.clone(),
-            running: play.runner.is_some(),
+            mode: play.mode.clone(),
+            text: play.text.clone(),
+            log: play.script_log.clone(),
+            error: play.script_error.clone(),
+            running: play.runner.is_some() || play.script.is_some(),
             finished: play.runner.as_ref().is_some_and(Runner::finished),
         },
         active,
@@ -625,8 +676,18 @@ pub fn program_set(
     args: ProgramView,
 ) -> Result<GameState, String> {
     program_of(&args.blocks)?;
+    if args.mode == "text" {
+        sandbox_script::lang::Script::parse(&args.text, 1).map_err(|e| e.to_string())?;
+    }
     let mut s = lock(&state)?;
     s.play.program = args.blocks;
+    s.play.mode = if args.mode == "text" {
+        "text"
+    } else {
+        "blocks"
+    }
+    .into();
+    s.play.text = args.text;
     Ok(self::state(&s))
 }
 
@@ -635,6 +696,11 @@ pub fn program_set(
 pub fn program_run(state: tauri::State<'_, SharedState>) -> Result<GameState, String> {
     let mut s = lock(&state)?;
     let p = program_of(&s.play.program)?;
+    let script = if s.play.mode == "text" {
+        Some(sandbox_script::lang::Script::parse(&s.play.text, 1).map_err(|e| e.to_string())?)
+    } else {
+        None
+    };
     let x = s
         .session
         .as_mut()
@@ -647,7 +713,14 @@ pub fn program_run(state: tauri::State<'_, SharedState>) -> Result<GameState, St
     }
     x.pilot = sandbox_sim::Pilot::Manual;
     let _ = x.set_warp(1);
-    s.play.runner = Some(Runner::new(p, PROGRAM_STEP_S)?);
+    if script.is_some() {
+        s.play.runner = None;
+    } else {
+        s.play.runner = Some(Runner::new(p, PROGRAM_STEP_S)?);
+    }
+    s.play.script = script;
+    s.play.script_log.clear();
+    s.play.script_error = None;
     s.play.marks.program = false;
     s.screen = Screen::Flight;
     Ok(self::state(&s))
@@ -657,6 +730,7 @@ pub fn program_run(state: tauri::State<'_, SharedState>) -> Result<GameState, St
 pub fn program_stop(state: tauri::State<'_, SharedState>) -> Result<GameState, String> {
     let mut s = lock(&state)?;
     s.play.runner = None;
+    s.play.script = None;
     s.manual.throttle = 0;
     Ok(self::state(&s))
 }
@@ -702,12 +776,49 @@ mod tests {
         assert!(v.pages.iter().any(|pg| !pg.unlocked && pg.body.is_empty()));
     }
 
+    #[test]
+    fn the_example_text_program_flies_a_template_to_space() {
+        let t = sandbox_chem::Tables::builtin().expect("tables");
+        let a =
+            sandbox_parts::assemble(&sandbox_parts::kit::kerosene_orbiter(), &t).expect("craft");
+        let mut x = Session::new(a.vehicle, 7);
+        let mut p = Play {
+            script: Some(
+                sandbox_script::lang::Script::parse(sandbox_script::lang::EXAMPLE, 1)
+                    .expect("parse"),
+            ),
+            ..Play::default()
+        };
+        let mut top = 0.0_f64;
+        for _ in 0..(60 * 400) {
+            let i = program_input(&mut p, &mut x).expect("input");
+            x.frame(i);
+            top = top.max(x.flight.readout.altitude_m);
+            if x.flight.readout.altitude_m > 150_000.0 {
+                break;
+            }
+        }
+        assert_eq!(p.script_error, None);
+        assert!(
+            top > 100_000.0,
+            "reached only {top:.0} m; log {:?}",
+            p.script_log
+        );
+        assert!(
+            p.script_log.iter().any(|l| l.starts_with("staged at")),
+            "{:?}",
+            p.script_log
+        );
+    }
+
     /// With `UPDATE_FIXTURES=1`, saves a game state for the visual tests.
     #[test]
     fn game_fixture() {
         let mut p = Play {
             career: Some(Career::new("Indus Rocketry")),
             program: blocks::example().iter().map(block_view).collect(),
+            mode: "blocks".into(),
+            text: sandbox_script::lang::EXAMPLE.into(),
             ..Play::default()
         };
         for e in [

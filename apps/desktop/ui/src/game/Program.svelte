@@ -5,10 +5,15 @@
   import type { ProgramBlock, ProgramView } from '../world/bridge';
 
   let { program, onset, onrun, onstop }:
-    { program: ProgramView; onset: (b: ProgramBlock[]) => void; onrun: () => void; onstop: () => void } = $props();
+    { program: ProgramView; onset: (b: ProgramBlock[], mode: string, text: string) => void; onrun: () => void; onstop: () => void } = $props();
   // svelte-ignore state_referenced_locally
   let blocks = $state<ProgramBlock[]>(structuredClone($state.snapshot(program.blocks)));
   let dirty = $state(false);
+  // svelte-ignore state_referenced_locally
+  let mode = $state(program.mode === 'text' ? 'text' : 'blocks');
+  // svelte-ignore state_referenced_locally
+  let text = $state(program.text);
+  const builtins = 'altitude() km · speed() m/s · vertical_speed() · apoapsis() km · periapsis() km · thrust() kN · mass() t · time() s · throttle(percent) · pitch(degrees from up) · stage() · print(…) · abs min max sqrt floor round clamp random';
 
   const kinds: [string, string][] = [['throttle', 'Throttle'], ['pitch', 'Point'], ['pitch_over_height', 'Turn while climbing'], ['stage', 'Fire next stage'], ['wait', 'Wait'], ['wait_until', 'Wait until'], ['end', 'End']];
   const sensors: [string, string][] = [['time', 'time, s'], ['altitude_km', 'height, km'], ['speed_m_s', 'speed, m/s'], ['vertical_speed_m_s', 'climb rate, m/s'], ['apoapsis_km', 'orbit high point, km'], ['periapsis_km', 'orbit low point, km'], ['thrust_kn', 'thrust, kN']];
@@ -23,10 +28,22 @@
     change();
   }
   function remove(i: number) { blocks.splice(i, 1); change(); }
-  function save() { onset($state.snapshot(blocks)); dirty = false; }
+  function save() { onset($state.snapshot(blocks), mode, text); dirty = false; }
+  function pick(m: string) { if (m !== mode) { mode = m; dirty = true; } }
 </script>
 
+<div class="modes" role="group" aria-label="Program kind">
+  <Button small pressed={mode === 'blocks'} onclick={() => pick('blocks')}>Blocks</Button>
+  <Button small pressed={mode === 'text'} onclick={() => pick('text')}>Text</Button>
+</div>
 <div class="cols">
+  {#if mode === 'text'}
+  <Frame label="Program · text">
+    <textarea aria-label="Program text" spellcheck="false" bind:value={text} oninput={change} rows="20"></textarea>
+    <p class="why">The lines before <code>def tick():</code> run once at launch; <code>tick()</code> runs every frame. A script can only read the flight and set the controls: it has no way to open a file or reach the network.</p>
+    <p class="why"><b>Built in:</b> {builtins}</p>
+  </Frame>
+  {:else}
   <Frame label={`Program · ${blocks.length} blocks`}>
     <ol>
       {#each blocks as b, i (i)}
@@ -56,6 +73,7 @@
       {#each kinds as [v, l] (v)}<Button onclick={() => add(v)}>+ {l}</Button>{/each}
     </div>
   </Frame>
+  {/if}
   <Frame label="Run">
     <p class="why">Build a rocket, press Launch, then come back and run the program: it flies the rocket instead of you. Time warp stays at 1× while it runs.</p>
     <div class="row">
@@ -64,6 +82,10 @@
       <Button onclick={onstop} disabled={!program.running}>Stop</Button>
     </div>
     <p class="state">{program.running ? (program.finished ? 'Program finished.' : 'Program flying.') : 'Not running.'}{dirty ? ' Keep your changes before running.' : ''}</p>
+    {#if program.error}<p class="err" role="alert">Stopped: {program.error}</p>{/if}
+    {#if program.log.length}
+      <pre class="log" aria-label="Printed">{program.log.slice(-12).join('\n')}</pre>
+    {/if}
   </Frame>
 </div>
 
@@ -84,4 +106,9 @@
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
   .why { margin: 0 0 10px; color: var(--text-secondary); font-size: 13px; }
   .state { margin: 10px 0 0; font-size: 13px; }
+  .modes { display: flex; gap: 6px; margin-bottom: 10px; }
+  textarea { width: 100%; box-sizing: border-box; font: 13px/1.5 var(--font-mono, ui-monospace, monospace); color: var(--text-primary); background: rgba(4, 10, 20, 0.75); border: 1px solid rgba(140, 180, 230, 0.35); padding: 8px; tab-size: 4; resize: vertical; }
+  code { font-family: var(--font-mono, ui-monospace, monospace); }
+  .err { color: var(--status-critical); font-size: 13px; margin: 8px 0 0; }
+  .log { margin: 8px 0 0; padding: 6px 8px; max-height: 160px; overflow: auto; font: 12px/1.4 var(--font-mono, ui-monospace, monospace); background: rgba(4, 10, 20, 0.6); color: var(--text-secondary); }
 </style>

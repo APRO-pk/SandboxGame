@@ -1382,6 +1382,18 @@ pub struct ProgramBlock {
 #[cfg_attr(test, derive(TS))]
 pub struct ProgramView {
     pub blocks: Vec<ProgramBlock>,
+    /// "blocks" or "text": which program runs.
+    #[serde(default)]
+    pub mode: String,
+    /// The text program.
+    #[serde(default)]
+    pub text: String,
+    /// What the text program printed, newest last.
+    #[serde(default)]
+    pub log: Vec<String>,
+    /// Why the text program stopped, with its line.
+    #[serde(default)]
+    pub error: Option<String>,
     #[serde(default)]
     pub running: bool,
     #[serde(default)]

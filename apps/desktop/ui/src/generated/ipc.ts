@@ -635,7 +635,23 @@ sensor: string,
  */
 compare: string, };
 
-export type ProgramView = { blocks: Array<ProgramBlock>, running: boolean, finished: boolean, };
+export type ProgramView = { blocks: Array<ProgramBlock>, 
+/**
+ * "blocks" or "text": which program runs.
+ */
+mode: string, 
+/**
+ * The text program.
+ */
+text: string, 
+/**
+ * What the text program printed, newest last.
+ */
+log: Array<string>, 
+/**
+ * Why the text program stopped, with its line.
+ */
+error: string | null, running: boolean, finished: boolean, };
 
 export type GameState = { ideas: Array<IdeaView>, challenges: Array<ChallengeRow>, career: CareerView | null, codex: CodexView, program: ProgramView, 
 /**

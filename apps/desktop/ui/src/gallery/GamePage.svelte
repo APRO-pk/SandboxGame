@@ -4,10 +4,15 @@
   import fixture from '../../tests/visual/fixtures/game.json';
   import type { GameState } from '../world/bridge';
 
-  const tab = (new URLSearchParams(location.search).get('tab') ?? 'challenges') as 'challenges' | 'career' | 'codex' | 'program';
+  const q = new URLSearchParams(location.search);
+  const tab = (q.get('tab') ?? 'challenges') as 'challenges' | 'career' | 'codex' | 'program';
+  const state = structuredClone(fixture) as unknown as GameState;
+  if (q.get('mode') === 'text') {
+    state.program = { ...state.program, mode: 'text', running: true, log: ['staged at 41 km', 'staged at 96 km'], error: null };
+  }
 </script>
 
-<div class="page"><GameScreen initialTab={tab} fixture={fixture as unknown as GameState} onerror={() => {}} /></div>
+<div class="page"><GameScreen initialTab={tab} fixture={state} onerror={() => {}} /></div>
 
 <style>
   .page { position: absolute; top: 24px; left: 16px; right: 16px; }

@@ -1066,6 +1066,10 @@
         "compare": "above"
       }
     ],
+    "mode": "blocks",
+    "text": "# Runs once at launch.\ntarget = 250\nstaged = 0\n\ndef turn(h):\n    # Lean over smoothly between 1 km and 60 km.\n    return clamp((h - 1) / 59 * 80, 0, 80)\n\ndef tick():\n    if apoapsis() < target:\n        throttle(100)\n    else:\n        throttle(0)\n    pitch(turn(altitude()))\n    if thrust() < 1 and staged < 2 and time() > 2:\n        stage()\n        staged = staged + 1\n        print(\"staged at\", round(altitude()), \"km\")\n",
+    "log": [],
+    "error": null,
     "running": false,
     "finished": false
   },

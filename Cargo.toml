@@ -11,6 +11,7 @@ members = [
     "crates/class",
     "crates/vehicles",
     "crates/game",
+    "crates/script",
     "crates/render",
     "crates/server",
     "crates/tokens",
@@ -39,6 +40,7 @@ sandbox-sim = { path = "crates/sim" }
 sandbox-class = { path = "crates/class" }
 sandbox-vehicles = { path = "crates/vehicles" }
 sandbox-game = { path = "crates/game" }
+sandbox-script = { path = "crates/script" }
 sandbox-render = { path = "crates/render" }
 sandbox-server = { path = "crates/server" }
 sandbox-tokens = { path = "crates/tokens" }
@@ -58,3 +60,4 @@ dbg_macro = "warn"
 [profile.release]
 lto = "thin"
 codegen-units = 1
+

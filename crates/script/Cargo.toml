@@ -1,0 +1,17 @@
+[package]
+name = "sandbox-script"
+description = "Text scripting (a small Python-like language) and WASM plug-ins, both sandboxed: no files, no network, a step and memory budget."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+sandbox-core.workspace = true
+wasmi = { version = "2", default-features = false, features = ["std", "validate", "auto-dispatch"] }
+
+[dev-dependencies]
+wat = "1"
+
+[lints]
+workspace = true

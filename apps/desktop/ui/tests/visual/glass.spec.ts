@@ -284,6 +284,12 @@ for (const [tab, first] of [
   });
 }
 
+test('game program text mode reads clearly', async ({ page }) => {
+  await page.goto('/gallery.html?view=game&tab=program&mode=text');
+  await expect(page.getByRole('region', { name: 'Program · text' })).toBeVisible();
+  await expect(page).toHaveScreenshot('game-program-text.png', TEXT_HEAVY);
+});
+
 for (const [tab, first] of [
   ['library', 'Rehbar-I'],
   ['projects', 'Project bank · 14'],
