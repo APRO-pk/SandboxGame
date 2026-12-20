@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-lessons-state"
+description = "Enables the lessons_state command without any pre-configured scope."
+commands.allow = ["lessons_state"]
+
+[[permission]]
+identifier = "deny-lessons-state"
+description = "Denies the lessons_state command without any pre-configured scope."
+commands.deny = ["lessons_state"]

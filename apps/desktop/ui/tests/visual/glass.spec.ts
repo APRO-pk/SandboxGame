@@ -283,3 +283,16 @@ for (const [tab, first] of [
     await expect(page).toHaveScreenshot(`game-${tab}.png`, TEXT_HEAVY);
   });
 }
+
+for (const [tab, first] of [
+  ['library', 'Rehbar-I'],
+  ['projects', 'Project bank · 14'],
+  ['gallery', 'Shared in your class · 3'],
+  ['report', 'Lab report from your last flight'],
+] as const) {
+  test(`lessons ${tab} reads clearly`, async ({ page }) => {
+    await page.goto(`/gallery.html?view=lessons&tab=${tab}`);
+    await expect(page.getByRole('region', { name: first })).toBeVisible();
+    await expect(page).toHaveScreenshot(`lessons-${tab}.png`, TEXT_HEAVY);
+  });
+}

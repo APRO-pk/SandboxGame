@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-gallery-load"
+description = "Enables the gallery_load command without any pre-configured scope."
+commands.allow = ["gallery_load"]
+
+[[permission]]
+identifier = "deny-gallery-load"
+description = "Denies the gallery_load command without any pre-configured scope."
+commands.deny = ["gallery_load"]

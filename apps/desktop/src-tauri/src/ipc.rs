@@ -272,6 +272,7 @@ pub enum Screen {
     Vehicles,
     Worlds,
     Game,
+    Lessons,
 }
 
 /// The laws for free play and the rules workbench.
@@ -1016,6 +1017,7 @@ pub struct ClassState {
     /// its craft's name.
     pub restorable: Option<String>,
     pub settings: AccessSettings,
+    pub controls: ClassControls,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -1398,7 +1400,117 @@ pub struct GameState {
     pub active: Option<String>,
 }
 
-pub const COMMANDS: [(&str, &str, &str); 82] = [
+/// What a teacher has switched on or off for the class.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct ClassControls {
+    pub lock_laws: bool,
+    pub allowed_parts: Vec<String>,
+    pub hazards: bool,
+    /// lab, vehicles, worlds or game.
+    pub hidden: Vec<String>,
+    pub sharing: bool,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct LessonView {
+    pub id: String,
+    /// 6-8, 9-10, 11-12 or pakistan.
+    pub band: String,
+    pub chapter: String,
+    pub title: String,
+    pub task: String,
+    /// build, lab:<id>, vehicles:<kind> or worlds:<tab>.
+    pub opens: String,
+    pub hand_in: String,
+    pub hints: Vec<String>,
+    /// Empty unless a teacher is connected.
+    pub notes: String,
+    pub answer: String,
+    pub worksheet: Vec<String>,
+    pub sources: Vec<String>,
+    /// Featured this week in the school calendar.
+    pub featured: bool,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct ProjectView {
+    pub id: String,
+    pub title: String,
+    pub question: String,
+    pub hand_in: String,
+    pub band: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct LessonsState {
+    pub lessons: Vec<LessonView>,
+    pub projects: Vec<ProjectView>,
+    pub teacher: bool,
+    pub controls: ClassControls,
+}
+
+/// A project notebook: ask, predict, test, chart, defend, review.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct Notebook {
+    pub project: String,
+    pub question: String,
+    pub prediction: String,
+    pub method: String,
+    pub results: String,
+    pub conclusion: String,
+    pub review: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct ReportArgs {
+    pub conclusion: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct GalleryRow {
+    #[cfg_attr(test, ts(type = "number"))]
+    pub id: i64,
+    pub student: String,
+    pub name: String,
+    pub note: String,
+    pub shared: String,
+    pub hidden: bool,
+    pub parts: u32,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct ShareArgs {
+    pub name: String,
+    pub note: String,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct HideArgs {
+    #[cfg_attr(test, ts(type = "number"))]
+    pub id: i64,
+    #[cfg_attr(test, ts(type = "number"))]
+    pub class_id: i64,
+    pub hidden: bool,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct SetControls {
+    #[cfg_attr(test, ts(type = "number"))]
+    pub class_id: i64,
+    pub controls: ClassControls,
+}
+
+pub const COMMANDS: [(&str, &str, &str); 96] = [
     ("sim_step_seconds", "null", "number"),
     ("set_panels", "SetPanels", "null"),
     ("set_blur", "Toggle", "null"),
@@ -1481,6 +1593,20 @@ pub const COMMANDS: [(&str, &str, &str); 82] = [
     ("program_run", "null", "GameState"),
     ("program_stop", "null", "GameState"),
     ("unlocks", "null", "Unlock[]"),
+    ("lessons_state", "null", "LessonsState"),
+    ("lesson_play", "Id", "string"),
+    ("worksheet_export", "Id", "Written"),
+    ("notebook_get", "Id", "Notebook"),
+    ("notebook_save", "Notebook", "Notebook"),
+    ("notebook_export", "Notebook", "Written"),
+    ("report_export", "ReportArgs", "Written"),
+    ("gallery_list", "null", "GalleryRow[]"),
+    ("gallery_share", "ShareArgs", "GalleryRow[]"),
+    ("gallery_load", "ServerId", "BuilderState"),
+    ("teacher_controls", "ServerId", "ClassControls"),
+    ("teacher_set_controls", "SetControls", "ClassControls"),
+    ("teacher_gallery", "ServerId", "GalleryRow[]"),
+    ("gallery_hide", "HideArgs", "GalleryRow[]"),
 ];
 
 /// The events the app sends and their payloads.
@@ -1615,6 +1741,16 @@ mod tests {
             ProgramBlock::decl(),
             ProgramView::decl(),
             GameState::decl(),
+            ClassControls::decl(),
+            LessonView::decl(),
+            ProjectView::decl(),
+            LessonsState::decl(),
+            Notebook::decl(),
+            ReportArgs::decl(),
+            GalleryRow::decl(),
+            ShareArgs::decl(),
+            HideArgs::decl(),
+            SetControls::decl(),
         ];
         let mut out = String::from(
             "// Generated from apps/desktop/src-tauri/src/ipc.rs. Do not edit:\n\

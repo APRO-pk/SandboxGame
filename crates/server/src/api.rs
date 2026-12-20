@@ -1,7 +1,7 @@
 //! The HTTP API, JSON in and out. Students send their token and teachers
 //! the teacher key, each as `Authorization: Bearer ...`.
 
-use crate::db::{AssignmentInfo, ClassInfo, Db, MissionInfo, Student};
+use crate::db::{AssignmentInfo, ClassInfo, Db, GalleryEntry, MissionInfo, Student};
 use crate::{random_code, random_hex, stamp};
 use axum::extract::{DefaultBodyLimit, Path, Query, State};
 use axum::http::{HeaderMap, StatusCode, header};
@@ -11,6 +11,7 @@ use axum::{Json, Router};
 use ed25519_dalek::{Signer, SigningKey};
 use sandbox_chem::Tables;
 use sandbox_class::Outcome;
+use sandbox_class::controls::Controls;
 use sandbox_class::feasible::{self, Feasibility};
 use sandbox_class::results::{self, RunRecord, Summary};
 use sandbox_formats::craft::CraftFile;
@@ -119,6 +120,14 @@ pub fn router(state: Shared) -> Router {
         .route("/api/assignments/{id}/summary", get(summary))
         .route("/api/assignments/{id}/results.csv", get(results_csv))
         .route("/api/runs/{id}", get(run))
+        .route("/api/me/controls", get(my_controls))
+        .route("/api/me/gallery", get(my_gallery).post(share))
+        .route(
+            "/api/classes/{id}/controls",
+            get(class_controls).post(set_class_controls),
+        )
+        .route("/api/classes/{id}/gallery", get(class_gallery))
+        .route("/api/gallery/{id}/hide", post(hide_entry))
         .layer(DefaultBodyLimit::max(MAX_BODY))
         .with_state(state)
 }
@@ -177,6 +186,102 @@ async fn join(State(s): State<Shared>, Json(j): Json<JoinRequest>) -> Reply<Join
         class_code: class.code,
         public_key: crate::public_key_hex(&s.key),
     }))
+}
+
+async fn my_controls(State(s): State<Shared>, h: HeaderMap) -> Reply<Controls> {
+    let me = student(&s, &h)?;
+    Ok(Json(s.db.controls(me.class_id)))
+}
+
+async fn my_gallery(State(s): State<Shared>, h: HeaderMap) -> Reply<Vec<GalleryEntry>> {
+    let me = student(&s, &h)?;
+    if !s.db.controls(me.class_id).sharing {
+        return Err(bad("your teacher has the class gallery switched off"));
+    }
+    s.db.gallery(me.class_id, false).map(Json).map_err(internal)
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct Share {
+    pub name: String,
+    pub note: String,
+    pub craft: CraftFile,
+}
+
+/// The most designs one class's gallery keeps.
+pub const GALLERY_MAX: usize = 500;
+
+async fn share(State(s): State<Shared>, h: HeaderMap, Json(b): Json<Share>) -> Reply<Created> {
+    let me = student(&s, &h)?;
+    if !s.db.controls(me.class_id).sharing {
+        return Err(bad("your teacher has the class gallery switched off"));
+    }
+    let name = b.name.trim();
+    if name.is_empty() || name.chars().count() > 40 || b.note.chars().count() > 280 {
+        return Err(bad("a name is 1 to 40 characters and a note at most 280"));
+    }
+    if b.craft.parts.is_empty() || b.craft.parts.len() > 500 {
+        return Err(bad("a design has 1 to 500 parts"));
+    }
+    if s.db.gallery(me.class_id, true).map_err(internal)?.len() >= GALLERY_MAX {
+        return Err(bad(
+            "the class gallery is full: ask your teacher to tidy it",
+        ));
+    }
+    let id =
+        s.db.share(&me, name, b.note.trim(), &b.craft, &stamp(s.utc_offset_min))
+            .map_err(internal)?;
+    Ok(Json(Created { id }))
+}
+
+async fn class_controls(
+    State(s): State<Shared>,
+    h: HeaderMap,
+    Path(id): Path<i64>,
+) -> Reply<Controls> {
+    teacher(&s, &h)?;
+    s.db.class(id).ok_or_else(|| missing("class"))?;
+    Ok(Json(s.db.controls(id)))
+}
+
+async fn set_class_controls(
+    State(s): State<Shared>,
+    h: HeaderMap,
+    Path(id): Path<i64>,
+    Json(c): Json<Controls>,
+) -> Reply<Controls> {
+    teacher(&s, &h)?;
+    s.db.class(id).ok_or_else(|| missing("class"))?;
+    c.check().map_err(bad)?;
+    s.db.set_controls(id, &c).map_err(internal)?;
+    Ok(Json(c))
+}
+
+async fn class_gallery(
+    State(s): State<Shared>,
+    h: HeaderMap,
+    Path(id): Path<i64>,
+) -> Reply<Vec<GalleryEntry>> {
+    teacher(&s, &h)?;
+    s.db.gallery(id, true).map(Json).map_err(internal)
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct Hide {
+    pub hidden: bool,
+}
+
+async fn hide_entry(
+    State(s): State<Shared>,
+    h: HeaderMap,
+    Path(id): Path<i64>,
+    Json(b): Json<Hide>,
+) -> Reply<Hide> {
+    teacher(&s, &h)?;
+    if !s.db.hide(id, b.hidden).map_err(internal)? {
+        return Err(missing("design"));
+    }
+    Ok(Json(b))
 }
 
 async fn my_assignments(State(s): State<Shared>, h: HeaderMap) -> Reply<Vec<AssignmentInfo>> {

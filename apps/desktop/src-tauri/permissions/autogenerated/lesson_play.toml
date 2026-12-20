@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-lesson-play"
+description = "Enables the lesson_play command without any pre-configured scope."
+commands.allow = ["lesson_play"]
+
+[[permission]]
+identifier = "deny-lesson-play"
+description = "Denies the lesson_play command without any pre-configured scope."
+commands.deny = ["lesson_play"]

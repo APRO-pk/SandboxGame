@@ -31,7 +31,27 @@ CREATE TABLE IF NOT EXISTS runs (
   run_key TEXT NOT NULL, run TEXT NOT NULL, outcome TEXT NOT NULL,
   UNIQUE (assignment_id, student_id, run_key));
 CREATE INDEX IF NOT EXISTS runs_by_assignment ON runs (assignment_id);
+CREATE TABLE IF NOT EXISTS controls (
+  class_id INTEGER PRIMARY KEY REFERENCES classes(id), controls TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS gallery (
+  id INTEGER PRIMARY KEY, class_id INTEGER NOT NULL REFERENCES classes(id),
+  student_id INTEGER NOT NULL REFERENCES students(id), name TEXT NOT NULL,
+  note TEXT NOT NULL, craft TEXT NOT NULL, shared TEXT NOT NULL,
+  hidden INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS gallery_by_class ON gallery (class_id);
 ";
+
+/// A design shared in a class gallery.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct GalleryEntry {
+    pub id: i64,
+    pub student: String,
+    pub name: String,
+    pub note: String,
+    pub craft: CraftFile,
+    pub shared: String,
+    pub hidden: bool,
+}
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ClassInfo {
@@ -247,6 +267,120 @@ impl Db {
 
     /// # Errors
     /// On a database error.
+    /// The class's controls, or the defaults.
+    #[must_use]
+    pub fn controls(&self, class_id: i64) -> sandbox_class::controls::Controls {
+        self.c()
+            .query_row(
+                "SELECT controls FROM controls WHERE class_id = ?1",
+                [class_id],
+                |r| r.get::<_, String>(0),
+            )
+            .optional()
+            .ok()
+            .flatten()
+            .and_then(|t| serde_json::from_str(&t).ok())
+            .unwrap_or_default()
+    }
+
+    /// # Errors
+    /// On a database error.
+    pub fn set_controls(
+        &self,
+        class_id: i64,
+        c: &sandbox_class::controls::Controls,
+    ) -> Result<(), String> {
+        let t = serde_json::to_string(c).map_err(err)?;
+        self.c()
+            .execute(
+                "INSERT INTO controls (class_id, controls) VALUES (?1, ?2)
+                 ON CONFLICT (class_id) DO UPDATE SET controls = excluded.controls",
+                rusqlite::params![class_id, t],
+            )
+            .map_err(err)?;
+        Ok(())
+    }
+
+    /// # Errors
+    /// On a database error.
+    pub fn share(
+        &self,
+        me: &Student,
+        name: &str,
+        note: &str,
+        craft: &CraftFile,
+        now: &str,
+    ) -> Result<i64, String> {
+        let t = serde_json::to_string(craft).map_err(err)?;
+        let c = self.c();
+        c.execute(
+            "INSERT INTO gallery (class_id, student_id, name, note, craft, shared)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            rusqlite::params![me.class_id, me.id, name, note, t, now],
+        )
+        .map_err(err)?;
+        Ok(c.last_insert_rowid())
+    }
+
+    /// The class's gallery, newest first; hidden entries only if asked.
+    ///
+    /// # Errors
+    /// On a database error.
+    pub fn gallery(&self, class_id: i64, with_hidden: bool) -> Result<Vec<GalleryEntry>, String> {
+        let c = self.c();
+        let mut q = c
+            .prepare(
+                "SELECT g.id, s.name, g.name, g.note, g.craft, g.shared, g.hidden
+                 FROM gallery g JOIN students s ON s.id = g.student_id
+                 WHERE g.class_id = ?1 AND (?2 OR g.hidden = 0) ORDER BY g.id DESC",
+            )
+            .map_err(err)?;
+        let rows = q
+            .query_map(rusqlite::params![class_id, with_hidden], |r| {
+                Ok((
+                    r.get::<_, i64>(0)?,
+                    r.get::<_, String>(1)?,
+                    r.get::<_, String>(2)?,
+                    r.get::<_, String>(3)?,
+                    r.get::<_, String>(4)?,
+                    r.get::<_, String>(5)?,
+                    r.get::<_, bool>(6)?,
+                ))
+            })
+            .map_err(err)?;
+        let mut out = Vec::new();
+        for row in rows {
+            let (id, student, name, note, craft, shared, hidden) = row.map_err(err)?;
+            if let Ok(craft) = serde_json::from_str(&craft) {
+                out.push(GalleryEntry {
+                    id,
+                    student,
+                    name,
+                    note,
+                    craft,
+                    shared,
+                    hidden,
+                });
+            }
+        }
+        Ok(out)
+    }
+
+    /// Hides or shows an entry; false if there is no such entry.
+    ///
+    /// # Errors
+    /// On a database error.
+    pub fn hide(&self, id: i64, hidden: bool) -> Result<bool, String> {
+        let n = self
+            .c()
+            .execute(
+                "UPDATE gallery SET hidden = ?2 WHERE id = ?1",
+                rusqlite::params![id, hidden],
+            )
+            .map_err(err)?;
+        Ok(n == 1)
+    }
+
     pub fn roster(&self, class_id: i64) -> Result<Vec<String>, String> {
         let c = self.c();
         let mut q = c

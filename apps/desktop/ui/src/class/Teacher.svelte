@@ -12,6 +12,7 @@
 -->
 <script lang="ts">
   import Panel from '../glass/Panel.svelte';
+  import ClassControls from './ClassControls.svelte';
   import Button from '../glass/Button.svelte';
   import Results from './Results.svelte';
   import { t, tid } from '../i18n/lang.svelte';
@@ -65,6 +66,7 @@
   });
 
   let tab = $state<'missions' | 'classes' | 'results'>('missions');
+  let controlsFor = $state<number | null>(null);
   let server = $state('localhost');
   let key = $state('');
   // svelte-ignore state_referenced_locally
@@ -300,8 +302,12 @@
                 <td class="actions-cell">
                   <Button onclick={() => { tab = 'results'; void openClass(c.id); }}>{t('teacher.results')}</Button>
                   <Button onclick={() => exportPack(c.id)}>{t('teacher.export_pack')}</Button>
+                  <Button pressed={controlsFor === c.id} onclick={() => (controlsFor = controlsFor === c.id ? null : c.id)}>Controls</Button>
                 </td>
               </tr>
+              {#if controlsFor === c.id}
+                <tr><td colspan="4"><ClassControls classId={c.id} onerror={(m) => (message = m)} /></td></tr>
+              {/if}
             {:else}
               <tr><td colspan="4" class="hint">{t('teacher.no_classes')}</td></tr>
             {/each}

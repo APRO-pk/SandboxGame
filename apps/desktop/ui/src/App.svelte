@@ -51,6 +51,7 @@
   import VehiclesScreen from './vehicles/VehiclesScreen.svelte';
   import WorldsScreen from './worlds/WorldsScreen.svelte';
   import GameScreen from './game/GameScreen.svelte';
+  import LessonsScreen from './lessons/LessonsScreen.svelte';
   import { captionsBetween, type Moment } from './class/captions';
   import {
     call,
@@ -413,6 +414,23 @@
     started = true;
   }
 
+  const hidden = (s: string) => !!cls?.controls.hidden.includes(s);
+  let vehiclesTab = $state<'satellite' | 'docking' | 'aircraft' | 'rover'>('satellite');
+  let worldsTab = $state<'solar' | 'rules' | 'sky'>('solar');
+
+  /** Opens where a lesson starts: build, lab:<id>, vehicles:<kind> or worlds:<tab>. */
+  async function openLesson(target: string) {
+    const [where, what] = target.split(':');
+    if (where === 'build') return playedChallenge();
+    if (where === 'lab') {
+      localStorage.setItem('lab', what);
+      return openLab();
+    }
+    if (where === 'vehicles') vehiclesTab = what as typeof vehiclesTab;
+    if (where === 'worlds') worldsTab = what as typeof worldsTab;
+    await show(where as Screen);
+  }
+
   async function playedChallenge() {
     try {
       await refreshBuilder();
@@ -645,12 +663,15 @@
         <Button pressed={screen === 'build'} onclick={() => show('build')}>{t('top.build')}</Button>
         <Button pressed={screen === 'flight'} disabled={!summary} onclick={() => show('flight')}>{t('top.flight')}</Button>
         <Button pressed={screen === 'map'} disabled={!summary} onclick={() => show('map')}>{t('top.map')}</Button>
-        <Tooltip text={t('top.lab_tip')}>
-          <Button pressed={inLab} onclick={openLab}>{t('top.lab')}</Button>
-        </Tooltip>
-        <Button pressed={screen === 'vehicles'} onclick={() => show('vehicles')}>Vehicles</Button>
-        <Button pressed={screen === 'worlds'} onclick={() => show('worlds')}>Worlds</Button>
-        <Button pressed={screen === 'game'} onclick={() => show('game')}>Game</Button>
+        {#if !hidden('lab')}
+          <Tooltip text={t('top.lab_tip')}>
+            <Button pressed={inLab} onclick={openLab}>{t('top.lab')}</Button>
+          </Tooltip>
+        {/if}
+        {#if !hidden('vehicles')}<Button pressed={screen === 'vehicles'} onclick={() => show('vehicles')}>Vehicles</Button>{/if}
+        {#if !hidden('worlds')}<Button pressed={screen === 'worlds'} onclick={() => show('worlds')}>Worlds</Button>{/if}
+        {#if !hidden('game')}<Button pressed={screen === 'game'} onclick={() => show('game')}>Game</Button>{/if}
+        <Button pressed={screen === 'lessons'} onclick={() => show('lessons')}>Lessons</Button>
         <Tooltip text={t('top.blur_tip')}>
           <Button pressed={blur} onclick={() => { blur = !blur; void call('set_blur', { on: blur }); }}>{t('top.blur')}</Button>
         </Tooltip>
@@ -1061,11 +1082,14 @@
     <div class="vehicles-screen"><GameScreen onerror={(m) => (message = m)} onplay={playedChallenge} onrun={() => (screen = 'flight')} /></div>
   {/if}
   {#if screen === 'worlds'}
-    <div class="vehicles-screen"><WorldsScreen onerror={(m) => (message = m)} /></div>
+    {#key worldsTab}<div class="vehicles-screen"><WorldsScreen initialTab={worldsTab} onerror={(m) => (message = m)} /></div>{/key}
   {/if}
 
   {#if screen === 'vehicles'}
-    <div class="vehicles-screen"><VehiclesScreen onerror={(m) => (message = m)} /></div>
+    {#key vehiclesTab}<div class="vehicles-screen"><VehiclesScreen initialTab={vehiclesTab} onerror={(m) => (message = m)} /></div>{/key}
+  {/if}
+  {#if screen === 'lessons'}
+    <div class="vehicles-screen"><LessonsScreen joined={!!cls?.student} flying={!!summary} onerror={(m) => (message = m)} onopen={openLesson} onloaded={playedChallenge} /></div>
   {/if}
 
   {#if inLab}

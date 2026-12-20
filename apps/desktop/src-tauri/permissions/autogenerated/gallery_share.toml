@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-gallery-share"
+description = "Enables the gallery_share command without any pre-configured scope."
+commands.allow = ["gallery_share"]
+
+[[permission]]
+identifier = "deny-gallery-share"
+description = "Denies the gallery_share command without any pre-configured scope."
+commands.deny = ["gallery_share"]

@@ -22,6 +22,7 @@ pub mod game;
 pub mod hangar;
 pub mod ipc;
 pub mod lab;
+mod lessons;
 mod play;
 pub mod propellants;
 pub mod thumbs;
@@ -376,6 +377,7 @@ fn use_template(state: tauri::State<'_, SharedState>, args: Id) -> Result<Builde
 #[tauri::command]
 fn launch(state: tauri::State<'_, SharedState>) -> Result<(), String> {
     let mut s = lock(&state)?;
+    lessons::parts_allowed(&s)?;
     let vehicle = s
         .design
         .assembly
@@ -404,6 +406,16 @@ fn launch(state: tauri::State<'_, SharedState>) -> Result<(), String> {
 #[tauri::command]
 fn set_screen(state: tauri::State<'_, SharedState>, args: SetScreen) -> Result<(), String> {
     let mut s = lock(&state)?;
+    let name = match args.screen {
+        Screen::Lab => "lab",
+        Screen::Vehicles => "vehicles",
+        Screen::Worlds => "worlds",
+        Screen::Game => "game",
+        _ => "",
+    };
+    if s.class.settings.controls.hidden.iter().any(|h| h == name) {
+        return Err("your teacher has switched this screen off for the class".into());
+    }
     if args.screen == Screen::Lab {
         if s.lab.is_none() {
             return Err("open an experiment first".into());
@@ -411,6 +423,7 @@ fn set_screen(state: tauri::State<'_, SharedState>, args: SetScreen) -> Result<(
     } else if args.screen == Screen::Vehicles
         || args.screen == Screen::Worlds
         || args.screen == Screen::Game
+        || args.screen == Screen::Lessons
     {
         s.selected = None;
     } else if args.screen == Screen::Build {
@@ -580,6 +593,9 @@ fn world_laws(
     args: ipc::LawsView,
 ) -> Result<ipc::WorldState, String> {
     let mut s = lock(&state)?;
+    if s.class.settings.controls.lock_laws {
+        return Err("your teacher has locked the laws to Earth's for this class".into());
+    }
     s.free_laws = worlds::laws_of(&args)?;
     Ok(world_of(&s))
 }
@@ -1380,6 +1396,20 @@ pub fn run() {
             play::program_run,
             play::program_stop,
             play::unlocks,
+            lessons::lessons_state,
+            lessons::lesson_play,
+            lessons::worksheet_export,
+            lessons::notebook_get,
+            lessons::notebook_save,
+            lessons::notebook_export,
+            lessons::report_export,
+            lessons::gallery_list,
+            lessons::gallery_share,
+            lessons::gallery_load,
+            lessons::teacher_controls,
+            lessons::teacher_set_controls,
+            lessons::teacher_gallery,
+            lessons::gallery_hide,
             subassembly_save,
             subassembly_delete,
             controls,

@@ -42,7 +42,7 @@ pub struct Class {
     pub replay: Option<ReplayInfo>,
 }
 
-async fn blocking<T: Send + 'static>(
+pub(crate) async fn blocking<T: Send + 'static>(
     f: impl FnOnce() -> Result<T, String> + Send + 'static,
 ) -> Result<T, String> {
     tauri::async_runtime::spawn_blocking(f)
@@ -50,7 +50,7 @@ async fn blocking<T: Send + 'static>(
         .map_err(|e| e.to_string())?
 }
 
-fn net(e: NetError) -> String {
+pub(crate) fn net(e: NetError) -> String {
     e.to_string()
 }
 
@@ -68,6 +68,7 @@ pub fn state_of(s: &super::Shared) -> ClassState {
         active: c.active.as_ref().map(classroom::card),
         restorable: c.restorable.as_ref().map(|r| r.craft.name.clone()),
         settings: c.settings.access.clone(),
+        controls: crate::lessons::controls_view(&c.settings.controls),
     }
 }
 
@@ -177,17 +178,23 @@ pub async fn refresh_missions(state: tauri::State<'_, SharedState>) -> Result<Cl
         return Err("join your class first".into());
     };
     let token = login.token.clone();
-    let list = blocking(move || {
+    let (list, controls) = blocking(move || {
         let list: Vec<RemoteAssignment> = Client::new(&server, Some(&token))
             .get("/api/me/assignments")
             .map_err(|e| format!("{}: showing the missions saved on this computer", net(e)))?;
+        let controls = Client::new(&server, Some(&token))
+            .get::<sandbox_class::controls::Controls>("/api/me/controls")
+            .ok();
         if let Some(lib) = lib {
             classroom::flush(&lib, &token, &server);
         }
-        Ok(list)
+        Ok((list, controls))
     })
     .await?;
     let mut s = lock(&st)?;
+    if let Some(c) = controls {
+        s.class.settings.controls = c;
+    }
     merge_server_missions(&mut s.class.settings, list);
     save(&s)?;
     Ok(state_of(&s))
@@ -265,7 +272,14 @@ pub fn mission_session(
         }
         None => {
             s.class.tracker = None;
-            Session::with_laws(vehicle, seed, s.free_laws)
+            let c = &s.class.settings.controls;
+            let mut laws = if c.lock_laws {
+                sandbox_core::flight::Laws::default()
+            } else {
+                s.free_laws
+            };
+            laws.breakable = c.hazards;
+            Session::with_laws(vehicle, seed, laws)
         }
     }
 }
@@ -416,6 +430,7 @@ pub fn resume_flight(state: tauri::State<'_, SharedState>) -> Result<(), String>
         gravity_scale: snap.gravity_scale,
         air_density_scale: snap.air_density_scale,
         wind_m_s: 0.0,
+        breakable: true,
     };
     let inputs = inputs_of(&snap.inputs);
     let rails = rails_of(&snap.rails);
@@ -462,7 +477,7 @@ pub fn discard_flight(state: tauri::State<'_, SharedState>) -> Result<ClassState
 
 // ---- The teacher's side ------------------------------------------------------
 
-fn teacher(st: &SharedState) -> Result<(String, String), String> {
+pub(crate) fn teacher(st: &SharedState) -> Result<(String, String), String> {
     lock(st)?
         .class
         .teacher
@@ -769,7 +784,7 @@ pub async fn view_run(
     Ok(info)
 }
 
-fn safe_name(s: &str) -> String {
+pub(crate) fn safe_name(s: &str) -> String {
     let n: String = s
         .chars()
         .map(|c| {

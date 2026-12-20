@@ -126,7 +126,7 @@ series: string, points: number, };
 
 export type SeriesData = { series: string, points: Array<[number, number]>, };
 
-export type Screen = "build" | "flight" | "map" | "lab" | "vehicles" | "worlds" | "game";
+export type Screen = "build" | "flight" | "map" | "lab" | "vehicles" | "worlds" | "game" | "lessons";
 
 export type SetScreen = { screen: Screen, };
 
@@ -215,7 +215,7 @@ queued: number, active: MissionCard | null,
  * A flight that was cut off (a crash or power cut) and can be resumed:
  * its craft's name.
  */
-restorable: string | null, settings: AccessSettings, };
+restorable: string | null, settings: AccessSettings, controls: ClassControls, };
 
 export type JoinArgs = { server: string, code: string, name: string, };
 
@@ -643,6 +643,46 @@ export type GameState = { ideas: Array<IdeaView>, challenges: Array<ChallengeRow
  */
 active: string | null, };
 
+export type ClassControls = { lock_laws: boolean, allowed_parts: Array<string>, hazards: boolean, 
+/**
+ * lab, vehicles, worlds or game.
+ */
+hidden: Array<string>, sharing: boolean, };
+
+export type LessonView = { id: string, 
+/**
+ * 6-8, 9-10, 11-12 or pakistan.
+ */
+band: string, chapter: string, title: string, task: string, 
+/**
+ * build, lab:<id>, vehicles:<kind> or worlds:<tab>.
+ */
+opens: string, hand_in: string, hints: Array<string>, 
+/**
+ * Empty unless a teacher is connected.
+ */
+notes: string, answer: string, worksheet: Array<string>, sources: Array<string>, 
+/**
+ * Featured this week in the school calendar.
+ */
+featured: boolean, };
+
+export type ProjectView = { id: string, title: string, question: string, hand_in: string, band: string, };
+
+export type LessonsState = { lessons: Array<LessonView>, projects: Array<ProjectView>, teacher: boolean, controls: ClassControls, };
+
+export type Notebook = { project: string, question: string, prediction: string, method: string, results: string, conclusion: string, review: string, };
+
+export type ReportArgs = { conclusion: string, };
+
+export type GalleryRow = { id: number, student: string, name: string, note: string, shared: string, hidden: boolean, parts: number, };
+
+export type ShareArgs = { name: string, note: string, };
+
+export type HideArgs = { id: number, class_id: number, hidden: boolean, };
+
+export type SetControls = { class_id: number, controls: ClassControls, };
+
 export const SUMMARY_HZ = 20;
 
 export type Commands = {
@@ -728,6 +768,20 @@ export type Commands = {
   program_run: { args: null; result: GameState };
   program_stop: { args: null; result: GameState };
   unlocks: { args: null; result: Unlock[] };
+  lessons_state: { args: null; result: LessonsState };
+  lesson_play: { args: Id; result: string };
+  worksheet_export: { args: Id; result: Written };
+  notebook_get: { args: Id; result: Notebook };
+  notebook_save: { args: Notebook; result: Notebook };
+  notebook_export: { args: Notebook; result: Written };
+  report_export: { args: ReportArgs; result: Written };
+  gallery_list: { args: null; result: GalleryRow[] };
+  gallery_share: { args: ShareArgs; result: GalleryRow[] };
+  gallery_load: { args: ServerId; result: BuilderState };
+  teacher_controls: { args: ServerId; result: ClassControls };
+  teacher_set_controls: { args: SetControls; result: ClassControls };
+  teacher_gallery: { args: ServerId; result: GalleryRow[] };
+  gallery_hide: { args: HideArgs; result: GalleryRow[] };
 };
 
 export type Events = {

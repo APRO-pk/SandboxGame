@@ -257,3 +257,67 @@ fn a_class_hands_in_and_is_marked() {
     let outcome: Outcome = serde_json::from_value(run["record"]["outcome"].clone()).unwrap();
     assert!(outcome.verified);
 }
+
+#[test]
+fn controls_and_the_class_gallery() {
+    let s = start();
+    let class: ClassInfo = ok(post(
+        &s,
+        "/api/classes",
+        &s.teacher,
+        &json!({"name": "7-A"}),
+    ));
+    let joined: Joined = ok(post(
+        &s,
+        "/api/join",
+        "",
+        &json!({"code": class.code, "name": "Ayesha"}),
+    ));
+    let me = joined.token.as_str();
+
+    // Controls start with everything on, and only the teacher can change them.
+    let c: Value = ok(get(&s, "/api/me/controls", me));
+    assert_eq!(c["hazards"], true);
+    let path = format!("/api/classes/{}/controls", class.id);
+    let locked = json!({"lock_laws": true, "hidden": ["worlds"], "hazards": false, "sharing": true, "allowed_parts": []});
+    assert_eq!(post(&s, &path, me, &locked).0, 401);
+    assert_eq!(
+        post(&s, &path, &s.teacher, &json!({"hidden": ["map"]})).0,
+        400
+    );
+    let _: Value = ok(post(&s, &path, &s.teacher, &locked));
+    let c: Value = ok(get(&s, "/api/me/controls", me));
+    assert_eq!(c["lock_laws"], true);
+    assert_eq!(c["hidden"][0], "worlds");
+
+    // Share a design, see it, then the teacher hides it.
+    let craft: Value =
+        serde_json::from_str(include_str!("../../../assets/crafts/test_rocket.json")).unwrap();
+    let made: Created = ok(post(
+        &s,
+        "/api/me/gallery",
+        me,
+        &json!({"name": "Falcon", "note": "two stages", "craft": craft}),
+    ));
+    let list: Vec<Value> = ok(get(&s, "/api/me/gallery", me));
+    assert_eq!(list.len(), 1);
+    assert_eq!(list[0]["student"], "Ayesha");
+    let _: Value = ok(post(
+        &s,
+        &format!("/api/gallery/{}/hide", made.id),
+        &s.teacher,
+        &json!({"hidden": true}),
+    ));
+    let list: Vec<Value> = ok(get(&s, "/api/me/gallery", me));
+    assert!(list.is_empty());
+    let all: Vec<Value> = ok(get(
+        &s,
+        &format!("/api/classes/{}/gallery", class.id),
+        &s.teacher,
+    ));
+    assert_eq!(all[0]["hidden"], true);
+
+    // With sharing off, the gallery is shut.
+    let _: Value = ok(post(&s, &path, &s.teacher, &json!({"sharing": false})));
+    assert_eq!(get(&s, "/api/me/gallery", me).0, 400);
+}

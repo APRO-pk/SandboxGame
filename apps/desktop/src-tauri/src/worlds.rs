@@ -59,6 +59,7 @@ pub fn laws_of(v: &LawsView) -> Result<Laws, String> {
         gravity_scale: v.gravity_scale,
         air_density_scale: v.air_density_scale,
         wind_m_s: v.wind_m_s,
+        breakable: true,
     })
 }
 

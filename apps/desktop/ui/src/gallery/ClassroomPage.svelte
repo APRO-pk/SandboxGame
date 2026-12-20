@@ -14,6 +14,7 @@
   const cls: ClassState = {
     server: 'http://192.168.1.10:7878',
     student: 'Ayesha Khan',
+    controls: { lock_laws: false, allowed_parts: [], hazards: true, hidden: [], sharing: true },
     class_name: 'Class 9 Blue',
     queued: 1,
     restorable: 'My rocket',

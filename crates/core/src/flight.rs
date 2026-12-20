@@ -146,6 +146,9 @@ pub struct Laws {
     /// east). It grows with height to a jet stream 2.5 times as strong near
     /// 11 km, then dies away; 0 is still air apart from the gusts.
     pub wind_m_s: f64,
+    /// Parts break under too much load. A classroom can switch this off
+    /// for free play; missions always keep it on.
+    pub breakable: bool,
 }
 
 impl Default for Laws {
@@ -154,6 +157,7 @@ impl Default for Laws {
             gravity_scale: 1.0,
             air_density_scale: 1.0,
             wind_m_s: 0.0,
+            breakable: true,
         }
     }
 }
@@ -714,7 +718,7 @@ impl Flight {
             if ratio > worst.0 {
                 worst = (ratio, i);
             }
-            if ratio > 1.0 && self.failure.is_none() {
+            if ratio > 1.0 && self.failure.is_none() && self.laws.breakable {
                 self.failure = Some(Failure {
                     tick: self.tick,
                     body: i,

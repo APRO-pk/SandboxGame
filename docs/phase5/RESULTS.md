@@ -81,3 +81,18 @@ New crate `crates/game` (deterministic, no floats in judging) and the **Game** s
 Checks: `cargo test -p sandbox-game` (career money and levels, codex unlocks, block runner), `play` tests in the desktop crate (editor round trip, every idea makes a valid mission, unlock notes, career view), and four visual tests (`game-*.png`).
 
 Not yet: block programs aren't saved to files (the editor keeps one program per session), and career contracts all use the compact Earth.
+
+## Classroom
+
+The **Lessons** screen (toolbar → Lessons) and the teacher's class controls.
+
+- **Lesson library:** 26 lessons in four groups: Classes 6–8, 9–10, 11–12 and Made in Pakistan (`crates/class/src/library.rs`). Each opens something the sandbox really simulates: a judged rocket mission, a lab experiment, a Vehicles or Worlds screen. Each has a task, what to hand in, three hints shown one at a time, a printable worksheet (saved as a page in the library's `worksheets` folder), and teacher notes and answers shown only when a teacher is connected.
+- **Made in Pakistan:** Rehbar-I (two-stage to 130 km, flown by hand, launched from Sonmiani), Badr-1, PakSat-MM1, PRSS-1, ICUBE-Q, a mountain pressure lab, flood watch and solar for a clinic. Each mission card lists its sources and says it is a teaching story based on reported facts. The calendar features a lesson for a week from 12 April, 7 June, 16 July, 20 July and 4 October.
+- **Project bank:** 14 term-long projects, each with a notebook (ask, predict, test, chart, defend, review) saved on the computer and exportable as a page to print.
+- **Lab report export:** from the last flight: graphs of height and speed, a table every 10 s (height, speed, thrust, mass, air push) and the student's conclusion, on one page.
+- **Class gallery:** students share the design in the builder with their own class through the school server and can open a classmate's in the builder. The teacher can hide anything; up to 500 designs a class.
+- **Classroom controls:** per class on the school server, set in the teacher panel (Classes → Controls): lock the laws to Earth's in free play, switch break-ups off in free play (missions always keep them), hide the Lab, Vehicles, Worlds or Game screens, switch the gallery off, and limit the parts free play may use. Students get them when they refresh their missions.
+
+Checks: library tests (every flight lesson is a valid mission, unique ids, calendar weeks), server test `controls_and_the_class_gallery` (only the teacher sets controls, unknown screens refused, share, hide, gallery off), app tests (worksheet, flight report, answers hidden from students, calendar dates) and four visual tests (`lessons-*.png`).
+
+Not in the sandbox yet, so not in the library: balloon rockets, nose cones, parachutes, fins, water rockets and spring legs from the 6–10 investigation tables (they need parts the kit doesn't have), and a capture burn at the Moon (ICUBE-Q uses the Solar System screen instead). Chat doesn't exist, so there is nothing to lock.

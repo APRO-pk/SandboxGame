@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-notebook-get"
+description = "Enables the notebook_get command without any pre-configured scope."
+commands.allow = ["notebook_get"]
+
+[[permission]]
+identifier = "deny-notebook-get"
+description = "Denies the notebook_get command without any pre-configured scope."
+commands.deny = ["notebook_get"]

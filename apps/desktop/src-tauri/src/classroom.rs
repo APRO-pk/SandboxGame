@@ -61,6 +61,9 @@ pub struct Settings {
     /// The last missions seen, so they can be flown with no network.
     #[serde(default)]
     pub missions: Vec<Assignment>,
+    /// The class's controls, as last fetched.
+    #[serde(default)]
+    pub controls: sandbox_class::controls::Controls,
 }
 
 fn io(e: impl std::fmt::Display) -> String {
