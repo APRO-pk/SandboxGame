@@ -1,6 +1,6 @@
 [package]
 name = "sandbox-server"
-description = "School server: assign missions, collect replays, re-run them with sandbox-core. axum and SQLite arrive in phase 4."
+description = "The school server: classes, missions, assignments and runs, each run flown again with the game's own core and marked. One binary with SQLite."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,7 +9,21 @@ publish.workspace = true
 
 [dependencies]
 sandbox-core.workspace = true
+sandbox-chem.workspace = true
+sandbox-class.workspace = true
 sandbox-formats.workspace = true
+sandbox-parts.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "signal"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
+ed25519-dalek = "2"
+getrandom = "0.3"
+
+[dev-dependencies]
+sandbox-sim.workspace = true
+ureq = { version = "3", features = ["json"] }
 
 [lints]
 workspace = true
