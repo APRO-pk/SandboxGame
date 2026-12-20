@@ -212,3 +212,54 @@ for (const frame of ['pad_bright_noon', 'space_dark_noon']) {
     await expect(page).toHaveScreenshot(`classroom-${frame}.png`, TEXT_HEAVY);
   });
 }
+
+// The same classroom pages in Urdu, right to left: every word readable,
+// nothing marked as untranslated, and figures and names kept whole.
+async function openUrdu(page: Page, view: string, frame: string): Promise<string> {
+  const url = frameUrl(frame);
+  await page.goto(`/gallery.html?view=${view}&lang=ur`);
+  await page.evaluate((u) => {
+    document.body.style.background = `url(${u}) top left / 1280px 720px no-repeat`;
+  }, url);
+  await page.evaluate(() => document.fonts.ready);
+  return url;
+}
+
+test('the dashboard reads clearly in Urdu', async ({ page }) => {
+  const url = await openUrdu(page, 'dashboard', 'pad_bright_noon');
+  await page.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0));
+  expect(await page.evaluate(() => document.documentElement.dir)).toBe('rtl');
+  const readings = await readability(page, url);
+  expect(readings.length).toBeGreaterThan(150);
+  for (const r of readings) {
+    expect.soft(r.contrast, `"${r.text}" is hard to read`).toBeGreaterThanOrEqual(r.disabled ? MIN_DISABLED : MIN_TEXT);
+  }
+  await expect(page.locator('tbody')).toContainText('اٹکا ہوا');
+  await expect(page.locator('tbody')).toContainText(/\u2066?1\u2069? غیر تصدیق شدہ/);
+  await expect(page.locator('body')).not.toContainText('ᴱᴺ');
+  await expect(page).toHaveScreenshot('dashboard-ur.png', TEXT_HEAVY);
+});
+
+for (const frame of ['pad_bright_noon', 'space_dark_noon']) {
+  test(`classroom panels read clearly in Urdu over ${frame}`, async ({ page }) => {
+    const url = await openUrdu(page, 'classroom', frame);
+    const readings = await readability(page, url);
+    expect(readings.length).toBeGreaterThan(40);
+    for (const r of readings) {
+      expect.soft(r.contrast, `"${r.text}" is hard to read`).toBeGreaterThanOrEqual(r.disabled ? MIN_DISABLED : MIN_TEXT);
+    }
+    await expect(page.getByRole('button', { name: 'پرواز جاری کریں' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'جانچیں کہ یہ ممکن ہے' })).toBeVisible();
+    await expect(page.locator('body')).not.toContainText('ᴱᴺ');
+    await expect(page).toHaveScreenshot(`classroom-ur-${frame}.png`, TEXT_HEAVY);
+  });
+}
+
+test('the title screen opens in Urdu and switches back', async ({ page }) => {
+  await openUrdu(page, 'app', 'space_dark_noon');
+  await expect(page.getByRole('button', { name: 'دریافت: اشاروں کے ساتھ مشن' })).toBeVisible();
+  await expect(page).toHaveScreenshot('title-ur.png', TEXT_HEAVY);
+  await page.getByRole('button', { name: 'English' }).first().click();
+  expect(await page.evaluate(() => document.documentElement.dir)).toBe('ltr');
+  await expect(page.getByRole('button', { name: 'Discovery: missions with hints' })).toBeVisible();
+});

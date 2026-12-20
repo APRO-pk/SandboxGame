@@ -7,6 +7,8 @@
 <script lang="ts">
   import Button from '../glass/Button.svelte';
   import type { Dashboard } from '../world/bridge';
+  import { i18n, t, tn, tm } from '../i18n/lang.svelte';
+  import { en } from '../i18n/en';
 
   let {
     dash,
@@ -29,78 +31,91 @@
   const num = (v: number, digits: number) =>
     v.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const range = (r: [number, number, number] | null, unit: string, digits = 0) =>
-    r ? `${num(r[0], digits)} to ${num(r[2], digits)}${unit ? ` ${unit}` : ''}, middle ${num(r[1], digits)}` : '—';
+    r ? t('results.range', { lo: num(r[0], digits), hi: `${num(r[2], digits)}${unit ? ` ${unit}` : ''}`, mid: num(r[1], digits) }) : '—';
   const score = (v: number | null) => (v === null ? '—' : num(v, Number.isInteger(v) ? 0 : 1));
-  const stages = (n: string) => `${n} stage${n === '1' ? '' : 's'}`;
+  const stages = (n: string) => tn('results.stage_count', Number(n));
+  const list = (names: string[]) => names.join(t('results.list_sep'));
   const stuck = $derived(dash.rows.filter((r) => r.stuck).map((r) => r.student));
   const unverified = $derived(dash.rows.filter((r) => r.unverified > 0).map((r) => r.student));
   /** "2026-12-20 14:31" as "20 Dec 14:31". */
   function when(stamp: string): string {
     const m = stamp.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})$/);
     if (!m) return stamp;
-    const month = new Date(Date.UTC(+m[1], +m[2] - 1, 1)).toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' });
+    const month = new Date(Date.UTC(+m[1], +m[2] - 1, 1)).toLocaleString(locale, { month: 'short', timeZone: 'UTC' });
     return `${+m[3]} ${month} ${m[4]}`;
   }
   /** The run's result without the goal, which the heading already says. */
-  const outcome = (summary: string) => {
+  const outcome = (english: string) => {
+    const summary = tm(english);
     const i = summary.indexOf(': ');
-    const rest = i < 0 ? summary : summary.slice(i + 2);
+    const rest = i < 0 || i > 60 ? summary : summary.slice(i + 2);
     return rest.charAt(0).toUpperCase() + rest.slice(1);
   };
-  const label = $derived(dash.score_label ? dash.score_label[0].toUpperCase() + dash.score_label.slice(1) : 'Best');
+  const label = $derived(
+    !dash.score_label
+      ? t('results.best')
+      : `score.${dash.score_label}` in en
+        ? t(`score.${dash.score_label}` as Parameters<typeof t>[0])
+        : dash.score_label[0].toUpperCase() + dash.score_label.slice(1),
+  );
+  const locale = $derived(i18n.lang === 'ur' ? 'ur-PK' : 'en-GB');
 </script>
 
 <p class="figures">
-  <strong>{dash.title}</strong>: {dash.goal}{dash.deadline ? `, by ${dash.deadline}` : ''}.
-  {dash.passed} of {dash.students} passed{dash.stuck ? `, ${dash.stuck} stuck` : ''}{dash.not_started.length ? `, ${dash.not_started.length} not started` : ''}.
+  {t(dash.deadline ? 'results.head_by' : 'results.head', { title: dash.title, goal: tm(dash.goal), date: dash.deadline ?? '' })}
+  {[
+    t('results.passed', { passed: dash.passed, students: dash.students }),
+    ...(dash.stuck ? [t('results.stuck_n', { n: dash.stuck })] : []),
+    ...(dash.not_started.length ? [t('results.not_started_n', { n: dash.not_started.length })] : []),
+  ].join(t('results.list_sep'))}{i18n.lang === 'ur' ? '۔' : '.'}
 </p>
 {#if stuck.length || unverified.length || dash.not_started.length}
   <p class="hint">
-    {#if stuck.length}Stuck after three tries: {stuck.join(', ')}. {/if}
-    {#if unverified.length}A run did not verify: {unverified.join(', ')}. {/if}
-    {#if dash.not_started.length}Not started: {dash.not_started.join(', ')}.{/if}
+    {#if stuck.length}{t('results.stuck', { names: list(stuck) })} {/if}
+    {#if unverified.length}{t('results.unverified', { names: list(unverified) })} {/if}
+    {#if dash.not_started.length}{t('results.not_started', { names: list(dash.not_started) })}{/if}
   </p>
 {/if}
 <div class="grid">
-  <table aria-label="Results per student">
+  <table aria-label={t('results.table')}>
     <thead>
-      <tr><th>Student</th><th>Result</th><th>{label}</th><th>Tries</th><th>Last</th><th>Latest run</th><th></th></tr>
+      <tr><th>{t('results.student')}</th><th>{t('results.result')}</th><th>{label}</th><th>{t('results.tries')}</th><th>{t('results.last')}</th><th>{t('results.latest')}</th><th></th></tr>
     </thead>
     <tbody>
       {#each dash.rows as r (r.student)}
         <tr>
-          <td>{r.student}{#if r.stuck}<span class="quiet">{' · stuck'}</span>{/if}</td>
-          <td class={r.passed ? 'good' : ''}>{r.passed ? 'Passed' : 'Not yet'}{#if r.unverified}<span class="quiet">{` · ${r.unverified} unverified`}</span>{/if}</td>
+          <td>{r.student}{#if r.stuck}<span class="quiet">{` · ${t('results.stuck_tag')}`}</span>{/if}</td>
+          <td class={r.passed ? 'good' : ''}>{r.passed ? t('results.passed_cell') : t('results.not_yet')}{#if r.unverified}<span class="quiet">{` · ${t('results.unverified_tag', { n: r.unverified })}`}</span>{/if}</td>
           <td>{score(r.best)}</td>
           <td>{r.attempts}</td>
           <td class="when">{when(r.last)}</td>
-          <td class="summary" title={r.summary}>{outcome(r.summary)}</td>
-          <td>{#if r.run !== null && onwatch}<Button small label="Watch {r.student}'s run" onclick={() => onwatch?.(r.run!)}>Watch</Button>{/if}</td>
+          <td class="summary" title={tm(r.summary)}>{outcome(r.summary)}</td>
+          <td>{#if r.run !== null && onwatch}<Button small label={t('results.watch_label', { name: r.student })} onclick={() => onwatch?.(r.run!)}>{t('results.watch')}</Button>{/if}</td>
         </tr>
       {/each}
       {#each dash.not_started as n (n)}
-        <tr class="quiet"><td>{n}</td><td colspan="6">Not started</td></tr>
+        <tr class="quiet"><td>{n}</td><td colspan="6">{t('results.not_started_row')}</td></tr>
       {/each}
     </tbody>
   </table>
-  <section class="spread" aria-label="Range of designs">
-    <h3>Range of designs</h3>
+  <section class="spread" aria-label={t('results.spread')}>
+    <h3>{t('results.spread')}</h3>
     <p class="hint">
-      {designs.length} different rocket{designs.length === 1 ? '' : 's'} among {dash.spread.designs} students{dash.spread.distinct ? `; ${dash.spread.distinct} built one nobody else did` : ''}.
+      {tn('results.different', designs.length, { designs: dash.spread.designs })}{dash.spread.distinct ? t('results.distinct', { n: dash.spread.distinct }) : ''}{i18n.lang === 'ur' ? '۔' : '.'}
     </p>
     <ul class="thumbs">
       {#each designs as [design, d] (design)}
         <li>
-          {#if thumbs[design]}<img src={thumbs[design]} alt="{d.student}'s rocket" width="80" height="120" />{:else}<span class="blank"></span>{/if}
-          <span class="hint">{d.count} built it{d.passed ? `, ${d.passed} passed` : ''}</span>
+          {#if thumbs[design]}<img src={thumbs[design]} alt={t('results.rocket_of', { name: d.student })} width="80" height="120" />{:else}<span class="blank"></span>{/if}
+          <span class="hint">{d.passed ? t('results.built_passed', { n: d.count, passed: d.passed }) : t('results.built', { n: d.count })}</span>
         </li>
       {/each}
     </ul>
     <dl>
-      <dt>Mass</dt><dd>{range(dash.spread.mass_t, 't', 1)}</dd>
-      <dt>Parts</dt><dd>{range(dash.spread.parts, '')}</dd>
-      <dt>Stages</dt><dd>{dash.spread.stages.map((c) => `${stages(c.name)}: ${c.count}`).join(', ') || '—'}</dd>
-      <dt>Propellants</dt><dd>{dash.spread.propellants.map((c) => `${c.name}: ${c.count}`).join(', ') || '—'}</dd>
+      <dt>{t('results.mass')}</dt><dd>{range(dash.spread.mass_t, 't', 1)}</dd>
+      <dt>{t('results.parts')}</dt><dd>{range(dash.spread.parts, '')}</dd>
+      <dt>{t('results.stages')}</dt><dd>{list(dash.spread.stages.map((c) => `${stages(c.name)}: ${c.count}`)) || '—'}</dd>
+      <dt>{t('results.propellants')}</dt><dd>{list(dash.spread.propellants.map((c) => `${tm(c.name)}: ${c.count}`)) || '—'}</dd>
     </dl>
   </section>
 </div>

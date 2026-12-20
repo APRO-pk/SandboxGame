@@ -5,6 +5,7 @@
   thumbnail rendered by the app's renderer. URL: gallery.html?view=dashboard
 -->
 <script lang="ts">
+  import { t } from '../i18n/lang.svelte';
   import Panel from '../glass/Panel.svelte';
   import Results from '../class/Results.svelte';
   import type { Dashboard } from '../world/bridge';
@@ -14,7 +15,7 @@
 </script>
 
 <div class="full">
-  <Panel title="Teacher: results" solid>
+  <Panel title={`${t('teacher.title')}: ${t('teacher.results')}`} solid>
     <Results dash={data.dashboard} thumbs={data.thumbs} onwatch={() => {}} />
   </Panel>
 </div>

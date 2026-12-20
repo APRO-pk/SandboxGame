@@ -3,6 +3,8 @@
   with `min`/`max` a bar shows where the value sits.
 -->
 <script lang="ts">
+  import { t } from '../i18n/lang.svelte';
+
   type Status = 'normal' | 'good' | 'warning' | 'critical';
 
   let {
@@ -13,7 +15,7 @@
     status = 'normal',
     min,
     max,
-    words = { normal: '', good: 'Good', warning: 'Warning', critical: 'Critical' },
+    words: given,
   }: {
     label: string;
     value: number | null;
@@ -25,6 +27,7 @@
     /** The status in words, so colour is never the only signal. */
     words?: Record<Status, string>;
   } = $props();
+  const words = $derived(given ?? { normal: '', good: t('glass.good'), warning: t('glass.warning'), critical: t('glass.critical') });
   const text = $derived(value === null || !Number.isFinite(value) ? '—' : value.toFixed(digits));
   const fraction = $derived(
     value === null || min === undefined || max === undefined || max <= min

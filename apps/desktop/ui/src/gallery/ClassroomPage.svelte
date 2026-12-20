@@ -10,7 +10,7 @@
   import Teacher from '../class/Teacher.svelte';
   import type { AccessSettings, ClassState, TeacherState } from '../world/bridge';
 
-  const settings: AccessSettings = { text_scale: 1, reduced_motion: true, captions: true, updates: false };
+  const settings: AccessSettings = { text_scale: 1, reduced_motion: true, captions: true, updates: false, language: "en" };
   const cls: ClassState = {
     server: 'http://192.168.1.10:7878',
     student: 'Ayesha Khan',
@@ -39,7 +39,7 @@
         brief: 'Gravity is half of Earth’s. How high can a sounding rocket go?',
         goal: 'Reach 150 km up',
         judge: 'Fewest parts that do it wins',
-        rules: ['Gravity 0.50 × Earth’s', 'No autopilot: fly it yourself'],
+        rules: ["Gravity 0.50 × Earth's", 'No autopilot: fly it yourself'],
         deadline: null,
         hints: [],
         autopilot: false,

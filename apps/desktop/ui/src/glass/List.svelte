@@ -8,7 +8,7 @@
     items,
     selected = $bindable(null),
     onpick,
-    empty = 'Nothing here yet.',
+    empty,
   }: {
     label: string;
     items: T[];
@@ -17,6 +17,8 @@
     empty?: string;
   } = $props();
 
+  import { t } from '../i18n/lang.svelte';
+  const emptyText = $derived(empty ?? t('glass.empty'));
   const uid = Math.random().toString(36).slice(2, 8);
   let active = $state(0);
 
@@ -41,7 +43,7 @@
 </script>
 
 {#if items.length === 0}
-  <p class="empty">{empty}</p>
+  <p class="empty">{emptyText}</p>
 {:else}
   <ul
     role="listbox"

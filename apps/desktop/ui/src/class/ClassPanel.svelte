@@ -12,6 +12,7 @@
   import Button from '../glass/Button.svelte';
   import PixelLoop from '../learn/PixelLoop.svelte';
   import { call, type BuilderState, type ClassState, type MissionCard } from '../world/bridge';
+  import { t, tn, tm } from '../i18n/lang.svelte';
 
   let {
     cls,
@@ -41,7 +42,7 @@
       const next = await what();
       if (next) onchange(next);
     } catch (e) {
-      message = String(e);
+      message = tm(String(e));
     } finally {
       busy = false;
     }
@@ -59,7 +60,7 @@
       const c = await call('class_state');
       if (c) onchange(c);
     } catch (e) {
-      message = String(e);
+      message = tm(String(e));
     }
   }
 
@@ -68,28 +69,28 @@
       await call('resume_flight');
       onresume();
     } catch (e) {
-      message = String(e);
+      message = tm(String(e));
     }
   }
 
   const sceneOf = (m: MissionCard) => (m.goal.toLowerCase().includes('orbit') ? 'orbit' : 'title');
 </script>
 
-<Panel title="Class">
+<Panel title={t('common.class')}>
   {#if cls?.restorable}
     <div class="box" role="alert">
-      <p class="figures">A flight of “{cls.restorable}” was cut off before it ended. It can carry on from where it stopped.</p>
+      <p class="figures">{t('class.cut_off', { name: cls.restorable })}</p>
       <div class="actions">
-        <Button primary onclick={resume}>Resume the flight</Button>
-        <Button onclick={discard}>Discard it</Button>
+        <Button primary onclick={resume}>{t('class.resume')}</Button>
+        <Button onclick={discard}>{t('class.discard')}</Button>
       </div>
     </div>
   {/if}
 
   {#if cls?.student}
-    <p class="figures">{cls.student} in <strong>{cls.class_name}</strong></p>
+    <p class="figures">{t('class.in', { student: cls.student, class: cls.class_name ?? '' })}</p>
     <div class="actions">
-      <Button disabled={busy} onclick={refresh}>Refresh missions</Button>
+      <Button disabled={busy} onclick={refresh}>{t('class.refresh')}</Button>
     </div>
   {:else}
     <form
@@ -99,54 +100,54 @@
         void join();
       }}
     >
-      <label class="field"><span>School server</span><input bind:value={server} placeholder="192.168.1.10" required /></label>
-      <label class="field"><span>Class code</span><input bind:value={code} maxlength="12" autocapitalize="characters" required /></label>
-      <label class="field"><span>Your name</span><input bind:value={name} maxlength="60" required /></label>
-      <div class="actions"><Button primary disabled={busy || !server.trim() || !code.trim() || !name.trim()} onclick={join}>Join the class</Button></div>
+      <label class="field"><span>{t('common.school_server')}</span><input bind:value={server} placeholder="192.168.1.10" required /></label>
+      <label class="field"><span>{t('class.code')}</span><input bind:value={code} maxlength="12" autocapitalize="characters" required /></label>
+      <label class="field"><span>{t('class.your_name')}</span><input bind:value={name} maxlength="60" required /></label>
+      <div class="actions"><Button primary disabled={busy || !server.trim() || !code.trim() || !name.trim()} onclick={join}>{t('class.join')}</Button></div>
     </form>
   {/if}
 
   {#if cls && cls.queued > 0}
     <p class="hint" role="status">
-      {cls.queued} run{cls.queued === 1 ? '' : 's'} waiting on this computer: sent when the school server can be reached.
+      {tn('class.waiting', cls.queued)}
     </p>
   {/if}
 
-  <ul class="cards" aria-label="Missions">
+  <ul class="cards" aria-label={t('class.missions')}>
     {#each cls?.missions ?? [] as m (m.id)}
       <li class={['card', { active: cls?.active?.id === m.id }]}>
-        <PixelLoop scene={sceneOf(m)} width={48} height={27} scale={2} seed={m.art} label="Card art for {m.title}" />
+        <PixelLoop scene={sceneOf(m)} width={48} height={27} scale={2} seed={m.art} label={t('mission.art', { title: m.title })} />
         <div>
           <p class="name">{m.title}</p>
-          <p class="figures">{m.goal}. {m.judge}.</p>
-          {#if m.rules.length}<ul class="rules">{#each m.rules as r (r)}<li>{r}</li>{/each}</ul>{/if}
+          <p class="figures">{tm(m.goal)}. {tm(m.judge)}.</p>
+          {#if m.rules.length}<ul class="rules">{#each m.rules as r (r)}<li>{tm(r)}</li>{/each}</ul>{/if}
           <p class="hint">
-            {m.deadline ? `Hand in by ${m.deadline}.` : 'No deadline.'}
-            {m.source === 'pack' ? 'From a mission pack.' : ''}
-            {m.autopilot ? '' : 'Flown by hand.'}
+            {m.deadline ? t('class.by', { date: m.deadline }) : t('class.no_deadline')}
+            {m.source === 'pack' ? t('class.from_pack') : ''}
+            {m.autopilot ? '' : t('class.by_hand')}
           </p>
           <Button pressed={cls?.active?.id === m.id} onclick={() => start(m)}>
-            {cls?.active?.id === m.id ? 'Started' : 'Start'}
+            {cls?.active?.id === m.id ? t('class.started') : t('class.start')}
           </Button>
         </div>
       </li>
     {:else}
-      <li class="hint">No missions yet. Join your class, or import a mission pack.</li>
+      <li class="hint">{t('class.no_missions')}</li>
     {/each}
   </ul>
 
   <details>
-    <summary>Import a mission pack from a USB stick</summary>
+    <summary>{t('class.import_pack')}</summary>
     <label class="field">
-      <span>Path to the .pack.json file</span>
+      <span>{t('class.pack_path')}</span>
       <input bind:value={path} placeholder="E:\class-9-missions.pack.json" />
     </label>
-    <div class="actions"><Button disabled={busy || !path.trim()} onclick={importPack}>Import</Button></div>
-    <p class="hint">A pack opens only if it was signed by a school server this computer has joined.</p>
+    <div class="actions"><Button disabled={busy || !path.trim()} onclick={importPack}>{t('common.import')}</Button></div>
+    <p class="hint">{t('class.pack_note')}</p>
   </details>
 
   {#if message}<p class="error" role="alert">{message}</p>{/if}
-  <div class="actions"><Button onclick={onclose}>Close</Button></div>
+  <div class="actions"><Button onclick={onclose}>{t('common.close')}</Button></div>
 </Panel>
 
 <style>

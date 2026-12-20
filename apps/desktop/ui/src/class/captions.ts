@@ -1,6 +1,8 @@
 // Captions for the sounds the game would make (access setting). Each one is
 // worked out from two summaries in a row, so it never depends on timing.
 
+import { translate, type Lang } from '../i18n/core.ts';
+
 export type Moment = {
   phase: string;
   throttle: number;
@@ -11,15 +13,15 @@ export type Moment = {
 };
 
 /** What a listener would have heard between `before` and `now`, in words. */
-export function captionsBetween(before: Moment | null, now: Moment): string[] {
+export function captionsBetween(before: Moment | null, now: Moment, lang: Lang = 'en'): string[] {
   if (!before || now.scrubbing || before.scrubbing) return [];
   const out: string[] = [];
-  if (now.stages_left < before.stages_left) out.push('[Clunk: a stage separates]');
-  if (before.throttle === 0 && now.throttle > 0) out.push('[Roar: the engines light]');
-  if (before.throttle > 0 && now.throttle === 0 && !now.failed) out.push('[The engines go quiet]');
-  if (!before.failed && now.failed) out.push('[Crack: a part breaks]');
-  if (before.phase !== 'orbit' && now.phase === 'orbit') out.push('[Chime: in orbit]');
-  if (before.phase === 'flying' && now.phase === 'crashed') out.push('[Crash: the craft hits the ground]');
-  if (!before.goal_met && now.goal_met) out.push('[Chime: mission goal reached]');
+  if (now.stages_left < before.stages_left) out.push(translate(lang, 'caption.stage'));
+  if (before.throttle === 0 && now.throttle > 0) out.push(translate(lang, 'caption.light'));
+  if (before.throttle > 0 && now.throttle === 0 && !now.failed) out.push(translate(lang, 'caption.quiet'));
+  if (!before.failed && now.failed) out.push(translate(lang, 'caption.break'));
+  if (before.phase !== 'orbit' && now.phase === 'orbit') out.push(translate(lang, 'caption.orbit'));
+  if (before.phase === 'flying' && now.phase === 'crashed') out.push(translate(lang, 'caption.crash'));
+  if (!before.goal_met && now.goal_met) out.push(translate(lang, 'caption.goal'));
   return out;
 }

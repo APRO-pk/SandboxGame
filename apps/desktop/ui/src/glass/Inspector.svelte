@@ -12,7 +12,7 @@
     anchor,
     visible = true,
     title,
-    hiddenText = 'Behind another part. Turn the view to see it.',
+    hiddenText,
     width = 280,
     viewport,
     children,
@@ -26,6 +26,8 @@
     children: Snippet;
   } = $props();
 
+  import { t } from '../i18n/lang.svelte';
+  const hidden = $derived(hiddenText ?? t('glass.behind'));
   const pos = $derived(anchor ? place(anchor, width, 120, viewport) : null);
 </script>
 
@@ -33,7 +35,7 @@
   <div class="inspector" style:left="{pos.x}px" style:top="{pos.y}px" style:width="{width}px">
     <Panel {title}>
       {@render children()}
-      {#if !visible}<p class="hidden">{hiddenText}</p>{/if}
+      {#if !visible}<p class="hidden">{hidden}</p>{/if}
     </Panel>
   </div>
 {/if}

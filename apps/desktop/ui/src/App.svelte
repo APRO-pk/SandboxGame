@@ -28,10 +28,12 @@
   import Inspector from './glass/Inspector.svelte';
   import Graph from './flight/Graph.svelte';
   import PixelLoop from './learn/PixelLoop.svelte';
-  import { GLOSSARY } from './learn/glossary';
+  import { GLOSSARY, meaningIn } from './learn/glossary';
+  import { i18n, t, tn, tm, tb, tid, tnum } from './i18n/lang.svelte';
+  import { en as TABLE } from './i18n/en';
   import {
     GAUGES,
-    MISSION,
+    missionIn,
     buildSituation,
     flightSituation,
     hintsFor,
@@ -63,21 +65,18 @@
   } from './world/bridge';
 
   const WARP_LEVELS = [1, 2, 3, 4, 10, 100, 1000, 10000, 100000];
-  const GRAPHS: { id: string; label: string; unit: string; scale: number }[] = [
-    { id: 'altitude', label: 'Altitude', unit: 'km', scale: 1 / 1000 },
-    { id: 'speed', label: 'Speed', unit: 'm/s', scale: 1 },
-    { id: 'dynamic_pressure', label: 'Air pressure on the nose', unit: 'kPa', scale: 1 / 1000 },
-    { id: 'g_load', label: 'g-force', unit: 'g', scale: 1 },
-    { id: 'load', label: 'Worst part load', unit: '× limit', scale: 1 },
-    { id: 'angle_of_attack', label: 'Angle of attack', unit: '°', scale: 180 / Math.PI },
-    { id: 'mass', label: 'Mass', unit: 't', scale: 1 / 1000 },
+  const GRAPHS: { id: string; unit: string; scale: number }[] = [
+    { id: 'altitude', unit: 'km', scale: 1 / 1000 },
+    { id: 'speed', unit: 'm/s', scale: 1 },
+    { id: 'dynamic_pressure', unit: 'kPa', scale: 1 / 1000 },
+    { id: 'g_load', unit: 'g', scale: 1 },
+    { id: 'load', unit: 'limit', scale: 1 },
+    { id: 'angle_of_attack', unit: '°', scale: 180 / Math.PI },
+    { id: 'mass', unit: 't', scale: 1 / 1000 },
   ];
-  const PROPELLANT_NAMES: Record<string, string> = {
-    lox_kerosene: 'Oxygen and kerosene',
-    lox_methane: 'Oxygen and methane',
-    lox_lh2: 'Oxygen and hydrogen',
-    n2o4_udmh: 'Hypergolic',
-  };
+  const graphLabel = (id: string) => t(`graph.${id}` as Parameters<typeof t>[0]);
+  const graphUnit = (u: string) => (u === 'limit' ? t('unit.limit') : u);
+  const propName = (id: string) => tid('prop', id);
 
   let started = $state(false);
   let mode = $state<Mode>((localStorage.getItem('mode') as Mode) ?? 'discovery');
@@ -109,7 +108,7 @@
   let view: View = { yaw_deg: 30, pitch_deg: 12, distance_m: 70 };
   let cls = $state<ClassState | null>(null);
   let panel = $state<'none' | 'class' | 'teacher' | 'settings'>('none');
-  let access = $state<AccessSettings>({ text_scale: 1, reduced_motion: false, captions: false, updates: false });
+  let access = $state<AccessSettings>({ text_scale: 1, reduced_motion: false, captions: false, updates: false, language: i18n.lang });
   let handed = $state<HandInResult | null>(null);
   let replay = $state<ReplayInfo | null>(null);
   let handing = $state(false);
@@ -130,20 +129,25 @@
     build = (await call('builder')) ?? build;
   }
 
-  async function setStack(rows: StackRow[], keep: number | null = rowIndex, name = build?.name ?? 'My rocket') {
+  async function setStack(rows: StackRow[], keep: number | null = rowIndex, name = build?.name ?? t('build.default_name')) {
     try {
-      const next = await call('set_stack', { name: name.trim() || 'My rocket', rows });
+      const next = await call('set_stack', { name: name.trim() || t('build.default_name'), rows });
       if (next) build = next;
       rowIndex = keep !== null && keep < rows.length ? keep : null;
     } catch (e) {
-      message = String(e);
+      message = said(e);
     }
   }
 
   /** Part names from the app carry propellant ids: say them in words. */
-  function pretty(name: string): string {
-    return name.replace(/\(([a-z0-9_]+)\)/g, (_, id) => `(${(PROPELLANT_NAMES[id] ?? id).toLowerCase()})`);
-  }
+  const pretty = (name: string) => tb(name);
+  /** A stack row's name: the kit part's, in the reader's language. */
+  const rowName = (r: StackRow) => (r.id ? tid('kit', r.id) : r.name);
+  /** An error or sentence from the app, in the reader's language. */
+  const said = (e: unknown) => tm(String(e));
+  const capital = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+  /** The judge's score label ("launch mass, t") in the reader's language. */
+  const scoreLabel = (l: string) => (`score.${l}` in TABLE ? t(`score.${l}` as Parameters<typeof t>[0]) : capital(l));
 
   function rows(): StackRow[] {
     return (build?.stack ?? []).map((r) => ({ ...r }));
@@ -187,11 +191,11 @@
 
   async function save() {
     try {
-      const info = await call('save_craft', { name: (build?.name ?? '').trim() || 'My rocket' });
-      if (info) message = `Saved “${info.name}”.`;
+      const info = await call('save_craft', { name: (build?.name ?? '').trim() || t('build.default_name') });
+      if (info) message = t('build.saved', { name: info.name });
       await refreshCrafts();
     } catch (e) {
-      message = String(e);
+      message = said(e);
     }
   }
 
@@ -199,9 +203,9 @@
     try {
       build = (await call('load_craft', { name })) ?? build;
       rowIndex = null;
-      message = `Loaded “${name}”.`;
+      message = t('build.loaded', { name });
     } catch (e) {
-      message = String(e);
+      message = said(e);
     }
   }
 
@@ -218,7 +222,7 @@
       warpNote = '';
       view = (await call('set_view', { yaw_deg: 30, pitch_deg: 8, distance_m: 90 })) ?? view;
     } catch (e) {
-      message = String(e);
+      message = said(e);
     }
   }
 
@@ -231,7 +235,7 @@
         await refreshBuilder();
       }
     } catch (e) {
-      message = String(e);
+      message = said(e);
     }
   }
 
@@ -244,7 +248,7 @@
       await call('set_warp', { level });
       warpNote = '';
     } catch (e) {
-      warpNote = String(e);
+      warpNote = said(e);
     }
   }
 
@@ -258,7 +262,7 @@
     try {
       await call('set_pilot', { id });
     } catch (e) {
-      message = String(e);
+      message = said(e);
     }
   }
 
@@ -266,7 +270,7 @@
     try {
       await call('plan_burn', { at_high: burnAtHigh, prograde_m_s: prograde, radial_m_s: radial });
     } catch (e) {
-      message = String(e);
+      message = said(e);
     }
   }
 
@@ -279,7 +283,7 @@
         burnAtHigh = true;
       }
     } catch (e) {
-      message = String(e);
+      message = said(e);
     }
   }
 
@@ -309,6 +313,7 @@
     if (c) {
       cls = c;
       access = c.settings;
+      i18n.lang = c.settings.language === 'ur' ? 'ur' : 'en';
       if (c.restorable && started === false) panel = 'class';
     }
   }
@@ -316,8 +321,9 @@
   async function setAccess(a: AccessSettings) {
     try {
       access = (await call('set_settings', a)) ?? a;
+      i18n.lang = access.language === 'ur' ? 'ur' : 'en';
     } catch (e) {
-      message = String(e);
+      message = said(e);
     }
   }
 
@@ -327,7 +333,7 @@
       handed = await call('hand_in');
       await refreshClass();
     } catch (e) {
-      message = String(e);
+      message = said(e);
     } finally {
       handing = false;
     }
@@ -379,10 +385,10 @@
       goal_met: !!s.goal?.met,
       scrubbing: s.scrubbing || s.replay,
     };
-    const said = captionsBetween(lastMoment, now);
+    const heard = captionsBetween(lastMoment, now, i18n.lang);
     lastMoment = now;
-    if (!access.captions || said.length === 0) return;
-    for (const text of said) {
+    if (!access.captions || heard.length === 0) return;
+    for (const text of heard) {
       const id = ++captionId;
       captions = [...captions.slice(-3), { id, text }];
       setTimeout(() => (captions = captions.filter((c) => c.id !== id)), 4000);
@@ -409,7 +415,7 @@
         hear(s);
         if (!s.scrubbing) peak = Math.max(peak, s.altitude_m);
       }),
-      on('autosaved', () => (message = 'Autosaved.')),
+      on('autosaved', () => (message = t('build.autosaved'))),
       on('class_changed', (c) => (cls = c)),
     ];
     void refreshBuilder();
@@ -533,7 +539,8 @@
           },
         ),
   );
-  const coach = $derived(hintsFor(situation));
+  const coach = $derived(hintsFor(situation, i18n.lang));
+  const MISSION = $derived(missionIn(i18n.lang));
   const shownHints = $derived(coach ? coach.hints.slice(0, hintStep[situation] ?? 0) : []);
   const gauge = (id: string) => GAUGES[depth].includes(id);
 
@@ -551,44 +558,53 @@
   const twr = $derived(stats?.stages[0]?.thrust_to_weight ?? null);
   const replayLine = $derived(
     replay
-      ? `${replay.student}, “${replay.title}”: ${replay.summary}${replay.verified ? '' : ' (not verified)'}`
-      : 'A handed-in run.',
+      ? t('replay.line', { student: replay.student, title: replay.title, summary: tm(replay.summary) }) +
+          (replay.verified ? '' : ` ${t('replay.not_verified')}`)
+      : t('replay.default'),
   );
+
+  function setLanguage(l: 'en' | 'ur') {
+    i18n.lang = l;
+    void setAccess({ ...access, language: l });
+  }
 </script>
 
 <main style="zoom: {access.text_scale}">
   <div class="top">
-    <Panel title="Sandbox">
-      <Toolbar label="Screens and display">
-        <Button pressed={screen === 'build'} onclick={() => show('build')}>Build</Button>
-        <Button pressed={screen === 'flight'} disabled={!summary} onclick={() => show('flight')}>Flight</Button>
-        <Button pressed={screen === 'map'} disabled={!summary} onclick={() => show('map')}>Map</Button>
-        <Tooltip text="Blurs the world behind the panels. Off is faster on slow computers.">
-          <Button pressed={blur} onclick={() => { blur = !blur; void call('set_blur', { on: blur }); }}>Blur</Button>
+    <Panel title={t('app.name')}>
+      <Toolbar label={t('top.screens')}>
+        <Button pressed={screen === 'build'} onclick={() => show('build')}>{t('top.build')}</Button>
+        <Button pressed={screen === 'flight'} disabled={!summary} onclick={() => show('flight')}>{t('top.flight')}</Button>
+        <Button pressed={screen === 'map'} disabled={!summary} onclick={() => show('map')}>{t('top.map')}</Button>
+        <Tooltip text={t('top.blur_tip')}>
+          <Button pressed={blur} onclick={() => { blur = !blur; void call('set_blur', { on: blur }); }}>{t('top.blur')}</Button>
         </Tooltip>
-        <Tooltip text="No shadows and no blur, for slow computers.">
-          <Button pressed={lowDetail} onclick={() => { lowDetail = !lowDetail; void call('set_low_detail', { on: lowDetail }); }}>Low detail</Button>
+        <Tooltip text={t('top.low_detail_tip')}>
+          <Button pressed={lowDetail} onclick={() => { lowDetail = !lowDetail; void call('set_low_detail', { on: lowDetail }); }}>{t('top.low_detail')}</Button>
         </Tooltip>
-        <Tooltip text="Explorer shows the few readings that matter; Standard shows them all.">
+        <Tooltip text={t('top.depth_tip')}>
           <Button pressed={depth === 'standard'} onclick={() => { depth = depth === 'standard' ? 'explorer' : 'standard'; localStorage.setItem('depth', depth); }}>
-            {depth === 'standard' ? 'Standard' : 'Explorer'}
+            {depth === 'standard' ? t('top.standard') : t('top.explorer')}
           </Button>
         </Tooltip>
-        <Tooltip text="The words in English and Urdu.">
-          <Button pressed={showWords} onclick={() => (showWords = !showWords)}>Words</Button>
+        <Tooltip text={t('top.words_tip')}>
+          <Button pressed={showWords} onclick={() => (showWords = !showWords)}>{t('top.words')}</Button>
         </Tooltip>
-        <Tooltip text="Join your class, pick a mission and hand in runs.">
+        <Tooltip text={t('top.language_tip')}>
+          <Button onclick={() => setLanguage(i18n.lang === 'ur' ? 'en' : 'ur')}><span lang={i18n.lang === 'ur' ? 'en' : 'ur'}>{t('top.language')}</span></Button>
+        </Tooltip>
+        <Tooltip text={t('top.class_tip')}>
           <Button pressed={panel === 'class'} onclick={() => (panel = panel === 'class' ? 'none' : 'class')}>
-            Class{cls && cls.queued > 0 ? ` (${cls.queued} waiting)` : ''}
+            {cls && cls.queued > 0 ? t('top.class_waiting', { n: cls.queued }) : t('top.class')}
           </Button>
         </Tooltip>
-        <Tooltip text="Make missions, run classes and read the results.">
-          <Button pressed={panel === 'teacher'} onclick={() => (panel = panel === 'teacher' ? 'none' : 'teacher')}>Teacher</Button>
+        <Tooltip text={t('top.teacher_tip')}>
+          <Button pressed={panel === 'teacher'} onclick={() => (panel = panel === 'teacher' ? 'none' : 'teacher')}>{t('top.teacher')}</Button>
         </Tooltip>
-        <Button pressed={panel === 'settings'} onclick={() => (panel = panel === 'settings' ? 'none' : 'settings')}>Settings</Button>
+        <Button pressed={panel === 'settings'} onclick={() => (panel = panel === 'settings' ? 'none' : 'settings')}>{t('top.settings')}</Button>
         {#if flying}
-          <Tooltip text="Thrust (orange), drag (blue), weight (yellow) and side force (purple) on the craft.">
-            <Button pressed={forces} onclick={() => { forces = !forces; void call('set_arrows', { on: forces }); }}>Forces</Button>
+          <Tooltip text={t('top.forces_tip')}>
+            <Button pressed={forces} onclick={() => { forces = !forces; void call('set_arrows', { on: forces }); }}>{t('top.forces')}</Button>
           </Tooltip>
         {/if}
       </Toolbar>
@@ -598,103 +614,103 @@
   {#if !flying && build}
     <!-- ================= Build ================= -->
     <div class="left">
-      <Panel title="Start from a template">
+      <Panel title={t('build.templates')}>
         <div class="actions">
-          {#each build.templates as t (t.id)}
-            <Tooltip text={t.about}><Button onclick={() => useTemplate(t.id)}>{t.name}</Button></Tooltip>
+          {#each build.templates as tp (tp.id)}
+            <Tooltip text={tid('template', tp.id, true)}><Button onclick={() => useTemplate(tp.id)}>{tid('template', tp.id)}</Button></Tooltip>
           {/each}
         </div>
       </Panel>
-      <Panel title="Parts">
-        <p class="hint">Click a part to add it above the selected row.</p>
-        <List label="Starter kit" items={build.kit.map((k) => ({ id: k.id, label: k.name }))} onpick={(k) => addPart(k.id)} />
+      <Panel title={t('build.parts')}>
+        <p class="hint">{t('build.parts_hint')}</p>
+        <List label={t('build.kit')} items={build.kit.map((k) => ({ id: k.id, label: tid('kit', k.id) }))} onpick={(k) => addPart(k.id)} />
       </Panel>
     </div>
 
     <div class="right">
-      <Panel title="Stack">
+      <Panel title={t('build.stack')}>
         <label class="field">
-          <span>Name</span>
+          <span>{t('build.name')}</span>
           <input
             value={build.name}
             maxlength="64"
             onchange={(e) => setStack(rows(), rowIndex, (e.target as HTMLInputElement).value)}
           />
         </label>
-        <ol class="stack" aria-label="Stack, top first">
+        <ol class="stack" aria-label={t('build.stack_label')}>
           {#each build.stack.map((r, i) => ({ r, i })).reverse() as { r, i } (i)}
             <li>
               <button class="row" aria-pressed={rowIndex === i} onclick={() => (rowIndex = rowIndex === i ? null : i)}>
-                <span>{r.name}</span>
-                {#if r.fins > 0}<span class="tag">{r.fins} fins</span>{/if}
+                <span>{rowName(r)}</span>
+                {#if r.fins > 0}<span class="tag">{t('build.fins_tag', { n: r.fins })}</span>{/if}
               </button>
               <span class="row-tools">
-                <button aria-label="Move {r.name} up" onclick={() => moveRow(i, 1)} disabled={i === build.stack.length - 1}>↑</button>
-                <button aria-label="Move {r.name} down" onclick={() => moveRow(i, -1)} disabled={i === 0}>↓</button>
-                <button aria-label="Remove {r.name}" onclick={() => removeRow(i)}>✕</button>
+                <button aria-label={t('build.move_up', { name: rowName(r) })} onclick={() => moveRow(i, 1)} disabled={i === build.stack.length - 1}>↑</button>
+                <button aria-label={t('build.move_down', { name: rowName(r) })} onclick={() => moveRow(i, -1)} disabled={i === 0}>↓</button>
+                <button aria-label={t('build.remove', { name: rowName(r) })} onclick={() => removeRow(i)}>✕</button>
               </span>
             </li>
           {/each}
         </ol>
-        {#if build.error}<p class="error" role="alert">{build.error}</p>{/if}
+        {#if build.error}<p class="error" role="alert">{tm(build.error)}</p>{/if}
         <div class="actions">
-          <Button primary disabled={!!build.error} onclick={launch}>Launch</Button>
-          <Button disabled={!!build.error} onclick={save}>Save</Button>
+          <Button primary disabled={!!build.error} onclick={launch}>{t('build.launch')}</Button>
+          <Button disabled={!!build.error} onclick={save}>{t('common.save')}</Button>
         </div>
       </Panel>
 
       {#if row && rowIndex !== null}
-        <Panel title={row.name}>
+        <Panel title={rowName(row)}>
           <TierRow
-            current={MATERIALS[mat]}
-            next={MATERIALS[mat + 1] ?? null}
+            current={{ ...MATERIALS[mat], name: tid('material', MATERIALS[mat].id) }}
+            next={MATERIALS[mat + 1] ? { ...MATERIALS[mat + 1], name: tid('material', MATERIALS[mat + 1].id) } : null}
             onprev={mat > 0 ? () => editRow(rowI, { material: MATERIALS[mat - 1].id }) : undefined}
             onnext={mat + 1 < MATERIALS.length ? () => editRow(rowI, { material: MATERIALS[mat + 1].id }) : undefined}
           />
           {#if row.is_tank}
             <label class="field">
-              <span>Propellant</span>
+              <span>{t('build.propellant')}</span>
               <select value={row.propellant ?? ''} onchange={(e) => editRow(rowI, { propellant: (e.target as HTMLSelectElement).value || null })}>
-                <option value="">As built</option>
-                {#each build.propellants as p (p)}<option value={p}>{PROPELLANT_NAMES[p] ?? p}</option>{/each}
+                <option value="">{t('build.as_built')}</option>
+                {#each build.propellants as p (p)}<option value={p}>{propName(p)}</option>{/each}
               </select>
             </label>
             <label class="field">
-              <span>Fill {Math.round(row.fill * 100)} %</span>
+              <span>{t('build.fill', { n: Math.round(row.fill * 100) })}</span>
               <input type="range" min="0" max="1" step="0.05" value={row.fill} onchange={(e) => editRow(rowI, { fill: Number((e.target as HTMLInputElement).value) })} />
             </label>
             <label class="field">
-              <span>Fins</span>
+              <span>{t('build.fins')}</span>
               <select value={row.fins} onchange={(e) => editRow(rowI, { fins: Number((e.target as HTMLSelectElement).value) })}>
-                {#each [0, 2, 3, 4, 6, 8] as n (n)}<option value={n}>{n === 0 ? 'None' : `${n}, evenly round`}</option>{/each}
+                {#each [0, 2, 3, 4, 6, 8] as n (n)}<option value={n}>{n === 0 ? t('common.none') : t('build.fins_even', { n })}</option>{/each}
               </select>
             </label>
           {/if}
         </Panel>
       {/if}
 
-      <Panel title="Saved crafts">
-        <List label="Saved crafts" items={crafts.map((c) => ({ id: c, label: c }))} onpick={(c) => load(c.id)} empty="No saved crafts yet." />
+      <Panel title={t('build.saved_crafts')}>
+        <List label={t('build.saved_crafts')} items={crafts.map((c) => ({ id: c, label: c }))} onpick={(c) => load(c.id)} empty={t('build.no_crafts')} />
         {#if message}<p class="message" role="status">{message}</p>{/if}
       </Panel>
     </div>
 
     <div class="bottom-left">
-      <Panel title="Craft">
+      <Panel title={t('build.craft')}>
         {#if stats}
-          <Gauge label="Mass" value={stats.mass_kg / 1000} unit="t" digits={1} />
-          <Gauge label="Height" value={stats.height_m} unit="m" digits={1} />
-          <Gauge label="Δv in vacuum" value={stats.delta_v_m_s} unit="m/s" status={stats.delta_v_m_s >= 9400 ? 'good' : 'normal'} />
-          <Gauge label="Thrust to weight at lift-off" value={twr} digits={2} status={twr !== null && twr < 1.2 ? 'warning' : 'normal'} />
-          <Tooltip text="How far the centre of pressure sits behind the centre of mass, in body widths. Above 1 it flies straight by itself; from 0 to 1 the engine's steering keeps it straight; below 0 it tries to flip.">
-            <Gauge label="Stability" value={stats.stability_calibers} unit="widths" digits={1} status={stabilityStatus} />
+          <Gauge label={t('build.mass')} value={stats.mass_kg / 1000} unit="t" digits={1} />
+          <Gauge label={t('build.height')} value={stats.height_m} unit="m" digits={1} />
+          <Gauge label={t('build.dv')} value={stats.delta_v_m_s} unit="m/s" status={stats.delta_v_m_s >= 9400 ? 'good' : 'normal'} />
+          <Gauge label={t('build.twr')} value={twr} digits={2} status={twr !== null && twr < 1.2 ? 'warning' : 'normal'} />
+          <Tooltip text={t('build.stability_tip')}>
+            <Gauge label={t('build.stability')} value={stats.stability_calibers} unit={t('build.stability_unit')} digits={1} status={stabilityStatus} />
           </Tooltip>
           <p class="figures">
-            Centre of mass {stats.com_m.toFixed(1)} m, centre of pressure {stats.cop_m.toFixed(1)} m above the bottom.
-            {stats.stages.length} stage{stats.stages.length === 1 ? '' : 's'}, {stats.parts} parts, cost {Math.round(stats.cost).toLocaleString()}.
+            {t('build.figures', { com: stats.com_m.toFixed(1), cop: stats.cop_m.toFixed(1) })}
+            {tn('build.counts', stats.stages.length, { parts: stats.parts, cost: tnum(Math.round(stats.cost)) })}
           </p>
         {:else}
-          <p class="hint">{inApp ? 'Fix the stack to see its figures.' : 'Open in the app to build.'}</p>
+          <p class="hint">{inApp ? t('build.fix_stack') : t('build.open_app')}</p>
         {/if}
       </Panel>
     </div>
@@ -703,41 +719,41 @@
   {#if flying}
     <!-- ================= Flight and map ================= -->
     <div class="bottom-left">
-      <Panel title={screen === 'map' ? 'Map' : 'Flight'}>
+      <Panel title={screen === 'map' ? t('flight.map_title') : t('flight.flight_title')}>
         {#if summary}
           {#if gauge('status')}<p class="phase" data-bad={['crashed', 'broke_up', 'failed'].includes(phase)} data-good={phase === 'orbit'}>
-            <span>Status</span><span>{phase.replace('_', ' ')}</span>
+            <span>{t('flight.status')}</span><span>{t(`phase.${phase}` as Parameters<typeof t>[0])}</span>
           </p>{/if}
-          <Gauge label="Altitude" value={summary.altitude_m / 1000} unit="km" digits={1} min={0} max={400} />
-          <Gauge label="Speed" value={summary.speed_m_s} unit="m/s" min={0} max={8000} />
-          <Gauge label="Orbit low point" value={apsides && apsides[0] > 0 ? apsides[0] : null} unit="km" digits={0} status={phase === 'orbit' ? 'good' : 'normal'} />
-          {#if apsides && apsides[0] <= 0 && summary.altitude_m > 1000}<p class="hint">The orbit's low point is under the ground: it will come back down.</p>{/if}
-          {#if gauge('high_point')}<Gauge label="Orbit high point" value={apsides ? apsides[1] : null} unit="km" digits={0} />{/if}
-          {#if gauge('q')}<Gauge label="Air pressure on the nose" value={summary.dynamic_pressure_pa / 1000} unit="kPa" digits={1} />{/if}
-          {#if gauge('load')}<Gauge label="Worst part load" value={summary.worst_load * 100} unit="% of limit" digits={0} status={summary.worst_load > 0.8 ? 'critical' : summary.worst_load > 0.5 ? 'warning' : 'normal'} />{/if}
-          {#if gauge('dv')}<Gauge label="Δv left" value={summary.delta_v_left_m_s} unit="m/s" />{/if}
-          {#if gauge('fps')}<Gauge label="Frame rate" value={fps} unit="fps" status={fps > 0 && fps < 30 ? 'warning' : 'normal'} />{/if}
+          <Gauge label={t('flight.altitude')} value={summary.altitude_m / 1000} unit="km" digits={1} min={0} max={400} />
+          <Gauge label={t('flight.speed')} value={summary.speed_m_s} unit="m/s" min={0} max={8000} />
+          <Gauge label={t('flight.low_point')} value={apsides && apsides[0] > 0 ? apsides[0] : null} unit="km" digits={0} status={phase === 'orbit' ? 'good' : 'normal'} />
+          {#if apsides && apsides[0] <= 0 && summary.altitude_m > 1000}<p class="hint">{t('flight.under_ground')}</p>{/if}
+          {#if gauge('high_point')}<Gauge label={t('flight.high_point')} value={apsides ? apsides[1] : null} unit="km" digits={0} />{/if}
+          {#if gauge('q')}<Gauge label={t('flight.q')} value={summary.dynamic_pressure_pa / 1000} unit="kPa" digits={1} />{/if}
+          {#if gauge('load')}<Gauge label={t('flight.load')} value={summary.worst_load * 100} unit={t('flight.load_unit')} digits={0} status={summary.worst_load > 0.8 ? 'critical' : summary.worst_load > 0.5 ? 'warning' : 'normal'} />{/if}
+          {#if gauge('dv')}<Gauge label={t('flight.dv_left')} value={summary.delta_v_left_m_s} unit="m/s" />{/if}
+          {#if gauge('fps')}<Gauge label={t('flight.fps')} value={fps} unit="fps" status={fps > 0 && fps < 30 ? 'warning' : 'normal'} />{/if}
         {/if}
       </Panel>
     </div>
 
     {#if !summary?.replay}
     <div class="controls">
-      <Panel title="Controls">
+      <Panel title={t('flight.controls')}>
         <label class="field">
-          <span>Throttle {Math.round(throttle * 100)} %</span>
+          <span>{t('flight.throttle', { n: Math.round(throttle * 100) })}</span>
           <input type="range" min="0" max="1" step="0.01" bind:value={throttle} oninput={() => sendControls()} disabled={ended} />
         </label>
         <label class="field">
-          <span>Tilt east {pitch}°</span>
+          <span>{t('flight.tilt', { n: pitch })}</span>
           <input type="range" min="-90" max="90" step="1" bind:value={pitch} oninput={() => sendControls()} disabled={ended} />
         </label>
         <div class="actions">
           <Button disabled={ended || (summary?.stages_left ?? 0) === 0} onclick={() => sendControls(true)}>
-            Stage{summary ? ` (${summary.stages_left} left)` : ''}
+            {summary ? t('flight.stage_left', { n: summary.stages_left }) : t('flight.stage')}
           </Button>
-          <Tooltip text="Flies a gravity turn to a 300 km orbit. Moving the throttle or staging takes the controls back.">
-            <Button pressed={summary?.pilot === 'to_orbit'} disabled={ended || cls?.active?.autopilot === false} onclick={() => pilot(summary?.pilot === 'to_orbit' ? 'manual' : 'to_orbit')}>Autopilot to orbit</Button>
+          <Tooltip text={t('flight.autopilot_tip')}>
+            <Button pressed={summary?.pilot === 'to_orbit'} disabled={ended || cls?.active?.autopilot === false} onclick={() => pilot(summary?.pilot === 'to_orbit' ? 'manual' : 'to_orbit')}>{t('flight.autopilot')}</Button>
           </Tooltip>
         </div>
       </Panel>
@@ -745,86 +761,92 @@
     {/if}
 
     <div class="right">
-      <Panel title="Time warp">
-        <Toolbar label="Warp levels">
+      <Panel title={t('flight.warp')}>
+        <Toolbar label={t('flight.warp_levels')}>
           {#each WARP_LEVELS as w (w)}
             <Button pressed={summary?.warp === w} disabled={ended} onclick={() => warp(w)}>{w.toLocaleString()}×</Button>
           {/each}
         </Toolbar>
         <p class="hint">
-          {#if warpNote}{warpNote}{:else if summary?.on_rails}On rails: the orbit is followed exactly; any burn drops back to 1×.{:else}Up to 4× runs the full physics. Faster needs 100 km and the engines off.{/if}
+          {#if warpNote}{warpNote}{:else if summary?.on_rails}{t('flight.on_rails')}{:else}{t('flight.warp_note')}{/if}
         </p>
       </Panel>
 
       {#if screen === 'map'}
-        <Panel title="Burn planner">
+        <Panel title={t('flight.planner')}>
           <div class="actions">
-            <Button pressed={burnAtHigh} onclick={() => (burnAtHigh = true)}>At high point</Button>
-            <Button pressed={!burnAtHigh} onclick={() => (burnAtHigh = false)}>At low point</Button>
+            <Button pressed={burnAtHigh} onclick={() => (burnAtHigh = true)}>{t('flight.at_high')}</Button>
+            <Button pressed={!burnAtHigh} onclick={() => (burnAtHigh = false)}>{t('flight.at_low')}</Button>
           </div>
-          <label class="field"><span>Prograde, m/s</span><input type="number" step="1" bind:value={prograde} /></label>
-          <label class="field"><span>Radial out, m/s</span><input type="number" step="1" bind:value={radial} /></label>
+          <label class="field"><span>{t('flight.prograde')}</span><input type="number" step="1" bind:value={prograde} /></label>
+          <label class="field"><span>{t('flight.radial')}</span><input type="number" step="1" bind:value={radial} /></label>
           <div class="actions">
-            <Button onclick={planBurn}>Plan</Button>
-            <Tooltip text="Plans the burn at the high point that makes the orbit round, and flies it.">
-              <Button onclick={circularise}>Circularise</Button>
+            <Button onclick={planBurn}>{t('flight.plan')}</Button>
+            <Tooltip text={t('flight.circularise_tip')}>
+              <Button onclick={circularise}>{t('flight.circularise')}</Button>
             </Tooltip>
-            <Button disabled={!summary?.plan} onclick={() => call('clear_plan')}>Clear</Button>
+            <Button disabled={!summary?.plan} onclick={() => call('clear_plan')}>{t('flight.clear')}</Button>
           </div>
           {#if plan}
                         <p class="figures">
-              Burn in {Math.max(0, plan.in_s).toFixed(0)} s{plan.burn_s !== null ? `, lasting ${plan.burn_s.toFixed(0)} s` : ''}.
-              New orbit: {plan.low_km?.toFixed(0) ?? '—'} × {plan.high_km?.toFixed(0) ?? '—'} km.
+              {plan.burn_s !== null
+                ? t('flight.burn_in_lasting', { s: Math.max(0, plan.in_s).toFixed(0), d: plan.burn_s.toFixed(0) })
+                : t('flight.burn_in', { s: Math.max(0, plan.in_s).toFixed(0) })}
+              {t('flight.new_orbit', { low: plan.low_km?.toFixed(0) ?? '—', high: plan.high_km?.toFixed(0) ?? '—' })}
             </p>
-            <Button pressed={summary?.pilot === 'plan'} onclick={() => pilot(summary?.pilot === 'plan' ? 'manual' : 'plan')}>Fly the burn</Button>
+            <Button pressed={summary?.pilot === 'plan'} onclick={() => pilot(summary?.pilot === 'plan' ? 'manual' : 'plan')}>{t('flight.fly_burn')}</Button>
           {/if}
         </Panel>
       {/if}
 
       {#if failure}
-        <Panel title="What broke">
+        <Panel title={t('flight.broke')}>
           <p class="figures">
-            <strong>{pretty(failure.part)}</strong> failed in {failure.kind} at {seconds(failure.tick).toFixed(1)} s:
-            all its loads together reached {(failure.share * 100).toFixed(0)} % of what it could take.
+            {t('flight.broke_line', { part: pretty(failure.part), kind: t(`kind.${failure.kind}` as Parameters<typeof t>[0]), t: seconds(failure.tick).toFixed(1), share: (failure.share * 100).toFixed(0) })}
           </p>
-          <div class="bar" role="img" aria-label="Load {(failure.share * 100).toFixed(0)} percent of the limit">
+          <div class="bar" role="img" aria-label={t('flight.broke_bar', { share: (failure.share * 100).toFixed(0) })}>
             <span style="inline-size: {Math.min(100, (100 / Math.max(failure.share, 1)) * 1)}%"></span>
             <span class="over" style="inline-size: {Math.min(100, 100 - 100 / Math.max(failure.share, 1))}%"></span>
           </div>
           <p class="hint">
-            {failure.kind[0].toUpperCase() + failure.kind.slice(1)} alone was {(failure.load / 1e6).toFixed(2)} of {(failure.limit / 1e6).toFixed(2)} {failure.kind === 'bending' ? 'MN·m' : 'MN'}{failure.share > failure.load / failure.limit + 0.01 ? '; the other loads on it took it over the limit' : ''}.
+            {t(failure.share > failure.load / failure.limit + 0.01 ? 'flight.broke_alone_more' : 'flight.broke_alone', {
+              kind: capital(t(`kind.${failure.kind}` as Parameters<typeof t>[0])),
+              load: (failure.load / 1e6).toFixed(2),
+              limit: (failure.limit / 1e6).toFixed(2),
+              unit: failure.kind === 'bending' ? 'MN·m' : 'MN',
+            })}
           </p>
-          <Button onclick={replayBreakUp}>Replay the break-up</Button>
+          <Button onclick={replayBreakUp}>{t('flight.replay_breakup')}</Button>
         </Panel>
       {/if}
     </div>
 
     <div class="recorder">
-      <Panel title="Recorder">
+      <Panel title={t('flight.recorder')}>
         <div class="actions">
-          <select aria-label="Graph" bind:value={graph}>
-            {#each GRAPHS as g (g.id)}<option value={g.id}>{g.label}</option>{/each}
+          <select aria-label={t('flight.graph')} bind:value={graph}>
+            {#each GRAPHS as g (g.id)}<option value={g.id}>{graphLabel(g.id)}</option>{/each}
           </select>
-          {#if summary?.scrubbing}<Button onclick={() => scrubTo(null)}>Back to live</Button>{/if}
+          {#if summary?.scrubbing}<Button onclick={() => scrubTo(null)}>{t('flight.live')}</Button>{/if}
         </div>
         <Graph
           points={graphPoints}
-          label={graphInfo.label}
-          unit={graphInfo.unit}
+          label={graphLabel(graphInfo.id)}
+          unit={graphUnit(graphInfo.unit)}
           at={summary ? seconds(summary.tick) : null}
         />
         {#if summary}
           <input
             class="scrubber"
             type="range"
-            aria-label="Flight time"
+            aria-label={t('flight.time')}
             min="0"
             max={summary.last_tick}
             step="6"
             value={summary.tick}
             oninput={(e) => scrubTo(Number((e.target as HTMLInputElement).value))}
           />
-          <p class="hint">{seconds(summary.tick).toFixed(1)} s of {seconds(summary.last_tick).toFixed(1)} s{summary.scrubbing ? ', replayed' : ''}.</p>
+          <p class="hint">{t(summary.scrubbing ? 'flight.time_of_replayed' : 'flight.time_of', { t: seconds(summary.tick).toFixed(1), last: seconds(summary.last_tick).toFixed(1) })}</p>
         {/if}
       </Panel>
     </div>
@@ -832,46 +854,46 @@
 
   {#if summary?.replay}
     <div class="banner">
-      <Panel title="Replay">
+      <Panel title={t('replay.title')}>
         <p class="figures">{replayLine}</p>
-        <div class="actions"><Button primary onclick={backToDashboard}>Back to the results</Button></div>
+        <div class="actions"><Button primary onclick={backToDashboard}>{t('replay.back')}</Button></div>
       </Panel>
     </div>
   {:else if cls?.active && panel === 'none'}
     <div class={["mission", { aside: flying }]}>
-      <Panel title="Mission: {cls.active.title}">
+      <Panel title={t('mission.title', { title: cls.active.title })}>
         <div class="card">
-          <PixelLoop scene={cls.active.goal.toLowerCase().includes('orbit') ? 'orbit' : 'title'} width={48} height={27} scale={2} seed={cls.active.art} label="Card art for {cls.active.title}" />
-          <p class="figures">{cls.active.brief || cls.active.goal}</p>
+          <PixelLoop scene={cls.active.goal.toLowerCase().includes('orbit') ? 'orbit' : 'title'} width={48} height={27} scale={2} seed={cls.active.art} label={t('mission.art', { title: cls.active.title })} />
+          <p class="figures">{cls.active.brief || tm(cls.active.goal)}</p>
         </div>
-        <p class="figures">Goal: {cls.active.goal}. {cls.active.judge}.</p>
+        <p class="figures">{t('mission.goal_line', { goal: tm(cls.active.goal), judge: tm(cls.active.judge) })}</p>
         {#if summary?.goal}
-          <p class={['coach', { good: summary.goal.met }]} role="status">{summary.goal.met ? 'Goal reached: hand it in.' : `Not yet: ${summary.goal.text}.`}</p>
+          <p class={['coach', { good: summary.goal.met }]} role="status">{summary.goal.met ? t('mission.reached') : t('mission.not_yet', { text: tm(summary.goal.text) })}</p>
         {/if}
-        {#if !flying && cls.active.rules.length}<ul class="hints">{#each cls.active.rules as r (r)}<li>{r}</li>{/each}</ul>{/if}
+        {#if !flying && cls.active.rules.length}<ul class="hints">{#each cls.active.rules as r (r)}<li>{tm(r)}</li>{/each}</ul>{/if}
         {#if cls.active.hints.length}
           <ol class="hints">
             {#each cls.active.hints.slice(0, hintStep['class'] ?? 0) as h, i (i)}<li>{h}</li>{/each}
           </ol>
           {#if (hintStep['class'] ?? 0) < cls.active.hints.length}
-            <Button onclick={() => (hintStep = { ...hintStep, class: (hintStep['class'] ?? 0) + 1 })}>{(hintStep['class'] ?? 0) === 0 ? 'Hint' : 'Another hint'}</Button>
+            <Button onclick={() => (hintStep = { ...hintStep, class: (hintStep['class'] ?? 0) + 1 })}>{(hintStep['class'] ?? 0) === 0 ? t('common.hint') : t('common.another_hint')}</Button>
           {/if}
         {/if}
         <div class="actions">
-          {#if flying}<Button primary disabled={handing || !summary} onclick={handIn}>{handing ? 'Checking the run…' : 'Hand in this run'}</Button>{/if}
-          <Button onclick={leaveMission}>Leave the mission</Button>
+          {#if flying}<Button primary disabled={handing || !summary} onclick={handIn}>{handing ? t('mission.checking') : t('mission.hand_in')}</Button>{/if}
+          <Button onclick={leaveMission}>{t('mission.leave')}</Button>
         </div>
         {#if handed}
-          <p class={['coach', { good: handed.passed }]} role="status">{handed.summary}{handed.score !== null && handed.score_label ? ` ${handed.score_label}: ${handed.score.toLocaleString()}.` : ''}</p>
-          <p class="hint">{handed.sent ? 'The school server has it.' : handed.queued ? 'The server could not be reached: it waits on this computer and is sent later.' : 'Not sent: join your class to send runs.'}</p>
+          <p class={['coach', { good: handed.passed }]} role="status">{tm(handed.summary)}{handed.score !== null && handed.score_label ? ` ${t('mission.score', { label: scoreLabel(handed.score_label), score: tnum(handed.score) })}` : ''}</p>
+          <p class="hint">{handed.sent ? t('mission.sent') : handed.queued ? t('mission.queued') : t('mission.not_sent')}</p>
         {/if}
       </Panel>
     </div>
   {:else if started && mode === 'discovery' && panel === 'none'}
     <div class={["mission", { aside: flying }]}>
-      <Panel title="Mission: {MISSION.title}">
+      <Panel title={t('mission.title', { title: MISSION.title })}>
         <div class="card">
-          <PixelLoop scene="orbit" width={48} height={27} scale={2} label="A craft going round the Earth" />
+          <PixelLoop scene="orbit" width={48} height={27} scale={2} label={t('mission.orbit_art')} />
           <p class="figures">{situation === 'in_orbit' ? MISSION.done : MISSION.goal}</p>
         </div>
         {#if coach}
@@ -880,10 +902,10 @@
             {#each shownHints as h, i (i)}<li>{h}</li>{/each}
           </ol>
           {#if shownHints.length < 3}
-            <Button onclick={nextHint}>{shownHints.length === 0 ? 'Hint' : 'Another hint'}</Button>
+            <Button onclick={nextHint}>{shownHints.length === 0 ? t('common.hint') : t('common.another_hint')}</Button>
           {/if}
         {:else if situation === 'in_orbit'}
-          <p class="coach good">Mission complete.</p>
+          <p class="coach good">{t('mission.complete')}</p>
         {/if}
       </Panel>
     </div>
@@ -891,11 +913,11 @@
 
   {#if showWords}
     <div class="words">
-      <Panel title="Words">
+      <Panel title={t('words.title')}>
         <dl>
-          {#each GLOSSARY as t (t.en)}
-            <dt><span>{t.en}</span> <span lang="ur" dir="rtl">{t.ur}</span></dt>
-            <dd>{t.meaning}</dd>
+          {#each GLOSSARY as term (term.en)}
+            <dt><span lang="en" dir="ltr">{term.en}</span> <span lang="ur" dir="rtl">{term.ur}</span></dt>
+            <dd>{meaningIn(term, i18n.lang)}</dd>
           {/each}
         </dl>
       </Panel>
@@ -904,16 +926,20 @@
 
   {#if !started}
     <div class="title">
-      <Panel title="Sandbox" solid>
-        <PixelLoop scene="title" width={96} height={54} scale={4} label="A rocket lifting off into space" />
-        <p class="tagline">Build rockets from real parts and real chemistry. Fly them, break them, and find out why.</p>
-        <div class="choose" role="group" aria-label="How much to show">
-          <Button pressed={depth === 'explorer'} onclick={() => (depth = 'explorer')}>Explorer: the main readings</Button>
-          <Button pressed={depth === 'standard'} onclick={() => (depth = 'standard')}>Standard: every reading</Button>
+      <Panel title={t('app.name')} solid>
+        <PixelLoop scene="title" width={96} height={54} scale={4} label={t('title.art')} />
+        <p class="tagline">{t('title.tagline')}</p>
+        <div class="choose" role="group" aria-label={t('title.language')}>
+          <Button pressed={i18n.lang === 'en'} onclick={() => setLanguage('en')}><span lang="en">English</span></Button>
+          <Button pressed={i18n.lang === 'ur'} onclick={() => setLanguage('ur')}><span lang="ur">اردو</span></Button>
+        </div>
+        <div class="choose" role="group" aria-label={t('title.depth')}>
+          <Button pressed={depth === 'explorer'} onclick={() => (depth = 'explorer')}>{t('title.explorer')}</Button>
+          <Button pressed={depth === 'standard'} onclick={() => (depth = 'standard')}>{t('title.standard')}</Button>
         </div>
         <div class="choose">
-          <Button primary onclick={() => begin('discovery')}>Discovery: missions with hints</Button>
-          <Button onclick={() => begin('sandbox')}>Sandbox: build anything</Button>
+          <Button primary onclick={() => begin('discovery')}>{t('title.discovery')}</Button>
+          <Button onclick={() => begin('sandbox')}>{t('title.sandbox')}</Button>
         </div>
       </Panel>
     </div>
@@ -927,7 +953,7 @@
     <Teacher
       kit={build?.kit ?? []}
       propellants={build?.propellants ?? []}
-      propellantName={(p) => PROPELLANT_NAMES[p] ?? p}
+      propellantName={propName}
       onreplay={replayOpened}
       onclose={() => (panel = 'none')}
     />
@@ -946,15 +972,17 @@
     <Inspector
       anchor={frame.anchor ? [frame.anchor[0] / access.text_scale, frame.anchor[1] / access.text_scale] : null}
       visible={frame.anchor_visible}
-      title="Inspector"
-      viewport={{ ...viewport, width: viewport.width / access.text_scale, height: viewport.height / access.text_scale }}
+      title={t('flight.inspector')}
+      viewport={{ ...viewport, rtl: i18n.rtl, width: viewport.width / access.text_scale, height: viewport.height / access.text_scale }}
     >
       <p class="name">{pretty(picked.name)}</p>
       <p class="figures">
-        {picked.material}, {Math.round(picked.mass_kg).toLocaleString()} kg{picked.propellant_kg > 0 ? `, of it ${Math.round(picked.propellant_kg).toLocaleString()} kg propellant` : ''}.
-        {picked.attached ? '' : 'No longer attached.'}
+        {picked.propellant_kg > 0
+          ? t('flight.part_mass_prop', { material: tid('material', picked.material), kg: tnum(Math.round(picked.mass_kg)), prop: tnum(Math.round(picked.propellant_kg)) })
+          : t('flight.part_mass', { material: tid('material', picked.material), kg: tnum(Math.round(picked.mass_kg)) })}
+        {picked.attached ? '' : t('flight.detached')}
       </p>
-      <p class="hint">Takes {(picked.axial_strength_n / 1e6).toFixed(1)} MN along its axis and {(picked.bend_strength_nm / 1e6).toFixed(1)} MN·m in bending.</p>
+      <p class="hint">{t('flight.strength', { axial: (picked.axial_strength_n / 1e6).toFixed(1), bend: (picked.bend_strength_nm / 1e6).toFixed(1) })}</p>
     </Inspector>
   {/if}
 </main>

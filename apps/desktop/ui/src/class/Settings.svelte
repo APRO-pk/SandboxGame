@@ -6,6 +6,7 @@
   import Panel from '../glass/Panel.svelte';
   import Button from '../glass/Button.svelte';
   import type { AccessSettings } from '../world/bridge';
+  import { i18n, t } from '../i18n/lang.svelte';
 
   let {
     settings,
@@ -17,24 +18,28 @@
   const set = (change: Partial<AccessSettings>) => onchange({ ...settings, ...change });
 </script>
 
-<Panel title="Settings" solid>
+<Panel title={t('settings.title')} solid>
   <label class="field">
-    <span>Text size</span>
+    <span>{t('settings.language')}</span>
+    <select value={settings.language} onchange={(e) => { const l = (e.target as HTMLSelectElement).value === 'ur' ? 'ur' : 'en'; i18n.lang = l; set({ language: l }); }}>
+      <option value="en" lang="en">{t('settings.english')}</option>
+      <option value="ur" lang="ur">{t('settings.urdu')}</option>
+    </select>
+  </label>
+  <label class="field">
+    <span>{t('settings.text_size')}</span>
     <select value={settings.text_scale} onchange={(e) => set({ text_scale: Number((e.target as HTMLSelectElement).value) })}>
       {#each SIZES as s (s)}<option value={s}>{Math.round(s * 100)} %</option>{/each}
     </select>
   </label>
   <div class="toggles">
-    <Button pressed={settings.reduced_motion} onclick={() => set({ reduced_motion: !settings.reduced_motion })}>Reduced motion</Button>
-    <Button pressed={settings.captions} onclick={() => set({ captions: !settings.captions })}>Captions</Button>
-    <Button pressed={settings.updates} onclick={() => set({ updates: !settings.updates })}>Look for updates</Button>
+    <Button pressed={settings.reduced_motion} onclick={() => set({ reduced_motion: !settings.reduced_motion })}>{t('settings.reduced_motion')}</Button>
+    <Button pressed={settings.captions} onclick={() => set({ captions: !settings.captions })}>{t('settings.captions')}</Button>
+    <Button pressed={settings.updates} onclick={() => set({ updates: !settings.updates })}>{t('settings.updates')}</Button>
   </div>
-  <p class="hint">
-    Reduced motion skips the build animation and the moving title art. Captions show in words what the game would
-    sound like. Updates are off unless your school turns them on.
-  </p>
-  <p class="hint">Every button works with the keyboard: Tab moves, Enter or Space presses.</p>
-  <div class="actions"><Button onclick={onclose}>Close</Button></div>
+  <p class="hint">{t('settings.about')}</p>
+  <p class="hint">{t('settings.keys')}</p>
+  <div class="actions"><Button onclick={onclose}>{t('common.close')}</Button></div>
 </Panel>
 
 <style>
@@ -43,6 +48,7 @@
     --solid-edge: rgba(20, 32, 46, 0.3);
   }
   .field {
+    margin-block-start: 8px;
     display: grid;
     gap: 2px;
     font-size: 13px;

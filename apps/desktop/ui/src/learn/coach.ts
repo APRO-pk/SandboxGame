@@ -8,6 +8,8 @@
 //   3. what to change.
 // A hint is only shown when the player asks for it.
 
+import { translate, type Key, type Lang } from '../i18n/core.ts';
+
 export type Depth = 'explorer' | 'standard';
 export type Mode = 'sandbox' | 'discovery';
 
@@ -85,68 +87,25 @@ export function flightSituation(f: FlightFacts | null): Situation {
 }
 
 type Hints = [string, string, string];
+type Problem = Exclude<Situation, 'none' | 'in_orbit'>;
 
-const HINTS: Record<Exclude<Situation, 'none' | 'in_orbit'>, { title: string; hints: Hints }> = {
-  stack_error: {
-    title: 'The stack is not a rocket yet',
-    hints: [
-      'What does a rocket need at the very bottom to leave the pad?',
-      'Read the red line under the stack: it says what is missing.',
-      'Start from a template, or put an engine at the bottom and a tank above it.',
-    ],
-  },
-  wont_lift: {
-    title: 'It may not leave the pad',
-    hints: [
-      'Is the engine pushing harder than the rocket weighs?',
-      'Look at "Thrust to weight at lift-off" in the Craft panel. Below 1 it cannot rise at all.',
-      `Aim for at least ${MIN_TWR}: use the booster engine at the bottom, or a shorter tank.`,
-    ],
-  },
-  unstable: {
-    title: 'It may tumble',
-    hints: [
-      'What keeps an arrow flying point first?',
-      'Look at "Stability" in the Craft panel. The centre of pressure must be behind the centre of mass.',
-      'Add fins to the lowest tank until stability is above 0, and better above 1 width.',
-    ],
-  },
-  short_of_dv: {
-    title: 'It may not have enough Δv',
-    hints: [
-      'How fast do you need to go to stay up?',
-      `Look at "Δv in vacuum". Low orbit needs about 7,800 m/s, and the climb costs about 1,600 more.`,
-      `Get above ${ORBIT_DV_M_S.toLocaleString('en')} m/s: add a second stage on a decoupler, or use the hydrogen upper engine.`,
-    ],
-  },
-  broke_up: {
-    title: 'A part broke',
-    hints: [
-      'When is the air pushing hardest on the rocket?',
-      'Open the Recorder and pick "Worst part load". The card says which part failed and how.',
-      'Turn gently while the air pressure on the nose is high, keep close to the direction you are flying, or let the autopilot fly.',
-    ],
-  },
-  straight_up: {
-    title: 'It went up and came down',
-    hints: [
-      'Is going higher the same as staying up?',
-      'Look at the speed when the engines stopped, and which way it was pointing.',
-      'Tilt east as you climb: about 10° by 1 km up, then follow the direction you are moving. An orbit is mostly sideways speed.',
-    ],
-  },
-  not_sideways: {
-    title: 'High enough, not fast enough',
-    hints: [
-      'You reached space. Why did you fall back?',
-      'Look at the orbit low point on the Map: it is still under the ground.',
-      'At the high point, burn prograde until the low point rises above 140 km. The planner\'s Circularise does it for you.',
-    ],
-  },
-};
+/** The hints for a problem, in `lang`: a question, where to look, what to change. */
+export function hintsFor(s: Situation, lang: Lang = 'en'): { title: string; hints: Hints } | null {
+  if (s === 'none' || s === 'in_orbit') return null;
+  const p: Problem = s;
+  const params = { twr: String(MIN_TWR), dv: ORBIT_DV_M_S.toLocaleString('en') };
+  const k = (n: 1 | 2 | 3) => translate(lang, `coach.${p}.${n}` as Key, params);
+  return { title: translate(lang, `coach.${p}` as Key), hints: [k(1), k(2), k(3)] };
+}
 
-export function hintsFor(s: Situation): { title: string; hints: Hints } | null {
-  return s === 'none' || s === 'in_orbit' ? null : HINTS[s];
+/** Discovery's first mission in `lang`. */
+export function missionIn(lang: Lang = 'en') {
+  return {
+    id: MISSION.id,
+    title: translate(lang, 'coach.mission'),
+    goal: translate(lang, 'coach.goal'),
+    done: translate(lang, 'coach.done'),
+  };
 }
 
 /** The gauges each depth shows. Explorer keeps to the few that matter. */

@@ -6,14 +6,15 @@
 -->
 <script lang="ts">
   import type { Tier } from './tier';
+  import { t } from '../i18n/lang.svelte';
 
   let {
     current,
     next,
     onprev,
     onnext,
-    labels = { mass_kg: 'Mass', strength_mpa: 'Strength', cost: 'Cost' },
-    words = { better: 'better', worse: 'worse', previous: 'Previous material', next: 'Next material' },
+    labels: givenLabels,
+    words: givenWords,
   }: {
     current: Tier;
     next: Tier | null;
@@ -22,6 +23,11 @@
     labels?: Record<'mass_kg' | 'strength_mpa' | 'cost', string>;
     words?: { better: string; worse: string; previous: string; next: string };
   } = $props();
+
+  const labels = $derived(givenLabels ?? { mass_kg: t('glass.mass'), strength_mpa: t('glass.strength'), cost: t('glass.cost') });
+  const words = $derived(
+    givenWords ?? { better: t('glass.better'), worse: t('glass.worse'), previous: t('glass.prev_material'), next: t('glass.next_material') },
+  );
 
   // For each property: which direction is better.
   const rows = [
@@ -33,7 +39,7 @@
   function change(key: (typeof rows)[number]['key'], better: number) {
     if (!next) return null;
     const d = next[key] - current[key];
-    if (d === 0) return { text: 'same', tone: 'same' };
+    if (d === 0) return { text: '=', tone: 'same' };
     const pct = Math.round((d / current[key]) * 100);
     const text = `${d > 0 ? '+' : '−'}${Math.abs(pct)}%`;
     return { text, tone: Math.sign(d) === better ? 'better' : 'worse' };
