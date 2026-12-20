@@ -1,4 +1,4 @@
-// The English words of every panel: the source the Urdu table follows.
+// The words of every panel.
 // Keys are grouped by screen. `{name}` is filled in by `t()`; keys ending in
 // `_one` and `_other` are the two forms of a count, picked by `plural()`.
 export const en = {
@@ -44,7 +44,7 @@ export const en = {
   'top.standard': 'Standard',
   'top.explorer': 'Explorer',
   'top.words': 'Words',
-  'top.words_tip': 'The words in English and Urdu.',
+  'top.words_tip': 'The science words, with what each one means.',
   'top.class': 'Class',
   'top.class_waiting': 'Class ({n} waiting)',
   'top.class_tip': 'Join your class, pick a mission and hand in runs.',
@@ -53,8 +53,6 @@ export const en = {
   'top.settings': 'Settings',
   'top.forces': 'Forces',
   'top.forces_tip': 'Thrust (orange), drag (blue), weight (yellow) and side force (purple) on the craft.',
-  'top.language': 'اردو',
-  'top.language_tip': 'Show the panels in Urdu.',
 
   // ---- Builder ----
   'build.templates': 'Start from a template',
@@ -203,7 +201,6 @@ export const en = {
   'title.standard': 'Standard: every reading',
   'title.discovery': 'Discovery: missions with hints',
   'title.sandbox': 'Sandbox: build anything',
-  'title.language': 'Language',
 
   // ---- Words panel ----
   'words.title': 'Words',
@@ -211,9 +208,6 @@ export const en = {
   // ---- Settings ----
   'settings.title': 'Settings',
   'settings.text_size': 'Text size',
-  'settings.language': 'Language',
-  'settings.english': 'English',
-  'settings.urdu': 'اردو (Urdu)',
   'settings.reduced_motion': 'Reduced motion',
   'settings.captions': 'Captions',
   'settings.updates': 'Look for updates',

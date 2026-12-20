@@ -42,8 +42,8 @@ test('every problem has three hints, nudge to answer', () => {
   assert.equal(hintsFor('in_orbit'), null);
 });
 
-test('the glossary has Urdu for every word', () => {
-  for (const t of GLOSSARY) assert.match(t.ur, /[\u0600-\u06FF]/, t.en);
+test('every glossary word is listed once, with a meaning', () => {
+  for (const t of GLOSSARY) assert.ok(t.meaning.length > 0, t.en);
   assert.equal(new Set(GLOSSARY.map((t) => t.en)).size, GLOSSARY.length);
 });
 

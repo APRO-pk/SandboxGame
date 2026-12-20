@@ -123,7 +123,7 @@ jobs:
           name: replay-${{ strategy.job-index }}
           path: replay-*.json
 
-  # The glass kit over the six HUD test frames, in English and Urdu: text
+  # The glass kit over the six HUD test frames: text
   # contrast with no blur, keyboard focus, and screenshots against the
   # approved baselines in apps/desktop/ui/tests/visual/baselines. The fonts
   # are bundled, so the baselines made on Linux hold on any Linux runner.

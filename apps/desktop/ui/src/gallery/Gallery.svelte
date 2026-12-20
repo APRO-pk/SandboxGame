@@ -1,8 +1,7 @@
 <!--
   Every glass component in every state, laid out over a 1280 x 720 world
   frame. The visual tests screenshot this page over each of the six HUD test
-  frames, in English (left to right) and Urdu (right to left).
-  URL: gallery.html?dir=rtl
+  frames.
 -->
 <script lang="ts">
   import Panel from '../glass/Panel.svelte';
@@ -16,11 +15,8 @@
   import { MATERIALS } from '../materials';
   import { T } from './strings';
 
-  const rtl = new URLSearchParams(location.search).get('dir') === 'rtl';
-  const t = rtl ? T.ur : T.en;
-  document.documentElement.dir = rtl ? 'rtl' : 'ltr';
-  document.documentElement.lang = rtl ? 'ur' : 'en';
-  const viewport = { width: 1280, height: 720, rtl };
+  const t = T.en;
+  const viewport = { width: 1280, height: 720 };
 </script>
 
 <main>
@@ -67,11 +63,11 @@
     </Panel>
   </div>
 
-  <Inspector anchor={rtl ? [560, 300] : [720, 300]} title={t.inspector} {viewport}>
+  <Inspector anchor={[720, 300]} title={t.inspector} {viewport}>
     <p class="name">{t.tank}</p>
     <TierRow current={MATERIALS[0]} next={MATERIALS[3]} onprev={() => {}} onnext={() => {}} labels={t.props} words={t.words} />
   </Inspector>
-  <Inspector anchor={rtl ? [900, 560] : [380, 560]} visible={false} title={t.inspector} hiddenText={t.hidden} width={240} {viewport}>
+  <Inspector anchor={[380, 560]} visible={false} title={t.inspector} hiddenText={t.hidden} width={240} {viewport}>
     <p class="name">{t.engine}</p>
   </Inspector>
 </main>

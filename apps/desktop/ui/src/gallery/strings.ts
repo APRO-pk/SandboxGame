@@ -1,4 +1,4 @@
-// The gallery's words in English and Urdu, to test both directions.
+// The gallery's words.
 export const T = {
   en: {
     build: 'Build', launch: 'Launch', blur: 'Blur', stage: 'Stage', low: 'Low detail',
@@ -11,17 +11,5 @@ export const T = {
     status: { normal: '', good: 'Good', warning: 'Warning', critical: 'Critical' },
     props: { mass_kg: 'Mass', strength_mpa: 'Strength', cost: 'Cost' },
     words: { better: 'better', worse: 'worse', previous: 'Previous material', next: 'Next material' },
-  },
-  ur: {
-    build: 'تعمیر', launch: 'لانچ', blur: 'دھندلا', stage: 'مرحلہ', low: 'کم تفصیل',
-    tip: 'سائے اور دھندلاہٹ کے بغیر، سست کمپیوٹروں کے لیے۔',
-    crafts: 'کرافٹ', craftA: 'پہلا راکٹ', craftB: 'مدار کی کوشش ۲', craftC: 'خراب فائل',
-    flight: 'پرواز', altitude: 'بلندی', speed: 'رفتار', fuel: 'ایندھن', heat: 'حرارتی ڈھال', low_point: 'مدار کا نچلا نقطہ',
-    solid: 'مشن', solidText: 'بچے ہوئے ایندھن کے ساتھ ۳۰۰ کلومیٹر کے مدار تک پہنچیں۔',
-    inspector: 'معائنہ', tank: 'پہلے مرحلے کی ٹینکی', engine: 'پہلے مرحلے کا انجن',
-    hidden: 'کسی اور پرزے کے پیچھے ہے۔ دیکھنے کے لیے منظر گھمائیں۔',
-    status: { normal: '', good: 'ٹھیک', warning: 'خبردار', critical: 'خطرہ' },
-    props: { mass_kg: 'وزن', strength_mpa: 'مضبوطی', cost: 'قیمت' },
-    words: { better: 'بہتر', worse: 'بدتر', previous: 'پچھلا مواد', next: 'اگلا مواد' },
   },
 };

@@ -10,7 +10,6 @@ const FRAMES = [
   'space_dark_noon',
   'space_dark_dusk',
 ];
-const DIRS = ['ltr', 'rtl'] as const;
 
 // Contrast the glass must keep with no blur at all (the worst case). Normal
 // text: WCAG AA. Disabled controls are exempt from WCAG but must still be
@@ -23,9 +22,9 @@ function frameUrl(frame: string): string {
   return `data:image/png;base64,${png.toString('base64')}`;
 }
 
-async function open(page: Page, frame: string, dir: string): Promise<string> {
+async function open(page: Page, frame: string): Promise<string> {
   const url = frameUrl(frame);
-  await page.goto(`/gallery.html?dir=${dir}`);
+  await page.goto('/gallery.html');
   await page.evaluate((u) => {
     document.body.style.background = `url(${u}) top left / 1280px 720px no-repeat`;
   }, url);
@@ -98,67 +97,59 @@ async function readability(page: Page, url: string): Promise<Reading[]> {
 }
 
 for (const frame of FRAMES) {
-  for (const dir of DIRS) {
-    test(`${frame} ${dir}`, async ({ page }) => {
-      const url = await open(page, frame, dir);
-      const readings = await readability(page, url);
-      expect(readings.length).toBeGreaterThan(20);
-      for (const r of readings) {
-        const min = r.disabled ? MIN_DISABLED : MIN_TEXT;
-        expect.soft(r.contrast, `"${r.text}" is hard to read`).toBeGreaterThanOrEqual(min);
-      }
-      await expect(page).toHaveScreenshot(`${frame}-${dir}.png`);
-    });
-  }
-}
-
-// The words on every panel, exactly, in both languages.
-for (const dir of DIRS) {
-  test(`text ${dir}`, async ({ page }) => {
-    await open(page, 'space_dark_noon', dir);
-    const text = await page.locator('.panel').evaluateAll((els) =>
-      els.map((e) => (e as HTMLElement).innerText.replace(/\s+/g, ' ').trim()).join('\n'),
-    );
-    expect(text + '\n').toMatchSnapshot(`text-${dir}.txt`);
+  test(frame, async ({ page }) => {
+    const url = await open(page, frame);
+    const readings = await readability(page, url);
+    expect(readings.length).toBeGreaterThan(20);
+    for (const r of readings) {
+      const min = r.disabled ? MIN_DISABLED : MIN_TEXT;
+      expect.soft(r.contrast, `"${r.text}" is hard to read`).toBeGreaterThanOrEqual(min);
+    }
+    await expect(page).toHaveScreenshot(`${frame}.png`);
   });
 }
 
+// The words on every panel, exactly.
+test('text', async ({ page }) => {
+  await open(page, 'space_dark_noon');
+  const text = await page.locator('.panel').evaluateAll((els) =>
+    els.map((e) => (e as HTMLElement).innerText.replace(/\s+/g, ' ').trim()).join('\n'),
+  );
+  expect(text + '\n').toMatchSnapshot('text.txt');
+});
+
 test('focus is always visible', async ({ page }) => {
-  await open(page, 'pad_bright_noon', 'ltr');
+  await open(page, 'pad_bright_noon');
   // Tab to the first toolbar button, then the list.
   await page.keyboard.press('Tab');
   const outline = await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle);
   expect(outline).toBe('solid');
-  await expect(page).toHaveScreenshot('focus-ltr.png');
+  await expect(page).toHaveScreenshot('focus.png');
 });
 
-test('toolbar arrows follow the reading direction', async ({ page }) => {
-  for (const [dir, key] of [['ltr', 'ArrowRight'], ['rtl', 'ArrowLeft']] as const) {
-    await open(page, 'space_dark_noon', dir);
-    await page.keyboard.press('Tab');
-    const first = await page.evaluate(() => document.activeElement!.textContent!.trim());
-    await page.keyboard.press(key);
-    const second = await page.evaluate(() => document.activeElement!.textContent!.trim());
-    expect(second, dir).not.toBe(first);
-    // Disabled buttons are skipped, and the end wraps to the start.
-    await page.keyboard.press(key);
-    await page.keyboard.press(key);
-    expect(await page.evaluate(() => document.activeElement!.textContent!.trim()), dir).toBe(first);
-  }
+test('toolbar arrows move between buttons', async ({ page }) => {
+  await open(page, 'space_dark_noon');
+  await page.keyboard.press('Tab');
+  const first = await page.evaluate(() => document.activeElement!.textContent!.trim());
+  await page.keyboard.press('ArrowRight');
+  const second = await page.evaluate(() => document.activeElement!.textContent!.trim());
+  expect(second).not.toBe(first);
+  // Disabled buttons are skipped, and the end wraps to the start.
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  expect(await page.evaluate(() => document.activeElement!.textContent!.trim())).toBe(first);
 });
 
 test('the inspector flips and stays on screen', async ({ page }) => {
-  for (const dir of DIRS) {
-    await open(page, 'pad_bright_noon', dir);
-    const boxes = await page.locator('.panel').evaluateAll((els) =>
-      els.map((e) => e.getBoundingClientRect()).map((r) => [r.left, r.top, r.right, r.bottom]),
-    );
-    for (const [l, t, r, b] of boxes) {
-      expect(l).toBeGreaterThanOrEqual(0);
-      expect(t).toBeGreaterThanOrEqual(0);
-      expect(r).toBeLessThanOrEqual(1280);
-      expect(b).toBeLessThanOrEqual(720);
-    }
+  await open(page, 'pad_bright_noon');
+  const boxes = await page.locator('.panel').evaluateAll((els) =>
+    els.map((e) => e.getBoundingClientRect()).map((r) => [r.left, r.top, r.right, r.bottom]),
+  );
+  for (const [l, t, r, b] of boxes) {
+    expect(l).toBeGreaterThanOrEqual(0);
+    expect(t).toBeGreaterThanOrEqual(0);
+    expect(r).toBeLessThanOrEqual(1280);
+    expect(b).toBeLessThanOrEqual(720);
   }
 });
 
@@ -213,53 +204,9 @@ for (const frame of ['pad_bright_noon', 'space_dark_noon']) {
   });
 }
 
-// The same classroom pages in Urdu, right to left: every word readable,
-// nothing marked as untranslated, and figures and names kept whole.
-async function openUrdu(page: Page, view: string, frame: string): Promise<string> {
-  const url = frameUrl(frame);
-  await page.goto(`/gallery.html?view=${view}&lang=ur`);
-  await page.evaluate((u) => {
-    document.body.style.background = `url(${u}) top left / 1280px 720px no-repeat`;
-  }, url);
-  await page.evaluate(() => document.fonts.ready);
-  return url;
-}
-
-test('the dashboard reads clearly in Urdu', async ({ page }) => {
-  const url = await openUrdu(page, 'dashboard', 'pad_bright_noon');
-  await page.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0));
-  expect(await page.evaluate(() => document.documentElement.dir)).toBe('rtl');
-  const readings = await readability(page, url);
-  expect(readings.length).toBeGreaterThan(150);
-  for (const r of readings) {
-    expect.soft(r.contrast, `"${r.text}" is hard to read`).toBeGreaterThanOrEqual(r.disabled ? MIN_DISABLED : MIN_TEXT);
-  }
-  await expect(page.locator('tbody')).toContainText('اٹکا ہوا');
-  await expect(page.locator('tbody')).toContainText(/\u2066?1\u2069? غیر تصدیق شدہ/);
-  await expect(page.locator('body')).not.toContainText('ᴱᴺ');
-  await expect(page).toHaveScreenshot('dashboard-ur.png', TEXT_HEAVY);
-});
-
-for (const frame of ['pad_bright_noon', 'space_dark_noon']) {
-  test(`classroom panels read clearly in Urdu over ${frame}`, async ({ page }) => {
-    const url = await openUrdu(page, 'classroom', frame);
-    const readings = await readability(page, url);
-    expect(readings.length).toBeGreaterThan(40);
-    for (const r of readings) {
-      expect.soft(r.contrast, `"${r.text}" is hard to read`).toBeGreaterThanOrEqual(r.disabled ? MIN_DISABLED : MIN_TEXT);
-    }
-    await expect(page.getByRole('button', { name: 'پرواز جاری کریں' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'جانچیں کہ یہ ممکن ہے' })).toBeVisible();
-    await expect(page.locator('body')).not.toContainText('ᴱᴺ');
-    await expect(page).toHaveScreenshot(`classroom-ur-${frame}.png`, TEXT_HEAVY);
-  });
-}
-
-test('the title screen opens in Urdu and switches back', async ({ page }) => {
-  await openUrdu(page, 'app', 'space_dark_noon');
-  await expect(page.getByRole('button', { name: 'دریافت: اشاروں کے ساتھ مشن' })).toBeVisible();
-  await expect(page).toHaveScreenshot('title-ur.png', TEXT_HEAVY);
-  await page.getByRole('button', { name: 'English' }).first().click();
-  expect(await page.evaluate(() => document.documentElement.dir)).toBe('ltr');
+// The title screen opens with the two modes and no language choice.
+test('the title screen offers the two modes', async ({ page }) => {
+  await page.goto('/gallery.html?view=app');
   await expect(page.getByRole('button', { name: 'Discovery: missions with hints' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'English' })).toHaveCount(0);
 });

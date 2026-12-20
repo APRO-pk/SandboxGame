@@ -28,8 +28,8 @@
   import Inspector from './glass/Inspector.svelte';
   import Graph from './flight/Graph.svelte';
   import PixelLoop from './learn/PixelLoop.svelte';
-  import { GLOSSARY, meaningIn } from './learn/glossary';
-  import { i18n, t, tn, tm, tb, tid, tnum } from './i18n/lang.svelte';
+  import { GLOSSARY, meaningOf } from './learn/glossary';
+  import { t, tn, tb, tid, tnum } from './i18n/lang.svelte';
   import { en as TABLE } from './i18n/en';
   import {
     GAUGES,
@@ -104,11 +104,11 @@
   let radial = $state(0);
   let graph = $state('altitude');
   let graphPoints = $state<[number, number][]>([]);
-  let viewport = $state({ width: window.innerWidth, height: window.innerHeight, rtl: false });
+  let viewport = $state({ width: window.innerWidth, height: window.innerHeight });
   let view: View = { yaw_deg: 30, pitch_deg: 12, distance_m: 70 };
   let cls = $state<ClassState | null>(null);
   let panel = $state<'none' | 'class' | 'teacher' | 'settings'>('none');
-  let access = $state<AccessSettings>({ text_scale: 1, reduced_motion: false, captions: false, updates: false, language: i18n.lang });
+  let access = $state<AccessSettings>({ text_scale: 1, reduced_motion: false, captions: false, updates: false });
   let handed = $state<HandInResult | null>(null);
   let replay = $state<ReplayInfo | null>(null);
   let handing = $state(false);
@@ -141,12 +141,12 @@
 
   /** Part names from the app carry propellant ids: say them in words. */
   const pretty = (name: string) => tb(name);
-  /** A stack row's name: the kit part's, in the reader's language. */
+  /** A stack row's name: the kit part's. */
   const rowName = (r: StackRow) => (r.id ? tid('kit', r.id) : r.name);
-  /** An error or sentence from the app, in the reader's language. */
-  const said = (e: unknown) => tm(String(e));
+  /** An error or sentence from the app. */
+  const said = (e: unknown) => String(e);
   const capital = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
-  /** The judge's score label ("launch mass, t") in the reader's language. */
+  /** The judge's score label ("launch mass, t"). */
   const scoreLabel = (l: string) => (`score.${l}` in TABLE ? t(`score.${l}` as Parameters<typeof t>[0]) : capital(l));
 
   function rows(): StackRow[] {
@@ -313,7 +313,6 @@
     if (c) {
       cls = c;
       access = c.settings;
-      i18n.lang = c.settings.language === 'ur' ? 'ur' : 'en';
       if (c.restorable && started === false) panel = 'class';
     }
   }
@@ -321,7 +320,6 @@
   async function setAccess(a: AccessSettings) {
     try {
       access = (await call('set_settings', a)) ?? a;
-      i18n.lang = access.language === 'ur' ? 'ur' : 'en';
     } catch (e) {
       message = said(e);
     }
@@ -385,7 +383,7 @@
       goal_met: !!s.goal?.met,
       scrubbing: s.scrubbing || s.replay,
     };
-    const heard = captionsBetween(lastMoment, now, i18n.lang);
+    const heard = captionsBetween(lastMoment, now);
     lastMoment = now;
     if (!access.captions || heard.length === 0) return;
     for (const text of heard) {
@@ -539,8 +537,8 @@
           },
         ),
   );
-  const coach = $derived(hintsFor(situation, i18n.lang));
-  const MISSION = $derived(missionIn(i18n.lang));
+  const coach = $derived(hintsFor(situation));
+  const MISSION = missionIn();
   const shownHints = $derived(coach ? coach.hints.slice(0, hintStep[situation] ?? 0) : []);
   const gauge = (id: string) => GAUGES[depth].includes(id);
 
@@ -558,15 +556,10 @@
   const twr = $derived(stats?.stages[0]?.thrust_to_weight ?? null);
   const replayLine = $derived(
     replay
-      ? t('replay.line', { student: replay.student, title: replay.title, summary: tm(replay.summary) }) +
+      ? t('replay.line', { student: replay.student, title: replay.title, summary: replay.summary }) +
           (replay.verified ? '' : ` ${t('replay.not_verified')}`)
       : t('replay.default'),
   );
-
-  function setLanguage(l: 'en' | 'ur') {
-    i18n.lang = l;
-    void setAccess({ ...access, language: l });
-  }
 </script>
 
 <main style="zoom: {access.text_scale}">
@@ -589,9 +582,6 @@
         </Tooltip>
         <Tooltip text={t('top.words_tip')}>
           <Button pressed={showWords} onclick={() => (showWords = !showWords)}>{t('top.words')}</Button>
-        </Tooltip>
-        <Tooltip text={t('top.language_tip')}>
-          <Button onclick={() => setLanguage(i18n.lang === 'ur' ? 'en' : 'ur')}><span lang={i18n.lang === 'ur' ? 'en' : 'ur'}>{t('top.language')}</span></Button>
         </Tooltip>
         <Tooltip text={t('top.class_tip')}>
           <Button pressed={panel === 'class'} onclick={() => (panel = panel === 'class' ? 'none' : 'class')}>
@@ -652,7 +642,7 @@
             </li>
           {/each}
         </ol>
-        {#if build.error}<p class="error" role="alert">{tm(build.error)}</p>{/if}
+        {#if build.error}<p class="error" role="alert">{build.error}</p>{/if}
         <div class="actions">
           <Button primary disabled={!!build.error} onclick={launch}>{t('build.launch')}</Button>
           <Button disabled={!!build.error} onclick={save}>{t('common.save')}</Button>
@@ -864,13 +854,13 @@
       <Panel title={t('mission.title', { title: cls.active.title })}>
         <div class="card">
           <PixelLoop scene={cls.active.goal.toLowerCase().includes('orbit') ? 'orbit' : 'title'} width={48} height={27} scale={2} seed={cls.active.art} label={t('mission.art', { title: cls.active.title })} />
-          <p class="figures">{cls.active.brief || tm(cls.active.goal)}</p>
+          <p class="figures">{cls.active.brief || cls.active.goal}</p>
         </div>
-        <p class="figures">{t('mission.goal_line', { goal: tm(cls.active.goal), judge: tm(cls.active.judge) })}</p>
+        <p class="figures">{t('mission.goal_line', { goal: cls.active.goal, judge: cls.active.judge })}</p>
         {#if summary?.goal}
-          <p class={['coach', { good: summary.goal.met }]} role="status">{summary.goal.met ? t('mission.reached') : t('mission.not_yet', { text: tm(summary.goal.text) })}</p>
+          <p class={['coach', { good: summary.goal.met }]} role="status">{summary.goal.met ? t('mission.reached') : t('mission.not_yet', { text: summary.goal.text })}</p>
         {/if}
-        {#if !flying && cls.active.rules.length}<ul class="hints">{#each cls.active.rules as r (r)}<li>{tm(r)}</li>{/each}</ul>{/if}
+        {#if !flying && cls.active.rules.length}<ul class="hints">{#each cls.active.rules as r (r)}<li>{r}</li>{/each}</ul>{/if}
         {#if cls.active.hints.length}
           <ol class="hints">
             {#each cls.active.hints.slice(0, hintStep['class'] ?? 0) as h, i (i)}<li>{h}</li>{/each}
@@ -884,7 +874,7 @@
           <Button onclick={leaveMission}>{t('mission.leave')}</Button>
         </div>
         {#if handed}
-          <p class={['coach', { good: handed.passed }]} role="status">{tm(handed.summary)}{handed.score !== null && handed.score_label ? ` ${t('mission.score', { label: scoreLabel(handed.score_label), score: tnum(handed.score) })}` : ''}</p>
+          <p class={['coach', { good: handed.passed }]} role="status">{handed.summary}{handed.score !== null && handed.score_label ? ` ${t('mission.score', { label: scoreLabel(handed.score_label), score: tnum(handed.score) })}` : ''}</p>
           <p class="hint">{handed.sent ? t('mission.sent') : handed.queued ? t('mission.queued') : t('mission.not_sent')}</p>
         {/if}
       </Panel>
@@ -916,8 +906,8 @@
       <Panel title={t('words.title')}>
         <dl>
           {#each GLOSSARY as term (term.en)}
-            <dt><span lang="en" dir="ltr">{term.en}</span> <span lang="ur" dir="rtl">{term.ur}</span></dt>
-            <dd>{meaningIn(term, i18n.lang)}</dd>
+            <dt>{term.en}</dt>
+            <dd>{meaningOf(term)}</dd>
           {/each}
         </dl>
       </Panel>
@@ -929,10 +919,6 @@
       <Panel title={t('app.name')} solid>
         <PixelLoop scene="title" width={96} height={54} scale={4} label={t('title.art')} />
         <p class="tagline">{t('title.tagline')}</p>
-        <div class="choose" role="group" aria-label={t('title.language')}>
-          <Button pressed={i18n.lang === 'en'} onclick={() => setLanguage('en')}><span lang="en">English</span></Button>
-          <Button pressed={i18n.lang === 'ur'} onclick={() => setLanguage('ur')}><span lang="ur">اردو</span></Button>
-        </div>
         <div class="choose" role="group" aria-label={t('title.depth')}>
           <Button pressed={depth === 'explorer'} onclick={() => (depth = 'explorer')}>{t('title.explorer')}</Button>
           <Button pressed={depth === 'standard'} onclick={() => (depth = 'standard')}>{t('title.standard')}</Button>
@@ -973,7 +959,7 @@
       anchor={frame.anchor ? [frame.anchor[0] / access.text_scale, frame.anchor[1] / access.text_scale] : null}
       visible={frame.anchor_visible}
       title={t('flight.inspector')}
-      viewport={{ ...viewport, rtl: i18n.rtl, width: viewport.width / access.text_scale, height: viewport.height / access.text_scale }}
+      viewport={{ ...viewport, width: viewport.width / access.text_scale, height: viewport.height / access.text_scale }}
     >
       <p class="name">{pretty(picked.name)}</p>
       <p class="figures">
@@ -1149,10 +1135,6 @@
     justify-content: space-between;
     font-weight: 600;
     margin-block-start: 6px;
-  }
-  dt [lang='ur'] {
-    font-weight: 400;
-    font-size: 15px;
   }
   dd {
     margin: 0;

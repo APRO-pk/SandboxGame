@@ -6,9 +6,10 @@
 Both follow the product spec, [Sandbox concept: a physics and chemistry creation game](spec/concept.md),
 and the stack proposal, [Sandbox stack: Rust core, Tauri shell, built to be fast](spec/stack.md).
 
-Two points in those documents are superseded by the plans: the concept doc's "browser
-first" (the product is desktop only), and its determinism plan of one WebAssembly build
-as the reference (the Windows x64 build is the reference, checked by CI on four runners).
+Three points in those documents are superseded by the plans: the concept doc's "browser
+first" (the product is desktop only); its determinism plan of one WebAssembly build
+as the reference (the Windows x64 build is the reference, checked by CI on four runners);
+and its Urdu interface (the app is English only).
 
 ## How it gets built
 

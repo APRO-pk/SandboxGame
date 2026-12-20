@@ -12,7 +12,7 @@
   import Button from '../glass/Button.svelte';
   import PixelLoop from '../learn/PixelLoop.svelte';
   import { call, type BuilderState, type ClassState, type MissionCard } from '../world/bridge';
-  import { t, tn, tm } from '../i18n/lang.svelte';
+  import { t, tn } from '../i18n/lang.svelte';
 
   let {
     cls,
@@ -42,7 +42,7 @@
       const next = await what();
       if (next) onchange(next);
     } catch (e) {
-      message = tm(String(e));
+      message = String(e);
     } finally {
       busy = false;
     }
@@ -60,7 +60,7 @@
       const c = await call('class_state');
       if (c) onchange(c);
     } catch (e) {
-      message = tm(String(e));
+      message = String(e);
     }
   }
 
@@ -69,7 +69,7 @@
       await call('resume_flight');
       onresume();
     } catch (e) {
-      message = tm(String(e));
+      message = String(e);
     }
   }
 
@@ -119,8 +119,8 @@
         <PixelLoop scene={sceneOf(m)} width={48} height={27} scale={2} seed={m.art} label={t('mission.art', { title: m.title })} />
         <div>
           <p class="name">{m.title}</p>
-          <p class="figures">{tm(m.goal)}. {tm(m.judge)}.</p>
-          {#if m.rules.length}<ul class="rules">{#each m.rules as r (r)}<li>{tm(r)}</li>{/each}</ul>{/if}
+          <p class="figures">{m.goal}. {m.judge}.</p>
+          {#if m.rules.length}<ul class="rules">{#each m.rules as r (r)}<li>{r}</li>{/each}</ul>{/if}
           <p class="hint">
             {m.deadline ? t('class.by', { date: m.deadline }) : t('class.no_deadline')}
             {m.source === 'pack' ? t('class.from_pack') : ''}

@@ -90,9 +90,6 @@ pub fn set_settings(
 ) -> Result<AccessSettings, String> {
     let mut s = lock(&state)?;
     let mut a = args;
-    if a.language != "ur" {
-        a.language = "en".into();
-    }
     a.text_scale = if a.text_scale.is_finite() {
         a.text_scale.clamp(0.8, 1.6)
     } else {

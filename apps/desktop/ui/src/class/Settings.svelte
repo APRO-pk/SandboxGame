@@ -6,7 +6,7 @@
   import Panel from '../glass/Panel.svelte';
   import Button from '../glass/Button.svelte';
   import type { AccessSettings } from '../world/bridge';
-  import { i18n, t } from '../i18n/lang.svelte';
+  import { t } from '../i18n/lang.svelte';
 
   let {
     settings,
@@ -19,13 +19,6 @@
 </script>
 
 <Panel title={t('settings.title')} solid>
-  <label class="field">
-    <span>{t('settings.language')}</span>
-    <select value={settings.language} onchange={(e) => { const l = (e.target as HTMLSelectElement).value === 'ur' ? 'ur' : 'en'; i18n.lang = l; set({ language: l }); }}>
-      <option value="en" lang="en">{t('settings.english')}</option>
-      <option value="ur" lang="ur">{t('settings.urdu')}</option>
-    </select>
-  </label>
   <label class="field">
     <span>{t('settings.text_size')}</span>
     <select value={settings.text_scale} onchange={(e) => set({ text_scale: Number((e.target as HTMLSelectElement).value) })}>

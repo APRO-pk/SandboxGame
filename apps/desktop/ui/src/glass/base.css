@@ -1,18 +1,10 @@
 /* Bundled fonts (public/fonts, SIL OFL): the app needs no internet and looks
-   the same on every computer. Noto Sans covers English; Noto Nastaliq Urdu
-   covers Urdu. */
+   the same on every computer. */
 @font-face {
   font-family: 'Noto Sans';
   font-weight: 100 900;
   font-display: block;
   src: url('/fonts/NotoSans-latin.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Noto Nastaliq Urdu';
-  font-weight: 400 700;
-  font-display: block;
-  src: url('/fonts/NotoNastaliqUrdu-arabic.woff2') format('woff2');
-  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF;
 }
 
 /* The webview is transparent: the wgpu world shows through wherever no panel is drawn. */
@@ -22,14 +14,9 @@ body {
   height: 100%;
   background: transparent;
   color: var(--text-primary);
-  font-family: 'Noto Sans', 'Noto Nastaliq Urdu', sans-serif;
+  font-family: 'Noto Sans', sans-serif;
   font-size: 15px;
   line-height: 1.4;
-}
-
-/* Nastaliq is tall: Urdu text needs more room between lines. */
-:lang(ur) {
-  line-height: 2.1;
 }
 
 /* Empty overlay space must not take clicks: they belong to the 3D world. */

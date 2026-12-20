@@ -346,14 +346,6 @@ pub struct AccessSettings {
     pub captions: bool,
     /// Whether the app may look for updates. Off unless a school turns it on.
     pub updates: bool,
-    /// The panels' language: "en" or "ur". Settings saved before Urdu came
-    /// in read as English.
-    #[serde(default = "english")]
-    pub language: String,
-}
-
-fn english() -> String {
-    "en".into()
 }
 
 impl Default for AccessSettings {
@@ -363,7 +355,6 @@ impl Default for AccessSettings {
             reduced_motion: false,
             captions: false,
             updates: false,
-            language: english(),
         }
     }
 }

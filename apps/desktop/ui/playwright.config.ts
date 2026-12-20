@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 // Visual tests for the glass kit: the gallery page over the six HUD test
-// frames, in English and Urdu. A screenshot that changes fails until the new
+// frames. A screenshot that changes fails until the new
 // one is approved with `npm run test:visual:approve`.
 export default defineConfig({
   testDir: 'tests/visual',

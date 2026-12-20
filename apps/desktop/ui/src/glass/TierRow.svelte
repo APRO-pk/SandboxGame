@@ -93,11 +93,6 @@
   .arrow {
     color: var(--text-secondary);
   }
-  /* The arrows point the reading direction. */
-  :global([dir='rtl']) .arrow,
-  :global([dir='rtl']) .names button {
-    transform: scaleX(-1);
-  }
   button {
     font: inherit;
     color: inherit;

@@ -7,7 +7,7 @@
 <script lang="ts">
   import Button from '../glass/Button.svelte';
   import type { Dashboard } from '../world/bridge';
-  import { i18n, t, tn, tm } from '../i18n/lang.svelte';
+  import { t, tn } from '../i18n/lang.svelte';
   import { en } from '../i18n/en';
 
   let {
@@ -46,7 +46,7 @@
   }
   /** The run's result without the goal, which the heading already says. */
   const outcome = (english: string) => {
-    const summary = tm(english);
+    const summary = english;
     const i = summary.indexOf(': ');
     const rest = i < 0 || i > 60 ? summary : summary.slice(i + 2);
     return rest.charAt(0).toUpperCase() + rest.slice(1);
@@ -58,16 +58,16 @@
         ? t(`score.${dash.score_label}` as Parameters<typeof t>[0])
         : dash.score_label[0].toUpperCase() + dash.score_label.slice(1),
   );
-  const locale = $derived(i18n.lang === 'ur' ? 'ur-PK' : 'en-GB');
+  const locale = 'en-GB';
 </script>
 
 <p class="figures">
-  {t(dash.deadline ? 'results.head_by' : 'results.head', { title: dash.title, goal: tm(dash.goal), date: dash.deadline ?? '' })}
+  {t(dash.deadline ? 'results.head_by' : 'results.head', { title: dash.title, goal: dash.goal, date: dash.deadline ?? '' })}
   {[
     t('results.passed', { passed: dash.passed, students: dash.students }),
     ...(dash.stuck ? [t('results.stuck_n', { n: dash.stuck })] : []),
     ...(dash.not_started.length ? [t('results.not_started_n', { n: dash.not_started.length })] : []),
-  ].join(t('results.list_sep'))}{i18n.lang === 'ur' ? '۔' : '.'}
+  ].join(t('results.list_sep'))}.
 </p>
 {#if stuck.length || unverified.length || dash.not_started.length}
   <p class="hint">
@@ -89,7 +89,7 @@
           <td>{score(r.best)}</td>
           <td>{r.attempts}</td>
           <td class="when">{when(r.last)}</td>
-          <td class="summary" title={tm(r.summary)}>{outcome(r.summary)}</td>
+          <td class="summary" title={r.summary}>{outcome(r.summary)}</td>
           <td>{#if r.run !== null && onwatch}<Button small label={t('results.watch_label', { name: r.student })} onclick={() => onwatch?.(r.run!)}>{t('results.watch')}</Button>{/if}</td>
         </tr>
       {/each}
@@ -101,7 +101,7 @@
   <section class="spread" aria-label={t('results.spread')}>
     <h3>{t('results.spread')}</h3>
     <p class="hint">
-      {tn('results.different', designs.length, { designs: dash.spread.designs })}{dash.spread.distinct ? t('results.distinct', { n: dash.spread.distinct }) : ''}{i18n.lang === 'ur' ? '۔' : '.'}
+      {tn('results.different', designs.length, { designs: dash.spread.designs })}{dash.spread.distinct ? t('results.distinct', { n: dash.spread.distinct }) : ''}.
     </p>
     <ul class="thumbs">
       {#each designs as [design, d] (design)}
@@ -115,7 +115,7 @@
       <dt>{t('results.mass')}</dt><dd>{range(dash.spread.mass_t, 't', 1)}</dd>
       <dt>{t('results.parts')}</dt><dd>{range(dash.spread.parts, '')}</dd>
       <dt>{t('results.stages')}</dt><dd>{list(dash.spread.stages.map((c) => `${stages(c.name)}: ${c.count}`)) || '—'}</dd>
-      <dt>{t('results.propellants')}</dt><dd>{list(dash.spread.propellants.map((c) => `${tm(c.name)}: ${c.count}`)) || '—'}</dd>
+      <dt>{t('results.propellants')}</dt><dd>{list(dash.spread.propellants.map((c) => `${c.name}: ${c.count}`)) || '—'}</dd>
     </dl>
   </section>
 </div>

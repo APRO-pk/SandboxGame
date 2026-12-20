@@ -8,7 +8,7 @@
 //   3. what to change.
 // A hint is only shown when the player asks for it.
 
-import { translate, type Key, type Lang } from '../i18n/core.ts';
+import { translate, type Key } from '../i18n/core.ts';
 
 export type Depth = 'explorer' | 'standard';
 export type Mode = 'sandbox' | 'discovery';
@@ -89,22 +89,22 @@ export function flightSituation(f: FlightFacts | null): Situation {
 type Hints = [string, string, string];
 type Problem = Exclude<Situation, 'none' | 'in_orbit'>;
 
-/** The hints for a problem, in `lang`: a question, where to look, what to change. */
-export function hintsFor(s: Situation, lang: Lang = 'en'): { title: string; hints: Hints } | null {
+/** The hints for a problem: a question, where to look, what to change. */
+export function hintsFor(s: Situation): { title: string; hints: Hints } | null {
   if (s === 'none' || s === 'in_orbit') return null;
   const p: Problem = s;
   const params = { twr: String(MIN_TWR), dv: ORBIT_DV_M_S.toLocaleString('en') };
-  const k = (n: 1 | 2 | 3) => translate(lang, `coach.${p}.${n}` as Key, params);
-  return { title: translate(lang, `coach.${p}` as Key), hints: [k(1), k(2), k(3)] };
+  const k = (n: 1 | 2 | 3) => translate(`coach.${p}.${n}` as Key, params);
+  return { title: translate(`coach.${p}` as Key), hints: [k(1), k(2), k(3)] };
 }
 
-/** Discovery's first mission in `lang`. */
-export function missionIn(lang: Lang = 'en') {
+/** Discovery's first mission. */
+export function missionIn() {
   return {
     id: MISSION.id,
-    title: translate(lang, 'coach.mission'),
-    goal: translate(lang, 'coach.goal'),
-    done: translate(lang, 'coach.done'),
+    title: translate('coach.mission'),
+    goal: translate('coach.goal'),
+    done: translate('coach.done'),
   };
 }
 

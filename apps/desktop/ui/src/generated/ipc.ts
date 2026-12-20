@@ -174,12 +174,7 @@ captions: boolean,
 /**
  * Whether the app may look for updates. Off unless a school turns it on.
  */
-updates: boolean, 
-/**
- * The panels' language: "en" or "ur". Settings saved before Urdu came
- * in read as English.
- */
-language: string, };
+updates: boolean, };
 
 export type MissionCard = { 
 /**

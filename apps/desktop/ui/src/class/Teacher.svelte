@@ -14,7 +14,7 @@
   import Panel from '../glass/Panel.svelte';
   import Button from '../glass/Button.svelte';
   import Results from './Results.svelte';
-  import { t, tm, tid } from '../i18n/lang.svelte';
+  import { t, tid } from '../i18n/lang.svelte';
   import {
     call,
     type AssignmentRow,
@@ -93,7 +93,7 @@
       const v = await what();
       if (v !== null) done?.(v);
     } catch (e) {
-      message = tm(String(e));
+      message = String(e);
     } finally {
       busy = false;
     }
@@ -272,8 +272,8 @@
           <Button disabled={busy} onclick={checkIt}>{busy ? t('teacher.checking') : t('teacher.check')}</Button>
         </div>
         {#if check}
-          <p class={check.reachable ? 'good' : 'warn'} role="status">{tm(check.note)}</p>
-          {#if check.example.length}<p class="hint">{t(check.reachable ? 'teacher.for_example' : 'teacher.closest', { build: check.example.map((n) => tm(n)).join(t('results.list_sep')) })}</p>{/if}
+          <p class={check.reachable ? 'good' : 'warn'} role="status">{check.note}</p>
+          {#if check.example.length}<p class="hint">{t(check.reachable ? 'teacher.for_example' : 'teacher.closest', { build: check.example.map((n) => n).join(t('results.list_sep')) })}</p>{/if}
           <p class="hint">{t('teacher.tried', { tried: check.tried, flown: check.flown })}</p>
         {/if}
         <label class="field">

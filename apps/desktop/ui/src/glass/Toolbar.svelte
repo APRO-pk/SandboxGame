@@ -1,6 +1,6 @@
 <!--
-  A row of buttons. One stop on Tab; the arrow keys move between buttons, in
-  reading order (so ArrowLeft goes forward in Urdu). Home and End jump.
+  A row of buttons. One stop on Tab; the arrow keys move between buttons.
+  Home and End jump.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
@@ -23,12 +23,9 @@
     const all = buttons();
     const i = all.indexOf(document.activeElement as HTMLButtonElement);
     if (i < 0) return;
-    const rtl = getComputedStyle(bar).direction === 'rtl';
-    const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
-    const back = rtl ? 'ArrowRight' : 'ArrowLeft';
     let next = i;
-    if (e.key === forward) next = (i + 1) % all.length;
-    else if (e.key === back) next = (i - 1 + all.length) % all.length;
+    if (e.key === 'ArrowRight') next = (i + 1) % all.length;
+    else if (e.key === 'ArrowLeft') next = (i - 1 + all.length) % all.length;
     else if (e.key === 'Home') next = 0;
     else if (e.key === 'End') next = all.length - 1;
     else return;
