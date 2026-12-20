@@ -416,6 +416,46 @@ role: string, };
 
 export type LabPropellantInfo = { id: string, name: string, fuel: string, oxidiser: string, mixture_ratio: number, };
 
+export type BalanceAsk = { equation: string, fix?: boolean, };
+
+export type BalanceResult = { text: string, balanced: boolean, 
+/**
+ * Which elements are out, in words.
+ */
+imbalance: Array<string>, reactants: Array<string>, products: Array<string>, };
+
+export type AmountsAsk = { equation: string, grams: Array<number>, 
+/**
+ * Mass of the first product measured, g, for the yield.
+ */
+actual_g?: number, temperature_k?: number, };
+
+export type AmountLine = { formula: string, mol: number, grams: number, litres: number | null, };
+
+export type AmountsResult = { equation: string, limiting: string, extent_mol: number, used: Array<AmountLine>, left_over: Array<AmountLine>, made: Array<AmountLine>, heat_kj: number | null, yield_fraction: number | null, working: Array<string>, };
+
+export type EquilibriumAsk = { equation: string, initial: Array<number>, temperature_k: number, pressure_pa: number, };
+
+export type EquilibriumResult = { equation: string, 
+/**
+ * Reactants then products.
+ */
+names: Array<string>, dh_kj: number, ds_j_k: number, dg_kj: number, ln_k: number, extent_mol: number, moles: Array<number>, mole_fractions: Array<number>, 
+/**
+ * Which way it moves 100 K hotter, in words.
+ */
+hotter: string, working: Array<string>, };
+
+export type HalfCellInfo = { id: string, reaction: string, e0_v: number, };
+
+export type CellAsk = { a: string, b: string, 
+/**
+ * The reaction quotient: 1 at standard concentrations.
+ */
+q: number, temperature_k: number, };
+
+export type CellResult = { cathode: string, anode: string, electrons: number, e0_v: number, e_v: number, dg_kj: number, working: Array<string>, };
+
 export const SUMMARY_HZ = 20;
 
 export type Commands = {
@@ -441,6 +481,11 @@ export type Commands = {
   propellant_estimate: { args: PropellantAsk; result: PropellantReport };
   propellant_keep: { args: PropellantSave; result: LabPropellantInfo[] };
   substance_add: { args: SubstanceNew; result: Shelf };
+  balance_equation: { args: BalanceAsk; result: BalanceResult };
+  work_amounts: { args: AmountsAsk; result: AmountsResult };
+  work_equilibrium: { args: EquilibriumAsk; result: EquilibriumResult };
+  half_cells: { args: null; result: HalfCellInfo[] };
+  work_cell: { args: CellAsk; result: CellResult };
   controls: { args: Controls; result: null };
   set_pilot: { args: Id; result: null };
   set_warp: { args: Level; result: number };

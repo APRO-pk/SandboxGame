@@ -15,6 +15,7 @@
 
 mod class_cmds;
 pub use class_cmds::dashboard_of;
+pub mod calc;
 pub mod classroom;
 pub mod files;
 pub mod game;
@@ -468,6 +469,37 @@ fn substance_add(
     let mut s = lock(&state)?;
     s.workshop.add_substance(&args)?;
     Ok(s.workshop.shelf())
+}
+
+#[tauri::command]
+fn balance_equation(args: ipc::BalanceAsk) -> Result<ipc::BalanceResult, String> {
+    calc::balance(&args)
+}
+
+#[tauri::command]
+fn work_amounts(
+    state: tauri::State<'_, SharedState>,
+    args: ipc::AmountsAsk,
+) -> Result<ipc::AmountsResult, String> {
+    calc::amounts(&lock(&state)?.workshop.db, &args)
+}
+
+#[tauri::command]
+fn work_equilibrium(
+    state: tauri::State<'_, SharedState>,
+    args: ipc::EquilibriumAsk,
+) -> Result<ipc::EquilibriumResult, String> {
+    calc::equilibrium(&lock(&state)?.workshop.db, &args)
+}
+
+#[tauri::command]
+fn half_cells() -> Vec<ipc::HalfCellInfo> {
+    calc::half_cells()
+}
+
+#[tauri::command]
+fn work_cell(args: ipc::CellAsk) -> Result<ipc::CellResult, String> {
+    calc::cell_of(&args)
 }
 
 #[tauri::command]
@@ -1079,6 +1111,11 @@ pub fn run() {
             propellant_estimate,
             propellant_keep,
             substance_add,
+            balance_equation,
+            work_amounts,
+            work_equilibrium,
+            half_cells,
+            work_cell,
             controls,
             set_pilot,
             set_warp,

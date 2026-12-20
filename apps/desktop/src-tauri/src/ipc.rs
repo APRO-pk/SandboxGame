@@ -477,6 +477,123 @@ pub struct LabPropellantInfo {
     pub mixture_ratio: f64,
 }
 
+/// An equation to read, and whether to balance it.
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct BalanceAsk {
+    pub equation: String,
+    #[serde(default)]
+    #[cfg_attr(test, ts(optional))]
+    pub fix: Option<bool>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct BalanceResult {
+    pub text: String,
+    pub balanced: bool,
+    /// Which elements are out, in words.
+    pub imbalance: Vec<String>,
+    pub reactants: Vec<String>,
+    pub products: Vec<String>,
+}
+
+/// Masses of each reactant (g), in the equation's order.
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct AmountsAsk {
+    pub equation: String,
+    pub grams: Vec<f64>,
+    /// Mass of the first product measured, g, for the yield.
+    #[serde(default)]
+    #[cfg_attr(test, ts(optional))]
+    pub actual_g: Option<f64>,
+    #[serde(default)]
+    #[cfg_attr(test, ts(optional))]
+    pub temperature_k: Option<f64>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct AmountLine {
+    pub formula: String,
+    pub mol: f64,
+    pub grams: f64,
+    pub litres: Option<f64>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct AmountsResult {
+    pub equation: String,
+    pub limiting: String,
+    pub extent_mol: f64,
+    pub used: Vec<AmountLine>,
+    pub left_over: Vec<AmountLine>,
+    pub made: Vec<AmountLine>,
+    pub heat_kj: Option<f64>,
+    pub yield_fraction: Option<f64>,
+    pub working: Vec<String>,
+}
+
+/// A gas reaction's starting moles (reactants then products).
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct EquilibriumAsk {
+    pub equation: String,
+    pub initial: Vec<f64>,
+    pub temperature_k: f64,
+    pub pressure_pa: f64,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct EquilibriumResult {
+    pub equation: String,
+    /// Reactants then products.
+    pub names: Vec<String>,
+    pub dh_kj: f64,
+    pub ds_j_k: f64,
+    pub dg_kj: f64,
+    pub ln_k: f64,
+    pub extent_mol: f64,
+    pub moles: Vec<f64>,
+    pub mole_fractions: Vec<f64>,
+    /// Which way it moves 100 K hotter, in words.
+    pub hotter: String,
+    pub working: Vec<String>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct HalfCellInfo {
+    pub id: String,
+    pub reaction: String,
+    pub e0_v: f64,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct CellAsk {
+    pub a: String,
+    pub b: String,
+    /// The reaction quotient: 1 at standard concentrations.
+    pub q: f64,
+    pub temperature_k: f64,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct CellResult {
+    pub cathode: String,
+    pub anode: String,
+    pub electrons: u32,
+    pub e0_v: f64,
+    pub e_v: f64,
+    pub dg_kj: f64,
+    pub working: Vec<String>,
+}
+
 /// The selected part, for the inspector.
 #[derive(Clone, Debug, Serialize)]
 #[cfg_attr(test, derive(TS))]
@@ -847,7 +964,7 @@ pub struct ReplayInfo {
 /// Every command, its argument (sent as `{ args }`) and its result. The
 /// handler list in `lib.rs` must match; a test checks the names.
 #[cfg_attr(not(test), allow(dead_code))]
-pub const COMMANDS: [(&str, &str, &str); 52] = [
+pub const COMMANDS: [(&str, &str, &str); 57] = [
     ("sim_step_seconds", "null", "number"),
     ("set_panels", "SetPanels", "null"),
     ("set_blur", "Toggle", "null"),
@@ -870,6 +987,11 @@ pub const COMMANDS: [(&str, &str, &str); 52] = [
     ("propellant_estimate", "PropellantAsk", "PropellantReport"),
     ("propellant_keep", "PropellantSave", "LabPropellantInfo[]"),
     ("substance_add", "SubstanceNew", "Shelf"),
+    ("balance_equation", "BalanceAsk", "BalanceResult"),
+    ("work_amounts", "AmountsAsk", "AmountsResult"),
+    ("work_equilibrium", "EquilibriumAsk", "EquilibriumResult"),
+    ("half_cells", "null", "HalfCellInfo[]"),
+    ("work_cell", "CellAsk", "CellResult"),
     ("controls", "Controls", "null"),
     ("set_pilot", "Id", "null"),
     ("set_warp", "Level", "number"),
@@ -988,6 +1110,16 @@ mod tests {
             PropellantSave::decl(),
             SubstanceNew::decl(),
             LabPropellantInfo::decl(),
+            BalanceAsk::decl(),
+            BalanceResult::decl(),
+            AmountsAsk::decl(),
+            AmountLine::decl(),
+            AmountsResult::decl(),
+            EquilibriumAsk::decl(),
+            EquilibriumResult::decl(),
+            HalfCellInfo::decl(),
+            CellAsk::decl(),
+            CellResult::decl(),
         ];
         let mut out = String::from(
             "// Generated from apps/desktop/src-tauri/src/ipc.rs. Do not edit:\n\

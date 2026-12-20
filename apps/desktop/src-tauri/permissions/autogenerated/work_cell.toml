@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-work-cell"
+description = "Enables the work_cell command without any pre-configured scope."
+commands.allow = ["work_cell"]
+
+[[permission]]
+identifier = "deny-work-cell"
+description = "Denies the work_cell command without any pre-configured scope."
+commands.deny = ["work_cell"]

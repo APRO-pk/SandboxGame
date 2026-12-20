@@ -14,7 +14,13 @@
     initial,
     list = [],
     onerror,
-  }: { initial: LabSummary | null; list?: LabExperiment[]; onerror: (message: string) => void } = $props();
+    onwork = () => {},
+  }: {
+    initial: LabSummary | null;
+    list?: LabExperiment[];
+    onerror: (message: string) => void;
+    onwork?: (equation: string) => void;
+  } = $props();
 
   let experiments = $state<LabExperiment[]>([]);
   $effect(() => {
@@ -125,7 +131,10 @@
         <ul class="reactions">
           {#each lab.reactions as r (r.name)}
             <li>
-              <p class="equation">{r.equation}</p>
+              <div class="equation-row">
+                <p class="equation">{r.equation}</p>
+                <Button small onclick={() => onwork(r.equation)}>{t('lab.work_it_out')}</Button>
+              </div>
               <p class="figures">
                 {t('lab.reaction_line', { runs: r.runs, mol: sig(r.mol) })}{Math.abs(r.heat_kj) > 1e-9
                   ? `, ${t(r.heat_kj < 0 ? 'lab.heat_out' : 'lab.heat_in', { kj: sig(Math.abs(r.heat_kj)) })}`
@@ -161,6 +170,12 @@
     gap: 6px;
   }
   .current {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .equation-row {
     display: flex;
     align-items: center;
     justify-content: space-between;

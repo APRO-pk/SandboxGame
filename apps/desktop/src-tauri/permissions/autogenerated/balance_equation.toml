@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-balance-equation"
+description = "Enables the balance_equation command without any pre-configured scope."
+commands.allow = ["balance_equation"]
+
+[[permission]]
+identifier = "deny-balance-equation"
+description = "Denies the balance_equation command without any pre-configured scope."
+commands.deny = ["balance_equation"]

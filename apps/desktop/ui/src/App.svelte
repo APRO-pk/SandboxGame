@@ -47,6 +47,7 @@
   import Settings from './class/Settings.svelte';
   import LabPanel from './lab/LabPanel.svelte';
   import PropellantPanel from './lab/PropellantPanel.svelte';
+  import WorkPanel from './lab/WorkPanel.svelte';
   import { captionsBetween, type Moment } from './class/captions';
   import {
     call,
@@ -124,8 +125,11 @@
   const inLab = $derived(screen === 'lab');
   let labOpened = $state<LabSummary | null>(null);
   // The lab's two benches: the experiments, and the propellant workshop.
-  let labMode = $state<'bench' | 'propellants'>((localStorage.getItem('labMode') as 'bench' | 'propellants') ?? 'bench');
-  function setLabMode(m: 'bench' | 'propellants') {
+  type LabMode = 'bench' | 'work' | 'propellants';
+  let labMode = $state<LabMode>((localStorage.getItem('labMode') as LabMode) ?? 'bench');
+  /** An equation sent from the bench to "Work it out". */
+  let workEquation = $state('');
+  function setLabMode(m: LabMode) {
     labMode = m;
     localStorage.setItem('labMode', m);
   }
@@ -981,11 +985,14 @@
       <div class="lab-modes">
         <Toolbar label={t('lab.modes')}>
           <Button pressed={labMode === 'bench'} onclick={() => setLabMode('bench')}>{t('lab.mode_bench')}</Button>
+          <Button pressed={labMode === 'work'} onclick={() => setLabMode('work')}>{t('lab.mode_work')}</Button>
           <Button pressed={labMode === 'propellants'} onclick={() => setLabMode('propellants')}>{t('lab.mode_propellants')}</Button>
         </Toolbar>
       </div>
       {#if labMode === 'bench'}
-        <LabPanel initial={labOpened} onerror={(m) => (message = m)} />
+        <LabPanel initial={labOpened} onerror={(m) => (message = m)} onwork={(e) => { workEquation = e; setLabMode('work'); }} />
+      {:else if labMode === 'work'}
+        <WorkPanel equation={workEquation} onerror={(m) => (message = m)} />
       {:else}
         <PropellantPanel onerror={(m) => (message = m)} onkept={() => void refreshBuilder()} />
       {/if}

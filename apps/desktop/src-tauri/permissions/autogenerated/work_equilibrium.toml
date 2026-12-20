@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-work-equilibrium"
+description = "Enables the work_equilibrium command without any pre-configured scope."
+commands.allow = ["work_equilibrium"]
+
+[[permission]]
+identifier = "deny-work-equilibrium"
+description = "Denies the work_equilibrium command without any pre-configured scope."
+commands.deny = ["work_equilibrium"]

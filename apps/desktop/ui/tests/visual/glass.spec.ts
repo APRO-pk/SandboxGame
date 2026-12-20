@@ -234,3 +234,14 @@ test('the propellant workshop compares the estimate with the tables', async ({ p
   await page.getByRole('button', { name: 'Add a substance' }).click();
   await expect(page.getByLabel('Formula')).toBeVisible();
 });
+
+// Work it out: each kind of calculation with its numbers and its working.
+for (const tab of ['amounts', 'equilibrium', 'cells']) {
+  test(`work it out shows ${tab} clearly`, async ({ page }) => {
+    await page.goto(`/gallery.html?view=work&tab=${tab}`);
+    const first = { amounts: 'O2 runs out first', equilibrium: '100 K hotter', cells: 'Cell: Cu is reduced' }[tab]!;
+    await expect(page.getByText(first)).toBeVisible();
+    await page.getByRole('button', { name: 'Show the working' }).click();
+    await expect(page).toHaveScreenshot(`work-${tab}.png`, TEXT_HEAVY);
+  });
+}

@@ -1,0 +1,182 @@
+{
+  "actual_g": 18.5,
+  "amounts": {
+    "equation": "CH4 + 2 O2 → CO2 + 2 H2O",
+    "extent_mol": 0.500031251953247,
+    "heat_kj": -445.1778236139758,
+    "left_over": [
+      {
+        "formula": "CH4",
+        "grams": 8.017998624914057,
+        "litres": 12.227362288674414,
+        "mol": 0.4997817506023847
+      }
+    ],
+    "limiting": "O2",
+    "made": [
+      {
+        "formula": "CO2",
+        "grams": 22.00587536721045,
+        "litres": 12.233466439946106,
+        "mol": 0.500031251953247
+      },
+      {
+        "formula": "H2O",
+        "grams": 18.016126007875492,
+        "litres": null,
+        "mol": 1.000062503906494
+      }
+    ],
+    "used": [
+      {
+        "formula": "CH4",
+        "grams": 8.022001375085942,
+        "litres": 12.233466439946106,
+        "mol": 0.500031251953247
+      },
+      {
+        "formula": "O2",
+        "grams": 32.0,
+        "litres": 24.466932879892212,
+        "mol": 1.000062503906494
+      }
+    ],
+    "working": [
+      "Equation: CH4 + 2 O2 → CO2 + 2 H2O",
+      "CH4: 16.04 g ÷ 16.043 g/mol = 0.9998 mol; ÷ 1 = 0.9998 runs of the equation",
+      "O2: 32.00 g ÷ 31.998 g/mol = 1.000 mol; ÷ 2 = 0.5000 runs of the equation",
+      "Limiting reagent: O2, the fewest runs (0.5000 mol of reaction).",
+      "CH4 left over: 0.4998 mol = 8.018 g",
+      "CO2 made: 1 × 0.5000 = 0.5000 mol = 22.01 g; as gas at 298.1 K and 101.3 kPa, V = nRT/p = 12.23 L",
+      "H2O made: 2 × 0.5000 = 1.000 mol = 18.02 g",
+      "ΔH = ΣΔHf(products) − ΣΔHf(reactants) = -890.3 kJ per mole of reaction; × 0.5000 mol = -445.2 kJ (heat given out)",
+      "Yield: 18.50 g measured ÷ 22.01 g expected = 84.1 %"
+    ],
+    "yield_fraction": 0.8406845758822059
+  },
+  "cell": {
+    "anode": "zn",
+    "cathode": "cu",
+    "dg_kj": -212.26773066400003,
+    "e0_v": 1.1,
+    "e_v": 1.1,
+    "electrons": 2,
+    "working": [
+      "Reduced (+): Cu²⁺ + 2e⁻ → Cu  E° = 0.340 V",
+      "Oxidised (−): Zn²⁺ + 2e⁻ → Zn  E° = -0.760 V",
+      "E°cell = 0.340 − (-0.760) = 1.10 V",
+      "E = E° − (RT ÷ nF) ln Q = 1.10 − (8.314 × 298.1 ÷ (2 × 96485)) × ln 1.00 = 1.10 V",
+      "ΔG = −nFE = -212 kJ (runs by itself)"
+    ]
+  },
+  "equilibrium": {
+    "dg_kj": 4.681400000000011,
+    "dh_kj": 57.040000000000006,
+    "ds_j_k": 175.7,
+    "equation": "N2O4(g) → 2 NO2(g)",
+    "extent_mol": 0.18964117921232593,
+    "hotter": "shifts towards the products",
+    "ln_k": -1.8894060500248193,
+    "mole_fractions": [
+      0.6811791949940917,
+      0.31882080500590837
+    ],
+    "moles": [
+      0.8103588207876741,
+      0.37928235842465186
+    ],
+    "names": [
+      "N2O4",
+      "NO2"
+    ],
+    "working": [
+      "Equation: N2O4(g) → 2 NO2(g)",
+      "ΔH = 57.04 kJ, ΔS = 175.7 J/K (25 °C values, taken as constant)",
+      "ΔG = ΔH − TΔS = 57.04 − 298.0 × 175.7 ÷ 1000 = 4.681 kJ",
+      "ln K = −ΔG ÷ RT = -1.889",
+      "K = 0.151",
+      "At equilibrium the reaction has run 0.1896 mol forwards.",
+      "N2O4: 0.8104 mol",
+      "NO2: 0.3793 mol"
+    ]
+  },
+  "grams": [
+    16.04,
+    32.0
+  ],
+  "halves": [
+    {
+      "e0_v": -3.04,
+      "id": "li",
+      "reaction": "Li⁺ + e⁻ → Li"
+    },
+    {
+      "e0_v": -2.37,
+      "id": "mg",
+      "reaction": "Mg²⁺ + 2e⁻ → Mg"
+    },
+    {
+      "e0_v": -1.66,
+      "id": "al",
+      "reaction": "Al³⁺ + 3e⁻ → Al"
+    },
+    {
+      "e0_v": -0.76,
+      "id": "zn",
+      "reaction": "Zn²⁺ + 2e⁻ → Zn"
+    },
+    {
+      "e0_v": -0.44,
+      "id": "fe",
+      "reaction": "Fe²⁺ + 2e⁻ → Fe"
+    },
+    {
+      "e0_v": -0.13,
+      "id": "pb",
+      "reaction": "Pb²⁺ + 2e⁻ → Pb"
+    },
+    {
+      "e0_v": 0.0,
+      "id": "h",
+      "reaction": "2H⁺ + 2e⁻ → H₂"
+    },
+    {
+      "e0_v": 0.34,
+      "id": "cu",
+      "reaction": "Cu²⁺ + 2e⁻ → Cu"
+    },
+    {
+      "e0_v": 0.54,
+      "id": "i",
+      "reaction": "I₂ + 2e⁻ → 2I⁻"
+    },
+    {
+      "e0_v": 0.8,
+      "id": "ag",
+      "reaction": "Ag⁺ + e⁻ → Ag"
+    },
+    {
+      "e0_v": 1.23,
+      "id": "o",
+      "reaction": "O₂ + 4H⁺ + 4e⁻ → 2H₂O"
+    },
+    {
+      "e0_v": 1.36,
+      "id": "cl",
+      "reaction": "Cl₂ + 2e⁻ → 2Cl⁻"
+    }
+  ],
+  "read": {
+    "balanced": true,
+    "imbalance": [],
+    "products": [
+      "CO2",
+      "H2O"
+    ],
+    "reactants": [
+      "CH4",
+      "O2"
+    ],
+    "text": "CH4 + 2 O2 → CO2 + 2 H2O"
+  }
+}

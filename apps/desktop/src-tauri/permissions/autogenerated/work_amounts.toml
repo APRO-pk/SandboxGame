@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-work-amounts"
+description = "Enables the work_amounts command without any pre-configured scope."
+commands.allow = ["work_amounts"]
+
+[[permission]]
+identifier = "deny-work-amounts"
+description = "Denies the work_amounts command without any pre-configured scope."
+commands.deny = ["work_amounts"]
