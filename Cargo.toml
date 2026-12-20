@@ -9,6 +9,7 @@ members = [
     "crates/parts",
     "crates/sim",
     "crates/class",
+    "crates/vehicles",
     "crates/render",
     "crates/server",
     "crates/tokens",
@@ -35,6 +36,7 @@ sandbox-formats = { path = "crates/formats" }
 sandbox-parts = { path = "crates/parts" }
 sandbox-sim = { path = "crates/sim" }
 sandbox-class = { path = "crates/class" }
+sandbox-vehicles = { path = "crates/vehicles" }
 sandbox-render = { path = "crates/render" }
 sandbox-server = { path = "crates/server" }
 sandbox-tokens = { path = "crates/tokens" }
