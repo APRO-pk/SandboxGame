@@ -23,7 +23,7 @@
 //!   thrust; an engine mounted under a wider part also gets a skirt of that
 //!   part's width (the interstage), which carries the stack above.
 
-use crate::materials::{Material, material, propellant};
+use crate::materials::{Material, material};
 use sandbox_chem::{ChemError, STANDARD_GRAVITY, Tables};
 use sandbox_core::det_math;
 use sandbox_core::vehicle::{Body, BodyKind, EngineSpec, Vehicle, VehicleError};
@@ -76,6 +76,7 @@ pub enum AssembleError {
     Engine { part: usize, error: ChemError },
     UnknownMaterial { part: usize },
     UnknownPropellant { part: usize },
+    LabPropellant(String),
     Vehicle(VehicleError),
 }
 
@@ -97,6 +98,7 @@ impl core::fmt::Display for AssembleError {
                     "part {part}: the tank's propellant is not one the game knows"
                 )
             }
+            AssembleError::LabPropellant(why) => write!(f, "lab propellant {why}"),
             AssembleError::Vehicle(e) => e.fmt(f),
         }
     }
@@ -178,6 +180,7 @@ fn shell(m: &Material, radius: f64, t: f64) -> (f64, f64) {
 /// An engine outside the propellant tables, an unknown material or tank
 /// propellant, or a craft the vehicle model refuses (nothing to steer).
 pub fn assemble(craft: &CraftFile, tables: &Tables) -> Result<Assembly, AssembleError> {
+    let tables = &*crate::lab::tables_for(craft, tables).map_err(AssembleError::LabPropellant)?;
     let pi = core::f64::consts::PI;
     let (placed, bodies_of) = place(craft);
     let mut bodies = Vec::with_capacity(placed.len());
@@ -254,11 +257,12 @@ pub fn assemble(craft: &CraftFile, tables: &Tables) -> Result<Assembly, Assemble
                 fill,
                 propellant: pair,
             } => {
-                let prop = propellant(pair).ok_or(AssembleError::UnknownPropellant { part: i })?;
+                let bulk = crate::lab::bulk_density(craft, pair)
+                    .ok_or(AssembleError::UnknownPropellant { part: i })?;
                 let t = wall_m(*radius_m);
                 let wall_area = 2.0 * pi * radius_m * length_m + 2.0 * pi * radius_m * radius_m;
                 let dry = wall_area * t * m.density_kg_m3 * TANK_MASS_FACTOR;
-                let cap = pi * radius_m * radius_m * length_m * prop.bulk_density_kg_m3() * ULLAGE;
+                let cap = pi * radius_m * radius_m * length_m * bulk * ULLAGE;
                 let (axial, bend) = shell(m, *radius_m, t);
                 let axial = axial + TANK_PRESSURE_PA * pi * radius_m * radius_m;
                 let bend = bend + TANK_PRESSURE_PA * pi * radius_m * radius_m * radius_m * 0.5;

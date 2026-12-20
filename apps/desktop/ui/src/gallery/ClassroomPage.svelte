@@ -72,7 +72,7 @@
     lox_kerosene: 'Oxygen and kerosene',
     lox_methane: 'Oxygen and methane',
     lox_lh2: 'Oxygen and hydrogen',
-    n2o4_udmh: 'Hypergolic',
+    n2o4_hydrazine: 'Nitrogen tetroxide and hydrazine',
   };
 </script>
 

@@ -20,6 +20,7 @@ pub mod files;
 pub mod game;
 pub mod ipc;
 pub mod lab;
+pub mod propellants;
 pub mod thumbs;
 
 use std::sync::{Arc, Mutex};
@@ -29,8 +30,9 @@ use files::{Autosaver, Library};
 use game::Design;
 use ipc::{
     BuilderState, BurnAt, Controls, CraftInfo, CraftName, FrameInfo, Id, LabControl, LabExperiment,
-    LabOpen, LabSummary, Level, PartInfo, PlanInfo, Point, Screen, Scrub, SeriesArgs, SeriesData,
-    SetPanels, SetScreen, SetStack, StackRow, Toggle, View,
+    LabOpen, LabPropellantInfo, LabSummary, Level, PartInfo, PlanInfo, Point, PropellantAsk,
+    PropellantReport, PropellantSave, Screen, Scrub, SeriesArgs, SeriesData, SetPanels, SetScreen,
+    SetStack, Shelf as ShelfState, StackRow, SubstanceNew, Toggle, View,
 };
 use sandbox_chem::Tables;
 use sandbox_core::flight::{Flight, Status};
@@ -141,6 +143,8 @@ struct Shared {
     thumbs: thumbs::Thumbs,
     /// The chemistry experiment, once one is opened.
     lab: Option<lab::Lab>,
+    /// The lab's shelves and the propellants the player has kept.
+    workshop: propellants::Workshop,
 }
 
 type SharedState = Arc<Mutex<Shared>>;
@@ -287,7 +291,7 @@ fn set_design(s: &mut Shared, d: Design) -> BuilderState {
     s.scrubbed = None;
     s.selected = None;
     s.screen = Screen::Build;
-    game::builder_state(&s.design)
+    game::builder_state(&s.design, &s.workshop.propellants)
 }
 
 #[tauri::command]
@@ -308,7 +312,8 @@ fn load_craft(
 
 #[tauri::command]
 fn builder(state: tauri::State<'_, SharedState>) -> Result<BuilderState, String> {
-    Ok(game::builder_state(&lock(&state)?.design))
+    let s = lock(&state)?;
+    Ok(game::builder_state(&s.design, &s.workshop.propellants))
 }
 
 fn item(r: &StackRow) -> StackItem {
@@ -342,7 +347,8 @@ fn set_stack(state: tauri::State<'_, SharedState>, args: SetStack) -> Result<Bui
             it
         })
         .collect();
-    let d = Design::new(&args.name, items, &s.tables);
+    let chemistry = propellants::available(&s.workshop.propellants, &s.design.craft);
+    let d = Design::new(&args.name, items, &chemistry, &s.tables);
     Ok(set_design(&mut s, d))
 }
 
@@ -423,6 +429,45 @@ fn lab_control(
     let l = s.lab.as_mut().ok_or("open an experiment first")?;
     l.control(&args)?;
     Ok(l.summary())
+}
+
+#[tauri::command]
+fn shelf(state: tauri::State<'_, SharedState>) -> Result<ShelfState, String> {
+    Ok(lock(&state)?.workshop.shelf())
+}
+
+#[tauri::command]
+fn propellant_estimate(
+    state: tauri::State<'_, SharedState>,
+    args: PropellantAsk,
+) -> Result<PropellantReport, String> {
+    let s = lock(&state)?;
+    s.workshop.estimate(&args, &s.tables)
+}
+
+#[tauri::command]
+fn propellant_keep(
+    state: tauri::State<'_, SharedState>,
+    args: PropellantSave,
+) -> Result<Vec<LabPropellantInfo>, String> {
+    let mut s = lock(&state)?;
+    let tables = Arc::clone(&s.tables);
+    s.workshop.keep(&args, &tables)?;
+    Ok(s.workshop
+        .propellants
+        .iter()
+        .map(propellants::info)
+        .collect())
+}
+
+#[tauri::command]
+fn substance_add(
+    state: tauri::State<'_, SharedState>,
+    args: SubstanceNew,
+) -> Result<ShelfState, String> {
+    let mut s = lock(&state)?;
+    s.workshop.add_substance(&args)?;
+    Ok(s.workshop.shelf())
 }
 
 #[tauri::command]
@@ -1007,6 +1052,7 @@ pub fn run() {
         class: class_cmds::Class::default(),
         thumbs,
         lab: None,
+        workshop: propellants::Workshop::open(None),
     }));
     tauri::Builder::default()
         .manage(state.clone())
@@ -1029,6 +1075,10 @@ pub fn run() {
             lab_list,
             lab_open,
             lab_control,
+            shelf,
+            propellant_estimate,
+            propellant_keep,
+            substance_add,
             controls,
             set_pilot,
             set_warp,
@@ -1073,6 +1123,7 @@ pub fn run() {
                     let mut s = lock(&state)?;
                     s.class.settings = classroom::Settings::load(&lib);
                     s.class.restorable = classroom::load_snapshot(&lib);
+                    s.workshop = propellants::Workshop::open(lib.dir("lab").ok().as_deref());
                     s.library = Some(lib);
                 }
                 Err(e) => eprintln!("the craft folder is not available: {e}"),

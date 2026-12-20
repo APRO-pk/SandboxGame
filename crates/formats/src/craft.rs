@@ -38,6 +38,45 @@ pub struct CraftFile {
     pub parts: Vec<Part>,
     /// Part indices per stage, in firing order.
     pub stages: Vec<Vec<u32>>,
+    /// Propellants made in the lab that this craft's engines and tanks use,
+    /// with everything needed to rebuild their tables, so the craft (and any
+    /// replay of it) flies the same on every machine.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub chemistry: Vec<LabPropellant>,
+}
+
+/// Prefix every lab propellant id starts with, so it can never take the
+/// place of a built-in pair.
+pub const LAB_PREFIX: &str = "lab_";
+/// Most lab propellants one craft carries.
+pub const MAX_LAB_PROPELLANTS: usize = 4;
+
+/// A fuel and an oxidiser from the lab, as a craft carries them.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct LabPropellant {
+    /// Starts with `lab_`; engines and tanks name it as their propellant.
+    pub id: String,
+    pub name: String,
+    pub fuel: LabSubstance,
+    pub oxidiser: LabSubstance,
+    /// Oxidiser mass over fuel mass the tanks are filled at.
+    pub mixture_ratio: f64,
+}
+
+/// One substance as the substance editor stores it.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct LabSubstance {
+    pub id: String,
+    pub name: String,
+    pub formula: String,
+    /// `s`, `l` or `g`.
+    pub state: String,
+    /// Standard enthalpy of formation, kJ/mol.
+    pub dhf_kj_mol: f64,
+    /// As stored in the tank, kg/m^3.
+    pub density_kg_m3: f64,
+    /// Where the numbers come from: a reference, "approximate" or "student".
+    pub source: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -153,6 +192,7 @@ pub enum CraftError {
     BadSymmetry { part: usize },
     StageNamesMissingPart { stage: usize, part: u32 },
     PartInTwoStages { part: u32 },
+    BadLabPropellant { id: String },
 }
 
 impl core::fmt::Display for CraftError {
@@ -190,6 +230,11 @@ impl core::fmt::Display for CraftError {
                 write!(f, "stage {stage} names part {part}, which does not exist")
             }
             CraftError::PartInTwoStages { part } => write!(f, "part {part} is in two stages"),
+            CraftError::BadLabPropellant { id } => write!(
+                f,
+                "lab propellant {id:?} needs an id starting with {LAB_PREFIX:?}, \
+                 a positive mixture ratio and density, and no twin"
+            ),
         }
     }
 }
@@ -252,6 +297,28 @@ impl CraftFile {
                 return Err(CraftError::BadFill { part: i });
             }
         }
+        if self.chemistry.len() > MAX_LAB_PROPELLANTS {
+            return Err(CraftError::BadLabPropellant {
+                id: self.chemistry[MAX_LAB_PROPELLANTS].id.clone(),
+            });
+        }
+        for (i, c) in self.chemistry.iter().enumerate() {
+            let good = |x: f64| x.is_finite() && x > 0.0;
+            let substance = |s: &LabSubstance| {
+                good(s.density_kg_m3)
+                    && s.dhf_kj_mol.is_finite()
+                    && ["s", "l", "g"].contains(&s.state.as_str())
+            };
+            if !c.id.starts_with(LAB_PREFIX)
+                || c.id.len() > 64
+                || !good(c.mixture_ratio)
+                || !substance(&c.fuel)
+                || !substance(&c.oxidiser)
+                || self.chemistry[..i].iter().any(|o| o.id == c.id)
+            {
+                return Err(CraftError::BadLabPropellant { id: c.id.clone() });
+            }
+        }
         let mut seen = vec![false; self.parts.len()];
         for (s, stage) in self.stages.iter().enumerate() {
             for &part in stage {
@@ -284,6 +351,14 @@ impl CraftFile {
                 .unwrap_or_default()
                 .as_bytes(),
         );
+        // Crafts without lab chemistry keep the hash they always had.
+        if !self.chemistry.is_empty() {
+            h.bytes(
+                serde_json::to_string(&self.chemistry)
+                    .unwrap_or_default()
+                    .as_bytes(),
+            );
+        }
         h.finish()
     }
 }

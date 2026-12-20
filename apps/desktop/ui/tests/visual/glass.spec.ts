@@ -223,3 +223,14 @@ test('the lab panels read clearly beside the bench', async ({ page }) => {
   await page.getByRole('button', { name: 'Change' }).click();
   await expect(page.getByRole('button', { name: 'Splitting water' })).toBeVisible();
 });
+
+// The propellant workshop: the estimate beside the full tables for kerosene
+// and oxygen, the exhaust, and the substance editor's form.
+test('the propellant workshop compares the estimate with the tables', async ({ page }) => {
+  await page.goto('/gallery.html?view=workshop');
+  await expect(page.getByText('Test stand: Kerosene (RP-1) and Liquid oxygen')).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Full tables' })).toBeVisible();
+  await expect(page).toHaveScreenshot('workshop.png', TEXT_HEAVY);
+  await page.getByRole('button', { name: 'Add a substance' }).click();
+  await expect(page.getByLabel('Formula')).toBeVisible();
+});

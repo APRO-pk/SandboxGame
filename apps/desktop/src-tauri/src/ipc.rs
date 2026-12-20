@@ -148,6 +148,8 @@ pub struct StackRow {
     pub fins: u8,
     #[serde(default)]
     pub is_tank: bool,
+    #[serde(default)]
+    pub is_engine: bool,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -184,7 +186,9 @@ pub struct BuilderState {
     pub kit: Vec<KitEntry>,
     pub templates: Vec<TemplateEntry>,
     pub materials: Vec<String>,
+    /// Built-in pairs, then the lab's propellants.
     pub propellants: Vec<String>,
+    pub lab_propellants: Vec<LabPropellantInfo>,
     pub stack: Vec<StackRow>,
     pub stats: Option<CraftStats>,
     /// Why the stack does not make a craft.
@@ -359,6 +363,118 @@ pub struct LabSummary {
     pub reactions: Vec<LabReaction>,
     /// The working for each reaction: moles, heat and gas.
     pub working: Vec<String>,
+}
+
+/// One substance on a lab shelf.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct ShelfSubstance {
+    pub id: String,
+    pub name: String,
+    pub formula: String,
+    /// `s`, `l` or `g`.
+    pub state: String,
+    pub dhf_kj_mol: f64,
+    pub density_kg_m3: f64,
+    pub molar_mass: f64,
+    /// From a reference table, not approximate or the player's.
+    pub measured: bool,
+    /// Added by the player in the substance editor.
+    pub own: bool,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct Shelf {
+    pub fuels: Vec<ShelfSubstance>,
+    pub oxidisers: Vec<ShelfSubstance>,
+}
+
+/// A fuel and oxidiser for the test stand; no mixture ratio starts at a
+/// usual one.
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct PropellantAsk {
+    pub fuel: String,
+    pub oxidiser: String,
+    #[serde(default)]
+    #[cfg_attr(test, ts(optional))]
+    pub mixture_ratio: Option<f64>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct ExhaustShare {
+    pub formula: String,
+    /// Fraction of the exhaust's moles.
+    pub share: f64,
+}
+
+/// What the full tables say for the same mix, where the game has them.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct StandCompare {
+    pub pair: String,
+    pub name: String,
+    pub flame_k: f64,
+    pub isp_vacuum_s: f64,
+    pub isp_sea_level_s: f64,
+}
+
+/// The test stand's estimate for a mix.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct PropellantReport {
+    pub fuel: String,
+    pub oxidiser: String,
+    pub stoichiometric_ratio: f64,
+    pub mixture_ratio: f64,
+    pub min_ratio: f64,
+    pub max_ratio: f64,
+    pub flame_k: f64,
+    /// Mean molar mass of the exhaust, g/mol.
+    pub molar_mass: f64,
+    pub isp_vacuum_s: f64,
+    pub isp_sea_level_s: f64,
+    pub exhaust: Vec<ExhaustShare>,
+    pub working: Vec<String>,
+    pub stand: Option<StandCompare>,
+    /// Both substances' numbers come from reference tables.
+    pub measured: bool,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct PropellantSave {
+    pub fuel: String,
+    pub oxidiser: String,
+    pub mixture_ratio: f64,
+    pub name: String,
+}
+
+/// A substance the player adds in the substance editor.
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct SubstanceNew {
+    pub name: String,
+    pub formula: String,
+    /// `s`, `l` or `g`.
+    pub state: String,
+    pub dhf_kj_mol: f64,
+    pub density_kg_m3: f64,
+    /// `fuel` or `oxidiser`.
+    pub role: String,
+}
+
+/// A propellant kept from the lab, as the builder lists it.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct LabPropellantInfo {
+    pub id: String,
+    pub name: String,
+    pub fuel: String,
+    pub oxidiser: String,
+    pub mixture_ratio: f64,
 }
 
 /// The selected part, for the inspector.
@@ -731,7 +847,7 @@ pub struct ReplayInfo {
 /// Every command, its argument (sent as `{ args }`) and its result. The
 /// handler list in `lib.rs` must match; a test checks the names.
 #[cfg_attr(not(test), allow(dead_code))]
-pub const COMMANDS: [(&str, &str, &str); 48] = [
+pub const COMMANDS: [(&str, &str, &str); 52] = [
     ("sim_step_seconds", "null", "number"),
     ("set_panels", "SetPanels", "null"),
     ("set_blur", "Toggle", "null"),
@@ -750,6 +866,10 @@ pub const COMMANDS: [(&str, &str, &str); 48] = [
     ("lab_list", "null", "LabExperiment[]"),
     ("lab_open", "LabOpen", "LabSummary"),
     ("lab_control", "LabControl", "LabSummary"),
+    ("shelf", "null", "Shelf"),
+    ("propellant_estimate", "PropellantAsk", "PropellantReport"),
+    ("propellant_keep", "PropellantSave", "LabPropellantInfo[]"),
+    ("substance_add", "SubstanceNew", "Shelf"),
     ("controls", "Controls", "null"),
     ("set_pilot", "Id", "null"),
     ("set_warp", "Level", "number"),
@@ -859,6 +979,15 @@ mod tests {
             LabReading::decl(),
             LabReaction::decl(),
             LabSummary::decl(),
+            ShelfSubstance::decl(),
+            Shelf::decl(),
+            PropellantAsk::decl(),
+            ExhaustShare::decl(),
+            StandCompare::decl(),
+            PropellantReport::decl(),
+            PropellantSave::decl(),
+            SubstanceNew::decl(),
+            LabPropellantInfo::decl(),
         ];
         let mut out = String::from(
             "// Generated from apps/desktop/src-tauri/src/ipc.rs. Do not edit:\n\

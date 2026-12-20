@@ -46,6 +46,7 @@
   import Teacher from './class/Teacher.svelte';
   import Settings from './class/Settings.svelte';
   import LabPanel from './lab/LabPanel.svelte';
+  import PropellantPanel from './lab/PropellantPanel.svelte';
   import { captionsBetween, type Moment } from './class/captions';
   import {
     call,
@@ -78,7 +79,8 @@
   ];
   const graphLabel = (id: string) => t(`graph.${id}` as Parameters<typeof t>[0]);
   const graphUnit = (u: string) => (u === 'limit' ? t('unit.limit') : u);
-  const propName = (id: string) => tid('prop', id);
+  /** A built-in pair's name, or a lab propellant's own name. */
+  const propName = (id: string) => build?.lab_propellants.find((p) => p.id === id)?.name ?? tid('prop', id);
 
   let started = $state(false);
   let mode = $state<Mode>((localStorage.getItem('mode') as Mode) ?? 'discovery');
@@ -121,6 +123,12 @@
   const flying = $derived(screen === 'flight' || screen === 'map');
   const inLab = $derived(screen === 'lab');
   let labOpened = $state<LabSummary | null>(null);
+  // The lab's two benches: the experiments, and the propellant workshop.
+  let labMode = $state<'bench' | 'propellants'>((localStorage.getItem('labMode') as 'bench' | 'propellants') ?? 'bench');
+  function setLabMode(m: 'bench' | 'propellants') {
+    labMode = m;
+    localStorage.setItem('labMode', m);
+  }
   const phase = $derived(summary?.phase ?? 'ready');
   const ended = $derived(['landed', 'crashed', 'broke_up', 'failed'].includes(phase));
   const apsides = $derived(summary?.apsides_km ?? null);
@@ -160,7 +168,7 @@
   function addPart(id: string) {
     const r = rows();
     const at = rowIndex === null ? r.length : rowIndex + 1;
-    r.splice(at, 0, { id, name: '', material: 'aluminium', propellant: null, fill: 1, fins: 0, is_tank: false });
+    r.splice(at, 0, { id, name: '', material: 'aluminium', propellant: null, fill: 1, fins: 0, is_tank: false, is_engine: false });
     void setStack(r, at);
   }
 
@@ -675,14 +683,16 @@
             onprev={mat > 0 ? () => editRow(rowI, { material: MATERIALS[mat - 1].id }) : undefined}
             onnext={mat + 1 < MATERIALS.length ? () => editRow(rowI, { material: MATERIALS[mat + 1].id }) : undefined}
           />
-          {#if row.is_tank}
+          {#if row.is_tank || row.is_engine}
             <label class="field">
-              <span>{t('build.propellant')}</span>
+              <span>{row.is_engine ? t('build.burns') : t('build.propellant')}</span>
               <select value={row.propellant ?? ''} onchange={(e) => editRow(rowI, { propellant: (e.target as HTMLSelectElement).value || null })}>
                 <option value="">{t('build.as_built')}</option>
                 {#each build.propellants as p (p)}<option value={p}>{propName(p)}</option>{/each}
               </select>
             </label>
+          {/if}
+          {#if row.is_tank}
             <label class="field">
               <span>{t('build.fill', { n: Math.round(row.fill * 100) })}</span>
               <input type="range" min="0" max="1" step="0.05" value={row.fill} onchange={(e) => editRow(rowI, { fill: Number((e.target as HTMLInputElement).value) })} />
@@ -967,7 +977,19 @@
   {/if}
 
   {#if inLab}
-    <div class="lab"><LabPanel initial={labOpened} onerror={(m) => (message = m)} /></div>
+    <div class="lab">
+      <div class="lab-modes">
+        <Toolbar label={t('lab.modes')}>
+          <Button pressed={labMode === 'bench'} onclick={() => setLabMode('bench')}>{t('lab.mode_bench')}</Button>
+          <Button pressed={labMode === 'propellants'} onclick={() => setLabMode('propellants')}>{t('lab.mode_propellants')}</Button>
+        </Toolbar>
+      </div>
+      {#if labMode === 'bench'}
+        <LabPanel initial={labOpened} onerror={(m) => (message = m)} />
+      {:else}
+        <PropellantPanel onerror={(m) => (message = m)} onkept={() => void refreshBuilder()} />
+      {/if}
+    </div>
   {/if}
 
   {#if captions.length}
@@ -1143,6 +1165,11 @@
     inset-block-start: 96px;
     inset-inline-start: 16px;
     inline-size: 348px;
+  }
+  .lab-modes {
+    block-size: 36px;
+    margin-block-end: 12px;
+    pointer-events: auto;
   }
   .words {
     position: absolute;

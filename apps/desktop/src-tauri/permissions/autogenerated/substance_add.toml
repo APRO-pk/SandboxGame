@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-substance-add"
+description = "Enables the substance_add command without any pre-configured scope."
+commands.allow = ["substance_add"]
+
+[[permission]]
+identifier = "deny-substance-add"
+description = "Denies the substance_add command without any pre-configured scope."
+commands.deny = ["substance_add"]

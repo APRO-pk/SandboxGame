@@ -12,7 +12,7 @@ use sandbox_sim::{Pilot, Session};
 fn main() {
     let tables = Tables::builtin().expect("tables");
     let d = Design::template("kerosene_orbiter", &tables).expect("template");
-    let builder = game::builder_state(&d);
+    let builder = game::builder_state(&d, &[]);
     let vehicle = d.assembly.as_ref().expect("assembles").vehicle.clone();
 
     let mut s = Session::new(vehicle.clone(), 1);

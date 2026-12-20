@@ -10,7 +10,7 @@ use sandbox_chem::Tables;
 use sandbox_core::atmosphere::air;
 use sandbox_core::flight::{Flight, LoadKind, Status};
 use sandbox_core::vehicle::BodyKind;
-use sandbox_formats::craft::{CraftFile, PartKind as CraftKind};
+use sandbox_formats::craft::{CraftFile, LabPropellant, PartKind as CraftKind};
 use sandbox_orbits::Orbit;
 use sandbox_parts::kit::{self, StackItem};
 use sandbox_parts::materials::{MATERIALS, STRUCTURAL};
@@ -42,8 +42,13 @@ impl Design {
     /// Builds a design from a stack. A stack that does not make a craft
     /// keeps `craft` as given and reports why in `assembly`.
     #[must_use]
-    pub fn new(name: &str, stack: Vec<StackItem>, tables: &Tables) -> Self {
-        match kit::stack_craft(name, &stack) {
+    pub fn new(
+        name: &str,
+        stack: Vec<StackItem>,
+        chemistry: &[LabPropellant],
+        tables: &Tables,
+    ) -> Self {
+        match kit::stack_craft_with(name, &stack, chemistry) {
             Ok(craft) => Self::from_craft(craft, stack, tables),
             Err(e) => Design {
                 name: name.into(),
@@ -89,6 +94,7 @@ fn empty_craft(name: &str) -> CraftFile {
         game_version: env!("CARGO_PKG_VERSION").into(),
         parts: Vec::new(),
         stages: Vec::new(),
+        chemistry: Vec::new(),
     }
 }
 
@@ -117,7 +123,10 @@ pub fn stack_of(craft: &CraftFile) -> Option<Vec<StackItem>> {
             index_of.push(None);
             continue;
         }
-        let k = kitparts.iter().find(|k| same_kind(&k.kind, &p.kind))?;
+        let k = kitparts
+            .iter()
+            .find(|k| same_kind(&k.kind, &p.kind, false))
+            .or_else(|| kitparts.iter().find(|k| same_kind(&k.kind, &p.kind, true)))?;
         let mut item = StackItem::of(k.id).ok()?;
         item.material.clone_from(&p.material);
         match &p.kind {
@@ -131,11 +140,23 @@ pub fn stack_of(craft: &CraftFile) -> Option<Vec<StackItem>> {
                     item.propellant = Some(propellant.clone());
                 }
             }
-            CraftKind::Engine { area_ratio, .. } => {
-                if let CraftKind::Engine { area_ratio: ka, .. } = &k.kind
-                    && (ka - area_ratio).abs() > 1e-12
+            CraftKind::Engine {
+                area_ratio,
+                propellant,
+                ..
+            } => {
+                if let CraftKind::Engine {
+                    area_ratio: ka,
+                    propellant: kp,
+                    ..
+                } = &k.kind
                 {
-                    item.area_ratio = Some(*area_ratio);
+                    if (ka - area_ratio).abs() > 1e-12 {
+                        item.area_ratio = Some(*area_ratio);
+                    }
+                    if kp != propellant {
+                        item.propellant = Some(propellant.clone());
+                    }
                 }
             }
             _ => {}
@@ -147,8 +168,9 @@ pub fn stack_of(craft: &CraftFile) -> Option<Vec<StackItem>> {
 }
 
 /// Whether a craft part is this kit part, apart from what the builder can
-/// change (material, fill, propellant, nozzle).
-fn same_kind(kit: &CraftKind, part: &CraftKind) -> bool {
+/// change (material, fill, propellant, nozzle). With `any_propellant`, an
+/// engine matches whatever it burns.
+fn same_kind(kit: &CraftKind, part: &CraftKind, any_propellant: bool) -> bool {
     match (kit, part) {
         (
             CraftKind::Engine {
@@ -163,7 +185,7 @@ fn same_kind(kit: &CraftKind, part: &CraftKind) -> bool {
                 chamber_pressure_pa: pb,
                 ..
             },
-        ) => a == b && ta == tb && pa == pb,
+        ) => (any_propellant || a == b) && ta == tb && pa == pb,
         (
             CraftKind::Tank {
                 radius_m: ra,
@@ -230,6 +252,9 @@ fn row(item: &StackItem) -> StackRow {
         is_tank: k
             .as_ref()
             .is_some_and(|k| matches!(k.kind, CraftKind::Tank { .. })),
+        is_engine: k
+            .as_ref()
+            .is_some_and(|k| matches!(k.kind, CraftKind::Engine { .. })),
     }
 }
 
@@ -265,7 +290,8 @@ pub fn stats(d: &Design) -> Option<CraftStats> {
 
 /// Everything the builder panel shows.
 #[must_use]
-pub fn builder_state(d: &Design) -> BuilderState {
+pub fn builder_state(d: &Design, chemistry: &[LabPropellant]) -> BuilderState {
+    let lab = crate::propellants::available(chemistry, &d.craft);
     BuilderState {
         name: d.name.clone(),
         kit: kit::starter_kit()
@@ -290,7 +316,9 @@ pub fn builder_state(d: &Design) -> BuilderState {
         propellants: sandbox_parts::materials::PROPELLANTS
             .iter()
             .map(|p| p.pair.to_string())
+            .chain(lab.iter().map(|p| p.id.clone()))
             .collect(),
+        lab_propellants: lab.iter().map(crate::propellants::info).collect(),
         stack: d.stack.iter().map(row).collect(),
         stats: stats(d),
         error: d.assembly.as_ref().err().cloned(),
@@ -639,7 +667,7 @@ mod tests {
             assert!(s.mass_kg > 1_000.0, "{id}");
             assert!(s.delta_v_m_s > 1_000.0, "{id}");
             assert_eq!(d.parts.len(), s.parts as usize);
-            let b = builder_state(&d);
+            let b = builder_state(&d, &[]);
             assert_eq!(b.kit.len(), 11, "the kit without fins");
             assert!(b.error.is_none());
         }
@@ -656,14 +684,58 @@ mod tests {
         }
     }
 
+    /// A craft burning a lab propellant reopens in the builder with the same
+    /// rows, and the builder lists the propellant it carries.
+    #[test]
+    fn a_lab_propellant_craft_reopens_in_the_builder() {
+        let t = tables();
+        let w = crate::propellants::Workshop::open(None);
+        let shelf_fuel = w.db.get("ethanol").expect("ethanol");
+        let shelf_ox = w.db.get("liquid_oxygen").expect("lox");
+        let lab = |s: &sandbox_chem::substances::Substance| sandbox_formats::craft::LabSubstance {
+            id: s.record.id.clone(),
+            name: s.record.name.clone(),
+            formula: s.record.formula.clone(),
+            state: s.record.state.symbol().into(),
+            dhf_kj_mol: s.record.dhf_kj_mol,
+            density_kg_m3: s.density(),
+            source: s.record.source.clone(),
+        };
+        let p = LabPropellant {
+            id: "lab_v2".into(),
+            name: "V-2 mix".into(),
+            fuel: lab(shelf_fuel),
+            oxidiser: lab(shelf_ox),
+            mixture_ratio: 1.5,
+        };
+        let mut stack = kit::template_stack("kerosene_orbiter").expect("template");
+        for it in &mut stack {
+            let k = kit::kit_part(&it.id).expect("kit part");
+            if matches!(k.kind, CraftKind::Tank { .. } | CraftKind::Engine { .. }) {
+                it.propellant = Some("lab_v2".into());
+            }
+        }
+        let d = Design::new("v2", stack.clone(), std::slice::from_ref(&p), &t);
+        assert!(d.assembly.is_ok(), "{:?}", d.assembly.as_ref().err());
+        let back = stack_of(&d.craft).expect("an editable stack");
+        let burns = |s: &[StackItem]| s.iter().map(|i| i.propellant.clone()).collect::<Vec<_>>();
+        assert_eq!(burns(&back), burns(&stack));
+        assert!(burns(&back).iter().filter(|b| b.is_some()).count() >= 4);
+        // A friend opening the craft gets the propellant with it.
+        let b = builder_state(&d, &[]);
+        assert!(b.propellants.iter().any(|x| x == "lab_v2"));
+        assert_eq!(b.lab_propellants[0].name, "V-2 mix");
+    }
+
     #[test]
     fn a_bad_stack_explains_itself() {
         let d = Design::new(
             "x",
             vec![StackItem::of("tank_short").expect("tank")],
+            &[],
             &tables(),
         );
-        assert!(builder_state(&d).error.is_some());
+        assert!(builder_state(&d, &[]).error.is_some());
         assert!(stats(&d).is_none());
     }
 

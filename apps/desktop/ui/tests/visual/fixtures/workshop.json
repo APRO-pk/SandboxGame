@@ -1,0 +1,327 @@
+{
+  "report": {
+    "exhaust": [
+      {
+        "formula": "CO",
+        "share": 0.3535936421558265
+      },
+      {
+        "formula": "CO2",
+        "share": 0.157044655716514
+      },
+      {
+        "formula": "H2O",
+        "share": 0.4893617021276596
+      }
+    ],
+    "flame_k": 4556.6039609010495,
+    "fuel": "Kerosene (RP-1)",
+    "isp_sea_level_s": 306.779676480856,
+    "isp_vacuum_s": 354.4025726440179,
+    "max_ratio": 3.7340179660044472,
+    "measured": false,
+    "min_ratio": 1.357824714910708,
+    "mixture_ratio": 2.6,
+    "molar_mass": 25.631387234042556,
+    "oxidiser": "Liquid oxygen",
+    "stand": {
+      "flame_k": 3672.3110754168015,
+      "isp_sea_level_s": 298.9460549700357,
+      "isp_vacuum_s": 347.29138218599707,
+      "name": "Liquid oxygen and kerosene",
+      "pair": "lox_kerosene"
+    },
+    "stoichiometric_ratio": 3.39456178727677,
+    "working": [
+      "Reactants: -796.7 kJ per kg (from ΔHf)",
+      "Products per kg: 13.8 mol CO, 6.13 mol CO2, 19.1 mol H2O",
+      "Flame temperature, no heat lost: 4557 K",
+      "Exhaust: 25.63 g per mol of gas, γ = 1.192",
+      "c* = √(RT/M) ÷ Γ(γ) = 1879 m/s",
+      "Nozzle area ratio 25.0: exit Mach 3.88, exit pressure 0.00391 of chamber",
+      "Isp in vacuum = 354.4 s; at sea level, best nozzle = 306.8 s",
+      "Above about 3,300 K real exhaust splits apart and takes back heat; this estimate leaves that out, so it reads high."
+    ]
+  },
+  "shelf": {
+    "fuels": [
+      {
+        "density_kg_m3": 0.08132452382042747,
+        "dhf_kj_mol": 0.0,
+        "formula": "H2",
+        "id": "hydrogen",
+        "measured": true,
+        "molar_mass": 2.016,
+        "name": "Hydrogen",
+        "own": false,
+        "state": "g"
+      },
+      {
+        "density_kg_m3": 2700.0,
+        "dhf_kj_mol": 0.0,
+        "formula": "Al",
+        "id": "aluminium",
+        "measured": true,
+        "molar_mass": 26.982,
+        "name": "Aluminium",
+        "own": false,
+        "state": "s"
+      },
+      {
+        "density_kg_m3": 0.6471673291920228,
+        "dhf_kj_mol": -74.87,
+        "formula": "CH4",
+        "id": "methane",
+        "measured": true,
+        "molar_mass": 16.043,
+        "name": "Methane",
+        "own": false,
+        "state": "g"
+      },
+      {
+        "density_kg_m3": 1.7788529399352135,
+        "dhf_kj_mol": -103.8,
+        "formula": "C3H8",
+        "id": "propane",
+        "measured": true,
+        "molar_mass": 44.097,
+        "name": "Propane",
+        "own": false,
+        "state": "g"
+      },
+      {
+        "density_kg_m3": 2.3446957453068085,
+        "dhf_kj_mol": -125.6,
+        "formula": "C4H10",
+        "id": "butane",
+        "measured": true,
+        "molar_mass": 58.123999999999995,
+        "name": "Butane",
+        "own": false,
+        "state": "g"
+      },
+      {
+        "density_kg_m3": 703.0,
+        "dhf_kj_mol": -250.1,
+        "formula": "C8H18",
+        "id": "octane",
+        "measured": true,
+        "molar_mass": 114.232,
+        "name": "Octane",
+        "own": false,
+        "state": "l"
+      },
+      {
+        "density_kg_m3": 1.050361086922763,
+        "dhf_kj_mol": 227.4,
+        "formula": "C2H2",
+        "id": "ethyne",
+        "measured": true,
+        "molar_mass": 26.037999999999997,
+        "name": "Ethyne (acetylene)",
+        "own": false,
+        "state": "g"
+      },
+      {
+        "density_kg_m3": 810.0,
+        "dhf_kj_mol": -303.4,
+        "formula": "C12H23",
+        "id": "kerosene",
+        "measured": false,
+        "molar_mass": 167.316,
+        "name": "Kerosene (RP-1)",
+        "own": false,
+        "state": "l"
+      },
+      {
+        "density_kg_m3": 900.0,
+        "dhf_kj_mol": -722.0,
+        "formula": "C25H52",
+        "id": "paraffin_wax",
+        "measured": false,
+        "molar_mass": 352.691,
+        "name": "Paraffin wax",
+        "own": false,
+        "state": "s"
+      },
+      {
+        "density_kg_m3": 792.0,
+        "dhf_kj_mol": -238.6,
+        "formula": "CH3OH",
+        "id": "methanol",
+        "measured": true,
+        "molar_mass": 32.042,
+        "name": "Methanol",
+        "own": false,
+        "state": "l"
+      },
+      {
+        "density_kg_m3": 789.0,
+        "dhf_kj_mol": -277.6,
+        "formula": "C2H5OH",
+        "id": "ethanol",
+        "measured": true,
+        "molar_mass": 46.069,
+        "name": "Ethanol",
+        "own": false,
+        "state": "l"
+      },
+      {
+        "density_kg_m3": 1590.0,
+        "dhf_kj_mol": -2226.1,
+        "formula": "C12H22O11",
+        "id": "sucrose",
+        "measured": true,
+        "molar_mass": 342.297,
+        "name": "Sucrose (sugar)",
+        "own": false,
+        "state": "s"
+      },
+      {
+        "density_kg_m3": 70.8,
+        "dhf_kj_mol": -9.012,
+        "formula": "H2",
+        "id": "liquid_hydrogen",
+        "measured": true,
+        "molar_mass": 2.016,
+        "name": "Liquid hydrogen",
+        "own": false,
+        "state": "l"
+      },
+      {
+        "density_kg_m3": 422.6,
+        "dhf_kj_mol": -89.233,
+        "formula": "CH4",
+        "id": "liquid_methane",
+        "measured": true,
+        "molar_mass": 16.043,
+        "name": "Liquid methane",
+        "own": false,
+        "state": "l"
+      },
+      {
+        "density_kg_m3": 1004.0,
+        "dhf_kj_mol": 50.63,
+        "formula": "N2H4",
+        "id": "hydrazine",
+        "measured": true,
+        "molar_mass": 32.046,
+        "name": "Hydrazine",
+        "own": false,
+        "state": "l"
+      },
+      {
+        "density_kg_m3": 875.0,
+        "dhf_kj_mol": 54.84,
+        "formula": "CH3NHNH2",
+        "id": "mmh",
+        "measured": true,
+        "molar_mass": 46.07299999999999,
+        "name": "Monomethylhydrazine",
+        "own": false,
+        "state": "l"
+      },
+      {
+        "density_kg_m3": 791.0,
+        "dhf_kj_mol": 48.3,
+        "formula": "(CH3)2NNH2",
+        "id": "udmh",
+        "measured": true,
+        "molar_mass": 60.099999999999994,
+        "name": "Unsymmetrical dimethylhydrazine",
+        "own": false,
+        "state": "l"
+      }
+    ],
+    "oxidisers": [
+      {
+        "density_kg_m3": 1.2907847783760111,
+        "dhf_kj_mol": 0.0,
+        "formula": "O2",
+        "id": "oxygen",
+        "measured": true,
+        "molar_mass": 31.998,
+        "name": "Oxygen",
+        "own": false,
+        "state": "g"
+      },
+      {
+        "density_kg_m3": 1450.0,
+        "dhf_kj_mol": -187.8,
+        "formula": "H2O2",
+        "id": "hydrogen_peroxide",
+        "measured": true,
+        "molar_mass": 34.014,
+        "name": "Hydrogen peroxide",
+        "own": false,
+        "state": "l"
+      },
+      {
+        "density_kg_m3": 1440.0,
+        "dhf_kj_mol": -19.56,
+        "formula": "N2O4",
+        "id": "nto_liquid",
+        "measured": true,
+        "molar_mass": 92.01,
+        "name": "Dinitrogen tetroxide (liquid)",
+        "own": false,
+        "state": "l"
+      },
+      {
+        "density_kg_m3": 1.7754644181093624,
+        "dhf_kj_mol": 81.6,
+        "formula": "N2O",
+        "id": "nitrous_oxide",
+        "measured": true,
+        "molar_mass": 44.013,
+        "name": "Dinitrogen monoxide",
+        "own": false,
+        "state": "g"
+      },
+      {
+        "density_kg_m3": 1510.0,
+        "dhf_kj_mol": -174.1,
+        "formula": "HNO3",
+        "id": "nitric_acid",
+        "measured": true,
+        "molar_mass": 63.012,
+        "name": "Nitric acid",
+        "own": false,
+        "state": "l"
+      },
+      {
+        "density_kg_m3": 2110.0,
+        "dhf_kj_mol": -494.6,
+        "formula": "KNO3",
+        "id": "potassium_nitrate",
+        "measured": true,
+        "molar_mass": 101.102,
+        "name": "Potassium nitrate",
+        "own": false,
+        "state": "s"
+      },
+      {
+        "density_kg_m3": 1950.0,
+        "dhf_kj_mol": -295.3,
+        "formula": "NH4ClO4",
+        "id": "ammonium_perchlorate",
+        "measured": true,
+        "molar_mass": 117.485,
+        "name": "Ammonium perchlorate",
+        "own": false,
+        "state": "s"
+      },
+      {
+        "density_kg_m3": 1141.0,
+        "dhf_kj_mol": -12.979,
+        "formula": "O2",
+        "id": "liquid_oxygen",
+        "measured": true,
+        "molar_mass": 31.998,
+        "name": "Liquid oxygen",
+        "own": false,
+        "state": "l"
+      }
+    ]
+  }
+}

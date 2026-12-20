@@ -2,7 +2,7 @@
 //! rockets built from them. Names are generic on purpose: no real engine or
 //! company is named.
 
-use sandbox_formats::craft::{CraftFile, FORMAT, Part, PartKind, SCHEMA};
+use sandbox_formats::craft::{CraftFile, FORMAT, LabPropellant, Part, PartKind, SCHEMA};
 
 /// Diameter of every starter-kit part: 2.5 m.
 pub const KIT_RADIUS_M: f64 = 1.25;
@@ -335,6 +335,7 @@ impl Stack {
             game_version: env!("CARGO_PKG_VERSION").into(),
             parts: self.parts,
             stages,
+            chemistry: Vec::new(),
         }
     }
 }
@@ -423,7 +424,8 @@ pub struct StackItem {
     /// A starter-kit part id. Fins are not rows: they belong to a tank.
     pub id: String,
     pub material: String,
-    /// A tank's propellant pair; `None` keeps the kit's.
+    /// The propellant a tank holds or an engine burns: a built-in pair or a
+    /// lab propellant (`lab_...`); `None` keeps the kit's.
     pub propellant: Option<String>,
     /// A tank's fill at launch, 0 to 1.
     pub fill: f64,
@@ -467,6 +469,44 @@ pub const MAX_FINS: u8 = 8;
 /// An unknown part or material, fins on something other than a tank, or a
 /// stack that is empty or has no engine at the bottom stage.
 pub fn stack_craft(name: &str, items: &[StackItem]) -> Result<CraftFile, String> {
+    stack_craft_with(name, items, &[])
+}
+
+/// [`stack_craft`] with the lab propellants the player has made. The craft
+/// carries the ones its rows use, so it flies without the lab.
+///
+/// # Errors
+/// As [`stack_craft`], and a row naming a propellant that is neither built
+/// in nor one of `chemistry`.
+pub fn stack_craft_with(
+    name: &str,
+    items: &[StackItem],
+    chemistry: &[LabPropellant],
+) -> Result<CraftFile, String> {
+    // The mixture an engine burns a propellant at: the ratio its tanks are
+    // filled at.
+    let mixture = |pair: &str| {
+        crate::materials::propellant(pair)
+            .map(|p| p.mixture_ratio)
+            .or_else(|| {
+                chemistry
+                    .iter()
+                    .find(|c| c.id == pair)
+                    .map(|c| c.mixture_ratio)
+            })
+            .ok_or_else(|| format!("there is no propellant {pair}"))
+    };
+    let mut used: Vec<LabPropellant> = Vec::new();
+    for item in items {
+        if let Some(p) = &item.propellant {
+            mixture(p)?;
+            if let Some(c) = chemistry.iter().find(|c| &c.id == p)
+                && !used.iter().any(|u| u.id == c.id)
+            {
+                used.push(c.clone());
+            }
+        }
+    }
     if items.is_empty() {
         return Err("the stack is empty".into());
     }
@@ -493,9 +533,20 @@ pub fn stack_craft(name: &str, items: &[StackItem]) -> Result<CraftFile, String>
                 }
                 *fill = item.fill;
             }
-            PartKind::Engine { area_ratio, .. } => {
+            PartKind::Engine {
+                area_ratio,
+                propellant,
+                mixture_ratio,
+                ..
+            } => {
                 if let Some(e) = item.area_ratio {
                     *area_ratio = e;
+                }
+                if let Some(p) = &item.propellant
+                    && let Ok(of) = mixture(p)
+                {
+                    p.clone_into(propellant);
+                    *mixture_ratio = of;
                 }
             }
             _ => {}
@@ -522,7 +573,9 @@ pub fn stack_craft(name: &str, items: &[StackItem]) -> Result<CraftFile, String>
     for (on, count, height) in fins {
         s.fins(on, count, height);
     }
-    Ok(s.craft(name, "", stages))
+    let mut craft = s.craft(name, "", stages);
+    craft.chemistry = used;
+    Ok(craft)
 }
 
 /// The stack each template is built from, for the builder to edit.
@@ -621,5 +674,41 @@ mod stack_tests {
             *dry_mass_kg = 1.0;
         }
         assert_eq!(kit_id_of(&odd), None);
+    }
+
+    #[test]
+    fn a_stack_can_burn_a_lab_propellant() {
+        let lab = crate::lab::tests::ethanol_lox();
+        let mut items = template_stack("kerosene_orbiter").expect("template");
+        for it in &mut items {
+            let k = kit_part(&it.id).expect("kit part");
+            if matches!(k.kind, PartKind::Tank { .. } | PartKind::Engine { .. }) {
+                it.propellant = Some(lab.id.clone());
+            }
+        }
+        assert!(stack_craft("x", &items).is_err(), "unknown without the lab");
+        let craft = stack_craft_with("x", &items, std::slice::from_ref(&lab)).expect("builds");
+        assert_eq!(craft.chemistry, vec![lab.clone()]);
+        craft.check().expect("a valid craft");
+        let engine = craft
+            .parts
+            .iter()
+            .find_map(|p| match &p.kind {
+                PartKind::Engine {
+                    propellant,
+                    mixture_ratio,
+                    ..
+                } => Some((propellant.clone(), *mixture_ratio)),
+                _ => None,
+            })
+            .expect("an engine");
+        assert_eq!(engine, (lab.id.clone(), lab.mixture_ratio));
+        let tables = sandbox_chem::Tables::builtin().expect("tables");
+        let a = crate::assemble(&craft, &tables).expect("assembles");
+        assert!(a.vehicle.bodies.iter().any(|b| b.engine.is_some()));
+        // Unused lab propellants stay out of the craft.
+        let plain = template_stack("kerosene_orbiter").expect("template");
+        let craft = stack_craft_with("x", &plain, std::slice::from_ref(&lab)).expect("builds");
+        assert!(craft.chemistry.is_empty());
     }
 }

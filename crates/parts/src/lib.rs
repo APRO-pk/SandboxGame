@@ -6,6 +6,7 @@
 
 pub mod assemble;
 pub mod kit;
+pub mod lab;
 pub mod materials;
 
 pub use assemble::{AssembleError, Assembly, assemble};

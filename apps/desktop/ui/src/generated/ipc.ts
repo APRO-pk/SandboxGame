@@ -64,7 +64,7 @@ export type StackRow = { id: string,
 /**
  * Filled in by the app; ignored when sent.
  */
-name: string, material: string, propellant: string | null, fill: number, fins: number, is_tank: boolean, };
+name: string, material: string, propellant: string | null, fill: number, fins: number, is_tank: boolean, is_engine: boolean, };
 
 export type StageInfo = { delta_v_m_s: number, sea_level_m_s: number, thrust_to_weight: number, burn_s: number, };
 
@@ -79,7 +79,11 @@ com_m: number, cop_m: number, height_m: number,
  */
 stability_calibers: number, delta_v_m_s: number, stages: Array<StageInfo>, cost: number, parts: number, };
 
-export type BuilderState = { name: string, kit: Array<KitEntry>, templates: Array<TemplateEntry>, materials: Array<string>, propellants: Array<string>, stack: Array<StackRow>, stats: CraftStats | null, 
+export type BuilderState = { name: string, kit: Array<KitEntry>, templates: Array<TemplateEntry>, materials: Array<string>, 
+/**
+ * Built-in pairs, then the lab's propellants.
+ */
+propellants: Array<string>, lab_propellants: Array<LabPropellantInfo>, stack: Array<StackRow>, stats: CraftStats | null, 
 /**
  * Why the stack does not make a craft.
  */
@@ -362,6 +366,56 @@ tap: boolean | null, readings: Array<LabReading>, reactions: Array<LabReaction>,
  */
 working: Array<string>, };
 
+export type ShelfSubstance = { id: string, name: string, formula: string, 
+/**
+ * `s`, `l` or `g`.
+ */
+state: string, dhf_kj_mol: number, density_kg_m3: number, molar_mass: number, 
+/**
+ * From a reference table, not approximate or the player's.
+ */
+measured: boolean, 
+/**
+ * Added by the player in the substance editor.
+ */
+own: boolean, };
+
+export type Shelf = { fuels: Array<ShelfSubstance>, oxidisers: Array<ShelfSubstance>, };
+
+export type PropellantAsk = { fuel: string, oxidiser: string, mixture_ratio?: number, };
+
+export type ExhaustShare = { formula: string, 
+/**
+ * Fraction of the exhaust's moles.
+ */
+share: number, };
+
+export type StandCompare = { pair: string, name: string, flame_k: number, isp_vacuum_s: number, isp_sea_level_s: number, };
+
+export type PropellantReport = { fuel: string, oxidiser: string, stoichiometric_ratio: number, mixture_ratio: number, min_ratio: number, max_ratio: number, flame_k: number, 
+/**
+ * Mean molar mass of the exhaust, g/mol.
+ */
+molar_mass: number, isp_vacuum_s: number, isp_sea_level_s: number, exhaust: Array<ExhaustShare>, working: Array<string>, stand: StandCompare | null, 
+/**
+ * Both substances' numbers come from reference tables.
+ */
+measured: boolean, };
+
+export type PropellantSave = { fuel: string, oxidiser: string, mixture_ratio: number, name: string, };
+
+export type SubstanceNew = { name: string, formula: string, 
+/**
+ * `s`, `l` or `g`.
+ */
+state: string, dhf_kj_mol: number, density_kg_m3: number, 
+/**
+ * `fuel` or `oxidiser`.
+ */
+role: string, };
+
+export type LabPropellantInfo = { id: string, name: string, fuel: string, oxidiser: string, mixture_ratio: number, };
+
 export const SUMMARY_HZ = 20;
 
 export type Commands = {
@@ -383,6 +437,10 @@ export type Commands = {
   lab_list: { args: null; result: LabExperiment[] };
   lab_open: { args: LabOpen; result: LabSummary };
   lab_control: { args: LabControl; result: LabSummary };
+  shelf: { args: null; result: Shelf };
+  propellant_estimate: { args: PropellantAsk; result: PropellantReport };
+  propellant_keep: { args: PropellantSave; result: LabPropellantInfo[] };
+  substance_add: { args: SubstanceNew; result: Shelf };
   controls: { args: Controls; result: null };
   set_pilot: { args: Id; result: null };
   set_warp: { args: Level; result: number };
