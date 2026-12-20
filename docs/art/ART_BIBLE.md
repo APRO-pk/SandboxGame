@@ -5,8 +5,13 @@ Images of them are made in phase 1 and 2 and replace each description's "to make
 
 ## The look in one line
 
-A playful lab: stylised, clean and bright, with strong light and bold silhouettes.
-Closer to a polished toy than to a photo. Every effect on screen is also a measurement.
+Mission control over a stylised world: clean stylised 3D on a grid floor against dark
+slate and navy, thin-line glass panels with corner brackets, leader-line labels and big
+light numerals, and a bright pixel-art lab for chemistry. Closer to a polished model
+than to a photo. Every effect on screen is also a measurement.
+
+The owner's reference board, and which screen takes what from it, is in
+[VISUAL_REFERENCES.md](VISUAL_REFERENCES.md).
 
 ## Three visual systems, one palette
 
@@ -14,7 +19,7 @@ Closer to a polished toy than to a photo. Every effect on screen is also a measu
 | --- | --- | --- | --- |
 | Stylised 3D (wgpu) | Most of the game | Builder, pad, flight, map view, planets, replays, structures | animate-3d-construction skill |
 | Glass HUD (webview) | Always on, over the 3D view | Toolbar, inspector, gauges, graphs, tier panels | design-glass-game-hud skill |
-| Pixel art | Small and fixed | Chemistry bench (scale ladder rungs 1 and 2), title loop, mission cards, codex art, posters | pixelcore skill |
+| Pixel art | Small and fixed | Chemistry bench and the lab room round it (scale ladder rungs 1 and 2), mission cards, codex art, posters | pixelcore skill |
 
 All colours come from `assets/tokens/colors.json`. Nothing in the game uses a colour
 that is not a token. The Rust renderer reads it through `crates/tokens`, the panels
