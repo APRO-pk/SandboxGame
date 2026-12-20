@@ -14,6 +14,7 @@
 //! and the capability file allows exactly those. Files live in one folder.
 
 mod class_cmds;
+mod crew;
 pub use class_cmds::dashboard_of;
 pub mod calc;
 pub mod classroom;
@@ -160,6 +161,8 @@ struct Shared {
     sky: ipc::SkySettings,
     /// Career, codex, badges and the block program.
     play: play::Play,
+    /// The crew flight this computer is part of.
+    crew: Option<crew::Local>,
 }
 
 type SharedState = Arc<Mutex<Shared>>;
@@ -1343,6 +1346,7 @@ pub fn run() {
             declination_deg: 0.0,
         },
         play: play::Play::default(),
+        crew: None,
     }));
     tauri::Builder::default()
         .manage(state.clone())
@@ -1411,6 +1415,16 @@ pub fn run() {
             lessons::teacher_set_controls,
             lessons::teacher_gallery,
             lessons::gallery_hide,
+            crew::crew_list,
+            crew::crew_create,
+            crew::crew_join,
+            crew::crew_step,
+            crew::crew_command,
+            crew::crew_leave,
+            crew::agency_state,
+            crew::agency_join,
+            crew::review_submit,
+            crew::review_sign,
             v2::planet_presets,
             v2::planet_report,
             v2::planet_fly,

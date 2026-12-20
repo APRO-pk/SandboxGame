@@ -27,6 +27,8 @@ pub const MAX_BODY: usize = 3 * 1024 * 1024;
 /// The name the server answers `hello` with, so the app knows it found one.
 pub const SERVER_NAME: &str = "sandbox-school";
 
+pub mod v2;
+
 pub struct AppState {
     pub db: Db,
     pub tables: Tables,
@@ -40,7 +42,7 @@ pub struct AppState {
 type Shared = Arc<AppState>;
 
 /// An error the app shows as it is.
-pub struct ApiError(StatusCode, String);
+pub struct ApiError(pub StatusCode, pub String);
 
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
@@ -128,6 +130,7 @@ pub fn router(state: Shared) -> Router {
         )
         .route("/api/classes/{id}/gallery", get(class_gallery))
         .route("/api/gallery/{id}/hide", post(hide_entry))
+        .merge(v2::routes())
         .layer(DefaultBodyLimit::max(MAX_BODY))
         .with_state(state)
 }

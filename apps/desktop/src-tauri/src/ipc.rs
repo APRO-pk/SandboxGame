@@ -1590,7 +1590,152 @@ pub struct RollView {
     pub form: MissionForm,
 }
 
-pub const COMMANDS: [(&str, &str, &str); 100] = [
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct CrewMember {
+    pub name: String,
+    pub role: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct CrewRow {
+    #[cfg_attr(test, ts(type = "number"))]
+    pub id: i64,
+    pub title: String,
+    #[cfg_attr(test, ts(type = "number"))]
+    pub sealed: u64,
+    pub members: Vec<CrewMember>,
+}
+
+/// One crew flight as this computer sees it.
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct CrewState {
+    #[cfg_attr(test, ts(type = "number"))]
+    pub id: i64,
+    pub title: String,
+    /// pilot, engineer, control or observer; none until joined.
+    pub role: Option<String>,
+    pub members: Vec<CrewMember>,
+    pub delay_s: f64,
+    /// Turns the pilot has sealed, and turns this computer has replayed.
+    #[cfg_attr(test, ts(type = "number"))]
+    pub sealed: u64,
+    #[cfg_attr(test, ts(type = "number"))]
+    pub applied: u64,
+    pub in_step: bool,
+    pub drifted: Vec<String>,
+    #[cfg_attr(test, ts(type = "number"))]
+    pub checked_turn: u64,
+    pub hash: String,
+    pub time_s: f64,
+    pub altitude_km: f64,
+    pub speed_m_s: f64,
+    pub vertical_m_s: f64,
+    pub throttle_pct: f64,
+    pub flying: bool,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct CrewCreate {
+    pub title: String,
+    /// Mission control's signal delay, seconds.
+    pub delay_s: f64,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct CrewJoinArgs {
+    #[cfg_attr(test, ts(type = "number"))]
+    pub id: i64,
+    pub role: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct CrewStep {
+    /// The pilot seals a turn with these controls.
+    pub seal: bool,
+    pub throttle_pct: f64,
+    pub pitch_deg: f64,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct CrewCommandArgs {
+    /// stage or cut_engines.
+    pub command: String,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct AgencyDept {
+    pub id: String,
+    pub name: String,
+    pub card: String,
+    pub members: Vec<String>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct SignoffRow {
+    pub department: String,
+    pub by: String,
+    pub ok: bool,
+    pub reason: String,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct AgencyEvidence {
+    pub department: String,
+    /// (what, value, in a safe range)
+    pub items: Vec<(String, String, bool)>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct ReviewRow {
+    #[cfg_attr(test, ts(type = "number"))]
+    pub id: i64,
+    pub title: String,
+    pub by: String,
+    pub craft_hash: String,
+    pub created: String,
+    /// waiting, refused or cleared.
+    pub status: String,
+    /// Departments still to sign.
+    pub waiting: Vec<String>,
+    pub signoffs: Vec<SignoffRow>,
+    pub evidence: Vec<AgencyEvidence>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct AgencyState {
+    pub department: Option<String>,
+    pub departments: Vec<AgencyDept>,
+    pub reviews: Vec<ReviewRow>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct ReviewSubmit {
+    pub title: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct ReviewSign {
+    #[cfg_attr(test, ts(type = "number"))]
+    pub id: i64,
+    pub ok: bool,
+    pub reason: String,
+}
+
+pub const COMMANDS: [(&str, &str, &str); 110] = [
     ("sim_step_seconds", "null", "number"),
     ("set_panels", "SetPanels", "null"),
     ("set_blur", "Toggle", "null"),
@@ -1691,6 +1836,16 @@ pub const COMMANDS: [(&str, &str, &str); 100] = [
     ("planet_report", "PlanetDesign", "PlanetReport"),
     ("planet_fly", "PlanetDesign", "WorldState"),
     ("roll_scenario", "RollAsk", "RollView"),
+    ("crew_list", "null", "CrewRow[]"),
+    ("crew_create", "CrewCreate", "CrewState"),
+    ("crew_join", "CrewJoinArgs", "CrewState"),
+    ("crew_step", "CrewStep", "CrewState"),
+    ("crew_command", "CrewCommandArgs", "number"),
+    ("crew_leave", "null", "null"),
+    ("agency_state", "null", "AgencyState"),
+    ("agency_join", "NameArg", "AgencyState"),
+    ("review_submit", "ReviewSubmit", "AgencyState"),
+    ("review_sign", "ReviewSign", "AgencyState"),
 ];
 
 /// The events the app sends and their payloads.
@@ -1835,6 +1990,20 @@ mod tests {
             ShareArgs::decl(),
             HideArgs::decl(),
             SetControls::decl(),
+            CrewMember::decl(),
+            CrewRow::decl(),
+            CrewState::decl(),
+            CrewCreate::decl(),
+            CrewJoinArgs::decl(),
+            CrewStep::decl(),
+            CrewCommandArgs::decl(),
+            AgencyDept::decl(),
+            SignoffRow::decl(),
+            AgencyEvidence::decl(),
+            ReviewRow::decl(),
+            AgencyState::decl(),
+            ReviewSubmit::decl(),
+            ReviewSign::decl(),
             PlanetLayer::decl(),
             PlanetDesign::decl(),
             PlanetReport::decl(),

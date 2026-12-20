@@ -1,0 +1,301 @@
+{
+  "agency": {
+    "department": "guidance",
+    "departments": [
+      {
+        "card": "You own the engines and fuel. Check the rocket can lift itself (thrust more than its weight) and has enough speed change in its stages for the goal.",
+        "id": "propulsion",
+        "members": [
+          "Ayesha",
+          "Hamza"
+        ],
+        "name": "Propulsion"
+      },
+      {
+        "card": "You own the frame. Check the parts are light enough for the engines and the rocket is long and thin enough to stay in one piece at the hardest push of the air.",
+        "id": "structures",
+        "members": [
+          "Bilal"
+        ],
+        "name": "Structures"
+      },
+      {
+        "card": "You own stability and steering. Check the centre of pressure sits behind the centre of mass, so the rocket flies nose first, and that it can be steered.",
+        "id": "guidance",
+        "members": [
+          "Sana",
+          "Zara"
+        ],
+        "name": "Guidance"
+      },
+      {
+        "card": "You own the plan and the clock. Check the budget, the flight plan and the goal, and give the final go for launch.",
+        "id": "mission_control",
+        "members": [],
+        "name": "Mission control"
+      }
+    ],
+    "reviews": [
+      {
+        "by": "Hamza",
+        "craft_hash": "b6df44247e193293",
+        "created": "2026-12-20 10:42",
+        "evidence": [
+          {
+            "department": "propulsion",
+            "items": [
+              [
+                "Thrust ÷ weight at lift-off",
+                "2.00",
+                true
+              ],
+              [
+                "Total speed change (vacuum)",
+                "12974 m/s",
+                true
+              ],
+              [
+                "Stages",
+                "2",
+                true
+              ]
+            ]
+          },
+          {
+            "department": "structures",
+            "items": [
+              [
+                "Launch mass",
+                "102.8 t",
+                true
+              ],
+              [
+                "Length ÷ width",
+                "12.9",
+                true
+              ],
+              [
+                "Parts",
+                "11",
+                true
+              ]
+            ]
+          },
+          {
+            "department": "guidance",
+            "items": [
+              [
+                "Stability margin",
+                "0.23 widths",
+                false
+              ],
+              [
+                "Nose cone on top",
+                "yes",
+                true
+              ],
+              [
+                "Fins",
+                "4",
+                true
+              ]
+            ]
+          },
+          {
+            "department": "mission_control",
+            "items": [
+              [
+                "Build cost",
+                "65426 credits",
+                false
+              ],
+              [
+                "Budget",
+                "60000 credits",
+                true
+              ],
+              [
+                "Speed change for orbit (about 9 400 m/s)",
+                "12974 m/s",
+                true
+              ]
+            ]
+          }
+        ],
+        "id": 2,
+        "signoffs": [
+          {
+            "by": "Ayesha",
+            "department": "Propulsion",
+            "ok": true,
+            "reason": ""
+          }
+        ],
+        "status": "waiting",
+        "title": "Orbiter Mk 2",
+        "waiting": [
+          "Structures",
+          "Guidance"
+        ]
+      },
+      {
+        "by": "Ayesha",
+        "craft_hash": "b6df44247e193293",
+        "created": "2026-12-20 10:42",
+        "evidence": [
+          {
+            "department": "propulsion",
+            "items": [
+              [
+                "Thrust ÷ weight at lift-off",
+                "2.00",
+                true
+              ],
+              [
+                "Total speed change (vacuum)",
+                "12974 m/s",
+                true
+              ],
+              [
+                "Stages",
+                "2",
+                true
+              ]
+            ]
+          },
+          {
+            "department": "structures",
+            "items": [
+              [
+                "Launch mass",
+                "102.8 t",
+                true
+              ],
+              [
+                "Length ÷ width",
+                "12.9",
+                true
+              ],
+              [
+                "Parts",
+                "11",
+                true
+              ]
+            ]
+          },
+          {
+            "department": "guidance",
+            "items": [
+              [
+                "Stability margin",
+                "0.23 widths",
+                false
+              ],
+              [
+                "Nose cone on top",
+                "yes",
+                true
+              ],
+              [
+                "Fins",
+                "4",
+                true
+              ]
+            ]
+          },
+          {
+            "department": "mission_control",
+            "items": [
+              [
+                "Build cost",
+                "65426 credits",
+                false
+              ],
+              [
+                "Budget",
+                "60000 credits",
+                true
+              ],
+              [
+                "Speed change for orbit (about 9 400 m/s)",
+                "12974 m/s",
+                true
+              ]
+            ]
+          }
+        ],
+        "id": 1,
+        "signoffs": [
+          {
+            "by": "Hamza",
+            "department": "Propulsion",
+            "ok": true,
+            "reason": ""
+          },
+          {
+            "by": "Zara",
+            "department": "Guidance",
+            "ok": false,
+            "reason": "the fins are too small to keep it nose first"
+          }
+        ],
+        "status": "refused",
+        "title": "Orbiter Mk 1",
+        "waiting": []
+      }
+    ]
+  },
+  "crew": {
+    "altitude_km": 0.014102931181900204,
+    "applied": 450,
+    "checked_turn": 450,
+    "delay_s": 2.0,
+    "drifted": [],
+    "flying": true,
+    "hash": "1c05ae897662bbed",
+    "id": 3,
+    "in_step": true,
+    "members": [
+      {
+        "name": "Ayesha",
+        "role": "pilot"
+      },
+      {
+        "name": "Bilal",
+        "role": "engineer"
+      },
+      {
+        "name": "Sana",
+        "role": "control"
+      }
+    ],
+    "role": "control",
+    "sealed": 452,
+    "speed_m_s": 0.8266604133398558,
+    "throttle_pct": 100.0,
+    "time_s": 45.0,
+    "title": "Indus crew",
+    "vertical_m_s": 0.0
+  },
+  "list": [
+    {
+      "id": 3,
+      "members": [
+        {
+          "name": "Ayesha",
+          "role": "pilot"
+        },
+        {
+          "name": "Bilal",
+          "role": "engineer"
+        },
+        {
+          "name": "Sana",
+          "role": "control"
+        }
+      ],
+      "sealed": 452,
+      "title": "Indus crew"
+    }
+  ]
+}

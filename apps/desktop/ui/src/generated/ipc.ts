@@ -699,6 +699,66 @@ export type HideArgs = { id: number, class_id: number, hidden: boolean, };
 
 export type SetControls = { class_id: number, controls: ClassControls, };
 
+export type CrewMember = { name: string, role: string, };
+
+export type CrewRow = { id: number, title: string, sealed: number, members: Array<CrewMember>, };
+
+export type CrewState = { id: number, title: string, 
+/**
+ * pilot, engineer, control or observer; none until joined.
+ */
+role: string | null, members: Array<CrewMember>, delay_s: number, 
+/**
+ * Turns the pilot has sealed, and turns this computer has replayed.
+ */
+sealed: number, applied: number, in_step: boolean, drifted: Array<string>, checked_turn: number, hash: string, time_s: number, altitude_km: number, speed_m_s: number, vertical_m_s: number, throttle_pct: number, flying: boolean, };
+
+export type CrewCreate = { title: string, 
+/**
+ * Mission control's signal delay, seconds.
+ */
+delay_s: number, };
+
+export type CrewJoinArgs = { id: number, role: string, };
+
+export type CrewStep = { 
+/**
+ * The pilot seals a turn with these controls.
+ */
+seal: boolean, throttle_pct: number, pitch_deg: number, };
+
+export type CrewCommandArgs = { 
+/**
+ * stage or cut_engines.
+ */
+command: string, };
+
+export type AgencyDept = { id: string, name: string, card: string, members: Array<string>, };
+
+export type SignoffRow = { department: string, by: string, ok: boolean, reason: string, };
+
+export type AgencyEvidence = { department: string, 
+/**
+ * (what, value, in a safe range)
+ */
+items: Array<[string, string, boolean]>, };
+
+export type ReviewRow = { id: number, title: string, by: string, craft_hash: string, created: string, 
+/**
+ * waiting, refused or cleared.
+ */
+status: string, 
+/**
+ * Departments still to sign.
+ */
+waiting: Array<string>, signoffs: Array<SignoffRow>, evidence: Array<AgencyEvidence>, };
+
+export type AgencyState = { department: string | null, departments: Array<AgencyDept>, reviews: Array<ReviewRow>, };
+
+export type ReviewSubmit = { title: string, };
+
+export type ReviewSign = { id: number, ok: boolean, reason: string, };
+
 export type PlanetLayer = { 
 /**
  * iron, rock, water, ice or gas.
@@ -830,6 +890,16 @@ export type Commands = {
   planet_report: { args: PlanetDesign; result: PlanetReport };
   planet_fly: { args: PlanetDesign; result: WorldState };
   roll_scenario: { args: RollAsk; result: RollView };
+  crew_list: { args: null; result: CrewRow[] };
+  crew_create: { args: CrewCreate; result: CrewState };
+  crew_join: { args: CrewJoinArgs; result: CrewState };
+  crew_step: { args: CrewStep; result: CrewState };
+  crew_command: { args: CrewCommandArgs; result: number };
+  crew_leave: { args: null; result: null };
+  agency_state: { args: null; result: AgencyState };
+  agency_join: { args: NameArg; result: AgencyState };
+  review_submit: { args: ReviewSubmit; result: AgencyState };
+  review_sign: { args: ReviewSign; result: AgencyState };
 };
 
 export type Events = {

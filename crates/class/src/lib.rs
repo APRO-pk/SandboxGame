@@ -12,7 +12,9 @@
 //!
 //! Simulation crate: no UI, file or network I/O.
 
+pub mod agency;
 pub mod controls;
+pub mod crew;
 pub mod feasible;
 pub mod judge;
 pub mod library;

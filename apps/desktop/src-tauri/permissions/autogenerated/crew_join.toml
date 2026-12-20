@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-crew-join"
+description = "Enables the crew_join command without any pre-configured scope."
+commands.allow = ["crew_join"]
+
+[[permission]]
+identifier = "deny-crew-join"
+description = "Denies the crew_join command without any pre-configured scope."
+commands.deny = ["crew_join"]

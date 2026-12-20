@@ -10,6 +10,9 @@ use sandbox_formats::run::RunFile;
 use serde::{Deserialize, Serialize};
 use std::sync::{Mutex, MutexGuard};
 
+pub mod crew;
+pub use crew::{CrewInfo, ReviewInfo};
+
 const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS classes (
@@ -125,6 +128,7 @@ impl Db {
         )
         .map_err(err)?;
         conn.execute_batch(SCHEMA).map_err(err)?;
+        conn.execute_batch(crew::SCHEMA).map_err(err)?;
         Ok(Db {
             conn: Mutex::new(conn),
         })

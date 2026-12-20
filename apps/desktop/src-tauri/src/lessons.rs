@@ -429,7 +429,7 @@ fn row(e: &Entry) -> GalleryRow {
     }
 }
 
-fn student(st: &SharedState) -> Result<(String, String), String> {
+pub(crate) fn student(st: &SharedState) -> Result<(String, String), String> {
     let s = lock(st)?;
     match (&s.class.settings.server, &s.class.settings.login) {
         (Some(server), Some(l)) => Ok((server.clone(), l.token.clone())),
