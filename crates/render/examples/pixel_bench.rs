@@ -4,7 +4,7 @@
 //!   spike's test bench.
 //! - `cargo run -p sandbox-render --example pixel_bench -- out.png fuel_heat 600`:
 //!   one of the lab experiments after that many ticks.
-use sandbox_bench::{experiments, species::SPECIES, view};
+use sandbox_bench::{experiments, view};
 use sandbox_render::{gpu, pixel};
 
 fn main() {
@@ -29,9 +29,7 @@ fn main() {
                 b.step();
             }
             let v = b.view();
-            let mut names: Vec<&str> = SPECIES.iter().map(|s| s.ramp).collect();
-            names.push("flame_bench");
-            assert_eq!(names.len(), view::MATERIALS);
+            let names = view::ramps();
             let lights = v
                 .lights
                 .iter()

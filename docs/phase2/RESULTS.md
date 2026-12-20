@@ -1,5 +1,8 @@
 # Phase 2: foundations
 
+> Later change: Urdu was removed from the app (commit b48f861). The app is English
+> only; the Urdu lines below describe this phase as it was built.
+
 Phase 2 builds the parts every later phase stands on: the simulation core,
 orbits, chemistry tables, file formats, the renderer, the shell and the glass
 kit. Everything here runs in CI on every push.

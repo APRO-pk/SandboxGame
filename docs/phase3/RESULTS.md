@@ -84,8 +84,7 @@ at 30 fps or more.
   answer, only when asked. Sandbox has no mission.
 - **Explorer and Standard:** Explorer shows the four readings that matter;
   Standard shows all of them.
-- **Words:** a glossary of 20 terms in English and Urdu with a plain line
-  each. The panels stay in English for now.
+- **Words:** a glossary of 20 terms with a plain line each.
 
 ## Not done, and why
 
@@ -99,7 +98,6 @@ at 30 fps or more.
   the full builder; phase 3's builder is a stack.
 - **Map labels** for the high and low points: the markers are there, the
   words are not yet.
-- **The panels in Urdu.** Only the glossary is in Urdu.
 
 ## On your laptop
 

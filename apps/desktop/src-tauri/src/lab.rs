@@ -4,7 +4,7 @@
 
 use crate::ipc::{LabControl, LabExperiment, LabReaction, LabReading, LabSummary};
 use sandbox_bench::experiments::{EXPERIMENTS, Experiment, Instruments, setup};
-use sandbox_bench::species::{PACKET_MOL, Phase, SPECIES, get};
+use sandbox_bench::species::{PACKET_MOL, Phase, get};
 use sandbox_bench::{Bench, view};
 use sandbox_render::pixel;
 
@@ -51,10 +51,7 @@ pub fn list() -> Vec<LabExperiment> {
 /// The colour ramp of each material the bench view uses, in order.
 #[must_use]
 pub fn materials() -> Vec<&'static str> {
-    let mut m: Vec<&str> = SPECIES.iter().map(|s| s.ramp).collect();
-    m.push("flame_bench");
-    debug_assert_eq!(m.len(), view::MATERIALS);
-    m
+    view::ramps()
 }
 
 /// The bench's lights for the pixel pass.

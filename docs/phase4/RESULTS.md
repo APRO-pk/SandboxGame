@@ -77,7 +77,6 @@ of runs in it.
   audio; the captions are ready for when there is.
 - **Two app copies on one laptop share one data folder.** Do the teacher and
   student parts in the same window, as in the steps below.
-- **The panels are still English only.** Urdu words are in the glossary.
 
 ## On your laptop
 

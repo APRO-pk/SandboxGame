@@ -9,7 +9,7 @@ and the stack proposal, [Sandbox stack: Rust core, Tauri shell, built to be fast
 Three points in those documents are superseded by the plans: the concept doc's "browser
 first" (the product is desktop only); its determinism plan of one WebAssembly build
 as the reference (the Windows x64 build is the reference, checked by CI on four runners);
-and its Urdu interface (the app is English only).
+and its Urdu interface (the app is English only, with no other language).
 
 ## How it gets built
 

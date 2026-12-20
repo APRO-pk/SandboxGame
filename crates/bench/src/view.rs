@@ -3,14 +3,32 @@
 //! colours here: the desktop maps each material to its colour ramp. The view
 //! only reads the bench, so drawing never changes a result.
 
-use crate::species::{Phase, SPECIES, get};
+use crate::species::{AIR, Phase, SPECIES, get};
 use crate::{Bench, H, W};
 
 /// The material index for gas hot enough to burn and glow: one past the
 /// last species.
 pub const FLAME: u8 = SPECIES.len() as u8;
-/// How many materials the view uses: every species, then the flame.
-pub const MATERIALS: usize = SPECIES.len() + 1;
+/// The lab room behind the bench (drawn wherever there is plain air): its
+/// materials follow the flame, in this order.
+pub const ROOM_RAMPS: [&str; 6] = [
+    "lab_wall",
+    "lab_wall_high",
+    "lab_trim",
+    "lab_lamp",
+    "lab_screen",
+    "lab_cabinet",
+];
+const WALL: u8 = FLAME + 1;
+const WALL_HIGH: u8 = FLAME + 2;
+const TRIM: u8 = FLAME + 3;
+const LAMP: u8 = FLAME + 4;
+const SCREEN: u8 = FLAME + 5;
+const CABINET: u8 = FLAME + 6;
+/// How many materials the view uses: every species, the flame, then the room.
+pub const MATERIALS: usize = SPECIES.len() + 1 + ROOM_RAMPS.len();
+/// The ceiling lamps: (left, right) cells along the ceiling.
+const LAMPS: [(usize, usize); 3] = [(36, 76), (140, 180), (244, 284)];
 
 /// Gas this hot glows as flame when it is near active burning, K.
 pub const FLAME_K: f64 = 1300.0;
@@ -39,6 +57,71 @@ pub struct View {
     /// (the lowest ramp step the cell is drawn at, whatever the light).
     pub cells: Vec<[u8; 2]>,
     pub lights: Vec<Light>,
+}
+
+/// The colour ramp of every material the view uses, in order.
+#[must_use]
+pub fn ramps() -> Vec<&'static str> {
+    let mut m: Vec<&str> = SPECIES.iter().map(|s| s.ramp).collect();
+    m.push("flame_bench");
+    m.extend(ROOM_RAMPS);
+    m
+}
+
+/// The lab room seen through plain air at (x, y): a material and a glow.
+/// Pure decoration: it depends on the position alone, never on the bench.
+#[must_use]
+pub fn room(x: usize, y: usize) -> [u8; 2] {
+    let floor = H - 6;
+    // A wall screen with a bar chart, a shelf of bottles and a rack.
+    let screen = (14..50).contains(&x) && (56..80).contains(&y);
+    if screen {
+        let edge = x == 14 || x == 49 || y == 56 || y == 79;
+        if edge {
+            return [CABINET, 0];
+        }
+        const BARS: [usize; 7] = [6, 11, 8, 15, 12, 17, 9];
+        let col = x.wrapping_sub(18);
+        if col < 28 && col % 4 < 2 && y < 78 && 77 < y + BARS[col / 4] {
+            return [SCREEN, 3];
+        }
+        return [SCREEN, 1];
+    }
+    if y == 48 && (236..300).contains(&x) {
+        return [CABINET, 0];
+    }
+    const BOTTLES: [(usize, usize, usize); 4] = [
+        (242, 247, 40),
+        (252, 256, 43),
+        (262, 269, 37),
+        (280, 285, 41),
+    ];
+    if BOTTLES
+        .iter()
+        .any(|&(x0, x1, top)| (x0..x1).contains(&x) && (top..48).contains(&y))
+    {
+        return [SCREEN, 0];
+    }
+    if (300..316).contains(&x) && (90..floor).contains(&y) {
+        return match (y % 8, x) {
+            (0, _) => [TRIM, 0],
+            (4, 313) => [LAMP, 3],
+            _ => [CABINET, 0],
+        };
+    }
+    match y {
+        0..3 | 5 | 38 | 122 => [TRIM, 0],
+        3 | 4 => {
+            if LAMPS.iter().any(|&(a, b)| (a..b).contains(&x)) {
+                [LAMP, 4]
+            } else {
+                [TRIM, 0]
+            }
+        }
+        _ if x.is_multiple_of(80) => [TRIM, 0],
+        6..38 => [WALL_HIGH, 0],
+        _ => [WALL, 0],
+    }
 }
 
 /// The glow step for a cell at `t` kelvin. Gas glows only in a flame
@@ -96,7 +179,13 @@ impl Bench {
                 let gas = get(c.sp).phase == Phase::Gas;
                 let flame = gas && (c.lit > 0 || (c.t >= FLAME_K && near_fire[y * W + x]));
                 let g = glow(c.t, gas, flame);
-                cells.push([if flame { FLAME } else { c.sp }, g]);
+                cells.push(if flame {
+                    [FLAME, g]
+                } else if c.sp == AIR {
+                    room(x, y)
+                } else {
+                    [c.sp, g]
+                });
                 // Flames and red-hot solids light the bench.
                 if flame || (!gas && c.t > GLOW_K) {
                     let w = (c.t - GLOW_K).max(300.0) / 1000.0;
@@ -116,9 +205,9 @@ impl Bench {
         // Brightest first; the tile order breaks ties, so the list is the
         // same on every machine.
         lit.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
-        let lights = lit
+        let mut lights: Vec<Light> = lit
             .iter()
-            .take(MAX_LIGHTS)
+            .take(MAX_LIGHTS - LAMPS.len())
             .map(|&(i, w)| {
                 let t = tiles[i];
                 Light {
@@ -129,6 +218,13 @@ impl Bench {
                 }
             })
             .collect();
+        // The ceiling lamps light the room from above.
+        lights.extend(LAMPS.iter().map(|&(a, b)| Light {
+            x: (a + b) as f32 / 2.0,
+            y: 4.0,
+            radius: 40.0,
+            intensity: 0.3,
+        }));
         View { cells, lights }
     }
 }
@@ -139,12 +235,19 @@ mod tests {
     use crate::experiments::setup;
 
     #[test]
-    fn a_cold_bench_has_no_glow_and_no_lights() {
+    fn a_cold_bench_has_only_the_room_lights() {
         let (b, _) = setup("gas_volume", 1).expect("experiment");
         let v = b.view();
         assert_eq!(v.cells.len(), W * H);
-        assert!(v.cells.iter().all(|c| c[1] == 0 && c[0] != FLAME));
-        assert!(v.lights.is_empty());
+        // Only the room glows (its lamps and screen), and only its lamps
+        // light the bench.
+        assert!(
+            v.cells
+                .iter()
+                .all(|c| c[0] != FLAME && (c[1] == 0 || c[0] > FLAME))
+        );
+        assert_eq!(v.lights.len(), LAMPS.len());
+        assert!(v.lights.iter().all(|l| l.y < 10.0));
     }
 
     #[test]
@@ -163,6 +266,7 @@ mod tests {
             "the brightest light is at the burner: {l:?}"
         );
         assert!(l.intensity > 0.0 && l.intensity <= 1.2);
+        assert!(v.lights.len() <= MAX_LIGHTS);
         // Drawing reads the bench and never changes it.
         let before = b.state_hash();
         let again = b.view();
@@ -197,6 +301,19 @@ mod tests {
             open_total > 2 * jar_total,
             "open {open_total}, jar {jar_total}"
         );
+    }
+
+    #[test]
+    fn the_room_shows_through_air_only() {
+        let (b, _) = setup("fuel_heat", 1).expect("experiment");
+        let v = b.view();
+        for (k, c) in v.cells.iter().enumerate() {
+            let air = b.cell(k % W, k / W).sp == AIR;
+            assert_eq!(c[0] > FLAME, air, "cell {k}");
+        }
+        assert_eq!(ramps().len(), MATERIALS);
+        let lamps = v.cells.iter().filter(|c| c[0] == LAMP && c[1] == 4).count();
+        assert!(lamps > 100, "{lamps} lamp cells");
     }
 
     #[test]
