@@ -1735,7 +1735,60 @@ pub struct ReviewSign {
     pub reason: String,
 }
 
-pub const COMMANDS: [(&str, &str, &str); 110] = [
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct BaseDesign {
+    /// moon or mars.
+    pub site: String,
+    pub crew: u32,
+    pub solar_kw: f64,
+    pub battery_kwh: f64,
+    pub reactor_kw: f64,
+    pub electrolysis: bool,
+    pub recycling: f64,
+    pub sabatier: bool,
+    pub greenhouse_m2: f64,
+    pub o2_kg: f64,
+    pub water_kg: f64,
+    pub food_kg: f64,
+    pub ice_kg_day: f64,
+    pub days: u32,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct BaseEntry {
+    pub id: String,
+    pub name: String,
+    pub design: BaseDesign,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct BaseDay {
+    pub day: u32,
+    pub o2_kg: f64,
+    pub water_kg: f64,
+    pub food_kg: f64,
+    pub battery_kwh: f64,
+    pub dark_hours: u32,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct BaseRun {
+    pub days: Vec<BaseDay>,
+    /// oxygen, water, food or power; none if the base lasted.
+    pub ended: Option<String>,
+    pub ended_day: Option<u32>,
+    pub verdict: String,
+    pub power_need_kw: f64,
+    pub o2_made_kg_day: f64,
+    pub water_back_kg_day: f64,
+    pub food_grown_kg_day: f64,
+}
+
+pub const COMMANDS: [(&str, &str, &str); 112] = [
     ("sim_step_seconds", "null", "number"),
     ("set_panels", "SetPanels", "null"),
     ("set_blur", "Toggle", "null"),
@@ -1846,6 +1899,8 @@ pub const COMMANDS: [(&str, &str, &str); 110] = [
     ("agency_join", "NameArg", "AgencyState"),
     ("review_submit", "ReviewSubmit", "AgencyState"),
     ("review_sign", "ReviewSign", "AgencyState"),
+    ("base_presets", "null", "BaseEntry[]"),
+    ("base_run", "BaseDesign", "BaseRun"),
 ];
 
 /// The events the app sends and their payloads.
@@ -1990,6 +2045,10 @@ mod tests {
             ShareArgs::decl(),
             HideArgs::decl(),
             SetControls::decl(),
+            BaseDesign::decl(),
+            BaseEntry::decl(),
+            BaseDay::decl(),
+            BaseRun::decl(),
             CrewMember::decl(),
             CrewRow::decl(),
             CrewState::decl(),

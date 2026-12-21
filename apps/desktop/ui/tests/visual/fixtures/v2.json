@@ -1,4 +1,1189 @@
 {
+  "base_run": {
+    "days": [
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 1,
+        "food_kg": 992.8000000000011,
+        "o2_kg": 200.0,
+        "water_kg": 1494.8168500000065
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 2,
+        "food_kg": 985.6000000000022,
+        "o2_kg": 200.0,
+        "water_kg": 1489.633700000013
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 3,
+        "food_kg": 978.4000000000033,
+        "o2_kg": 200.0,
+        "water_kg": 1484.4505500000196
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 4,
+        "food_kg": 971.2000000000044,
+        "o2_kg": 200.0,
+        "water_kg": 1479.267400000026
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 5,
+        "food_kg": 964.0000000000055,
+        "o2_kg": 200.0,
+        "water_kg": 1474.0842500000326
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 6,
+        "food_kg": 956.8000000000065,
+        "o2_kg": 200.0,
+        "water_kg": 1468.9011000000392
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 7,
+        "food_kg": 949.6000000000076,
+        "o2_kg": 200.0,
+        "water_kg": 1463.7179500000457
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 8,
+        "food_kg": 942.4000000000087,
+        "o2_kg": 200.0,
+        "water_kg": 1458.5348000000522
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 9,
+        "food_kg": 935.2000000000098,
+        "o2_kg": 200.0,
+        "water_kg": 1453.3516500000587
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 10,
+        "food_kg": 928.0000000000109,
+        "o2_kg": 200.0,
+        "water_kg": 1448.1685000000653
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 11,
+        "food_kg": 920.800000000012,
+        "o2_kg": 200.0,
+        "water_kg": 1442.9853500000718
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 12,
+        "food_kg": 913.6000000000131,
+        "o2_kg": 200.0,
+        "water_kg": 1437.8022000000783
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 13,
+        "food_kg": 906.4000000000142,
+        "o2_kg": 200.0,
+        "water_kg": 1432.6190500000848
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 14,
+        "food_kg": 899.2000000000153,
+        "o2_kg": 200.0,
+        "water_kg": 1427.4359000000914
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 15,
+        "food_kg": 892.0000000000164,
+        "o2_kg": 200.0,
+        "water_kg": 1422.2527500000979
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 16,
+        "food_kg": 884.8000000000175,
+        "o2_kg": 200.0,
+        "water_kg": 1417.0696000001044
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 17,
+        "food_kg": 877.6000000000186,
+        "o2_kg": 200.0,
+        "water_kg": 1411.886450000111
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 18,
+        "food_kg": 870.4000000000196,
+        "o2_kg": 200.0,
+        "water_kg": 1406.7033000001175
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 19,
+        "food_kg": 863.2000000000207,
+        "o2_kg": 200.0,
+        "water_kg": 1401.520150000124
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 20,
+        "food_kg": 856.0000000000218,
+        "o2_kg": 200.0,
+        "water_kg": 1396.3370000001305
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 21,
+        "food_kg": 848.8000000000229,
+        "o2_kg": 200.0,
+        "water_kg": 1391.153850000137
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 22,
+        "food_kg": 841.600000000024,
+        "o2_kg": 200.0,
+        "water_kg": 1385.9707000001436
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 23,
+        "food_kg": 834.4000000000251,
+        "o2_kg": 200.0,
+        "water_kg": 1380.78755000015
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 24,
+        "food_kg": 827.2000000000262,
+        "o2_kg": 200.0,
+        "water_kg": 1375.6044000001566
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 25,
+        "food_kg": 820.0000000000273,
+        "o2_kg": 200.0,
+        "water_kg": 1370.4212500001631
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 26,
+        "food_kg": 812.8000000000284,
+        "o2_kg": 200.0,
+        "water_kg": 1365.2381000001697
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 27,
+        "food_kg": 805.6000000000295,
+        "o2_kg": 200.0,
+        "water_kg": 1360.0549500001762
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 28,
+        "food_kg": 798.4000000000306,
+        "o2_kg": 200.0,
+        "water_kg": 1354.8718000001827
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 29,
+        "food_kg": 791.2000000000317,
+        "o2_kg": 200.0,
+        "water_kg": 1349.6886500001892
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 30,
+        "food_kg": 784.0000000000327,
+        "o2_kg": 200.0,
+        "water_kg": 1344.5055000001958
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 31,
+        "food_kg": 776.8000000000338,
+        "o2_kg": 200.0,
+        "water_kg": 1339.3223500002023
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 32,
+        "food_kg": 769.6000000000349,
+        "o2_kg": 200.0,
+        "water_kg": 1334.1392000002088
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 33,
+        "food_kg": 762.400000000036,
+        "o2_kg": 200.0,
+        "water_kg": 1328.9560500002153
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 34,
+        "food_kg": 755.2000000000371,
+        "o2_kg": 200.0,
+        "water_kg": 1323.7729000002219
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 35,
+        "food_kg": 748.0000000000382,
+        "o2_kg": 200.0,
+        "water_kg": 1318.5897500002284
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 36,
+        "food_kg": 740.8000000000393,
+        "o2_kg": 200.0,
+        "water_kg": 1313.406600000235
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 37,
+        "food_kg": 733.6000000000404,
+        "o2_kg": 200.0,
+        "water_kg": 1308.2234500002414
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 38,
+        "food_kg": 726.4000000000415,
+        "o2_kg": 200.0,
+        "water_kg": 1303.040300000248
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 39,
+        "food_kg": 719.2000000000426,
+        "o2_kg": 200.0,
+        "water_kg": 1297.8571500002545
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 40,
+        "food_kg": 712.0000000000437,
+        "o2_kg": 200.0,
+        "water_kg": 1292.674000000261
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 41,
+        "food_kg": 704.8000000000447,
+        "o2_kg": 200.0,
+        "water_kg": 1287.4908500002675
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 42,
+        "food_kg": 697.6000000000458,
+        "o2_kg": 200.0,
+        "water_kg": 1282.307700000274
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 43,
+        "food_kg": 690.4000000000469,
+        "o2_kg": 200.0,
+        "water_kg": 1277.1245500002806
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 44,
+        "food_kg": 683.200000000048,
+        "o2_kg": 200.0,
+        "water_kg": 1271.941400000287
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 45,
+        "food_kg": 676.0000000000491,
+        "o2_kg": 200.0,
+        "water_kg": 1266.7582500002936
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 46,
+        "food_kg": 668.8000000000502,
+        "o2_kg": 200.0,
+        "water_kg": 1261.5751000003002
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 47,
+        "food_kg": 661.6000000000513,
+        "o2_kg": 200.0,
+        "water_kg": 1256.3919500003067
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 48,
+        "food_kg": 654.4000000000524,
+        "o2_kg": 200.0,
+        "water_kg": 1251.2088000003132
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 49,
+        "food_kg": 647.2000000000535,
+        "o2_kg": 200.0,
+        "water_kg": 1246.0256500003197
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 50,
+        "food_kg": 640.0000000000546,
+        "o2_kg": 200.0,
+        "water_kg": 1240.8425000003263
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 51,
+        "food_kg": 632.8000000000557,
+        "o2_kg": 200.0,
+        "water_kg": 1235.6593500003328
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 52,
+        "food_kg": 625.6000000000568,
+        "o2_kg": 200.0,
+        "water_kg": 1230.4762000003393
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 53,
+        "food_kg": 618.4000000000578,
+        "o2_kg": 200.0,
+        "water_kg": 1225.2930500003458
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 54,
+        "food_kg": 611.2000000000589,
+        "o2_kg": 200.0,
+        "water_kg": 1220.1099000003524
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 55,
+        "food_kg": 604.00000000006,
+        "o2_kg": 200.0,
+        "water_kg": 1214.9267500003589
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 56,
+        "food_kg": 596.8000000000611,
+        "o2_kg": 200.0,
+        "water_kg": 1209.7436000003654
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 57,
+        "food_kg": 589.6000000000622,
+        "o2_kg": 200.0,
+        "water_kg": 1204.560450000372
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 58,
+        "food_kg": 582.4000000000633,
+        "o2_kg": 200.0,
+        "water_kg": 1199.3773000003785
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 59,
+        "food_kg": 575.2000000000644,
+        "o2_kg": 200.0,
+        "water_kg": 1194.194150000385
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 60,
+        "food_kg": 568.0000000000655,
+        "o2_kg": 200.0,
+        "water_kg": 1189.0110000003915
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 61,
+        "food_kg": 560.8000000000666,
+        "o2_kg": 200.0,
+        "water_kg": 1183.827850000398
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 62,
+        "food_kg": 553.6000000000677,
+        "o2_kg": 200.0,
+        "water_kg": 1178.6447000004046
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 63,
+        "food_kg": 546.4000000000688,
+        "o2_kg": 200.0,
+        "water_kg": 1173.461550000411
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 64,
+        "food_kg": 539.2000000000698,
+        "o2_kg": 200.0,
+        "water_kg": 1168.2784000004176
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 65,
+        "food_kg": 532.0000000000709,
+        "o2_kg": 200.0,
+        "water_kg": 1163.0952500004241
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 66,
+        "food_kg": 524.800000000072,
+        "o2_kg": 200.0,
+        "water_kg": 1157.9121000004307
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 67,
+        "food_kg": 517.6000000000731,
+        "o2_kg": 200.0,
+        "water_kg": 1152.7289500004372
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 68,
+        "food_kg": 510.4000000000739,
+        "o2_kg": 200.0,
+        "water_kg": 1147.5458000004437
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 69,
+        "food_kg": 503.2000000000736,
+        "o2_kg": 200.0,
+        "water_kg": 1142.3626500004502
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 70,
+        "food_kg": 496.0000000000733,
+        "o2_kg": 200.0,
+        "water_kg": 1137.1795000004568
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 71,
+        "food_kg": 488.80000000007306,
+        "o2_kg": 200.0,
+        "water_kg": 1131.9963500004633
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 72,
+        "food_kg": 481.6000000000728,
+        "o2_kg": 200.0,
+        "water_kg": 1126.8132000004698
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 73,
+        "food_kg": 474.4000000000725,
+        "o2_kg": 200.0,
+        "water_kg": 1121.6300500004763
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 74,
+        "food_kg": 467.20000000007224,
+        "o2_kg": 200.0,
+        "water_kg": 1116.4469000004829
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 75,
+        "food_kg": 460.00000000007196,
+        "o2_kg": 200.0,
+        "water_kg": 1111.2637500004894
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 76,
+        "food_kg": 452.8000000000717,
+        "o2_kg": 200.0,
+        "water_kg": 1106.080600000496
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 77,
+        "food_kg": 445.6000000000714,
+        "o2_kg": 200.0,
+        "water_kg": 1100.8974500005024
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 78,
+        "food_kg": 438.40000000007115,
+        "o2_kg": 200.0,
+        "water_kg": 1095.714300000509
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 79,
+        "food_kg": 431.2000000000709,
+        "o2_kg": 200.0,
+        "water_kg": 1090.5311500005155
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 80,
+        "food_kg": 424.0000000000706,
+        "o2_kg": 200.0,
+        "water_kg": 1085.348000000522
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 81,
+        "food_kg": 416.8000000000703,
+        "o2_kg": 200.0,
+        "water_kg": 1080.1648500005285
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 82,
+        "food_kg": 409.60000000007005,
+        "o2_kg": 200.0,
+        "water_kg": 1074.981700000535
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 83,
+        "food_kg": 402.4000000000698,
+        "o2_kg": 200.0,
+        "water_kg": 1069.7985500005416
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 84,
+        "food_kg": 395.2000000000695,
+        "o2_kg": 200.0,
+        "water_kg": 1064.615400000548
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 85,
+        "food_kg": 388.00000000006924,
+        "o2_kg": 200.0,
+        "water_kg": 1059.4322500005546
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 86,
+        "food_kg": 380.80000000006896,
+        "o2_kg": 200.0,
+        "water_kg": 1054.2491000005612
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 87,
+        "food_kg": 373.6000000000687,
+        "o2_kg": 200.0,
+        "water_kg": 1049.0659500005677
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 88,
+        "food_kg": 366.4000000000684,
+        "o2_kg": 200.0,
+        "water_kg": 1043.8828000005742
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 89,
+        "food_kg": 359.20000000006814,
+        "o2_kg": 200.0,
+        "water_kg": 1038.6996500005807
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 90,
+        "food_kg": 352.00000000006787,
+        "o2_kg": 200.0,
+        "water_kg": 1033.5165000005873
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 91,
+        "food_kg": 344.8000000000676,
+        "o2_kg": 200.0,
+        "water_kg": 1028.3333500005938
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 92,
+        "food_kg": 337.6000000000673,
+        "o2_kg": 200.0,
+        "water_kg": 1023.1502000005985
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 93,
+        "food_kg": 330.40000000006705,
+        "o2_kg": 200.0,
+        "water_kg": 1017.9670500005968
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 94,
+        "food_kg": 323.2000000000668,
+        "o2_kg": 200.0,
+        "water_kg": 1012.7839000005952
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 95,
+        "food_kg": 316.0000000000665,
+        "o2_kg": 200.0,
+        "water_kg": 1007.6007500005935
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 96,
+        "food_kg": 308.80000000006623,
+        "o2_kg": 200.0,
+        "water_kg": 1002.4176000005918
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 97,
+        "food_kg": 301.60000000006596,
+        "o2_kg": 200.0,
+        "water_kg": 997.2344500005902
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 98,
+        "food_kg": 294.4000000000657,
+        "o2_kg": 200.0,
+        "water_kg": 992.0513000005885
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 99,
+        "food_kg": 287.2000000000654,
+        "o2_kg": 200.0,
+        "water_kg": 986.8681500005869
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 100,
+        "food_kg": 280.00000000006514,
+        "o2_kg": 200.0,
+        "water_kg": 981.6850000005852
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 101,
+        "food_kg": 272.80000000006487,
+        "o2_kg": 200.0,
+        "water_kg": 976.5018500005835
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 102,
+        "food_kg": 265.6000000000646,
+        "o2_kg": 200.0,
+        "water_kg": 971.3187000005819
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 103,
+        "food_kg": 258.4000000000643,
+        "o2_kg": 200.0,
+        "water_kg": 966.1355500005802
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 104,
+        "food_kg": 251.20000000006405,
+        "o2_kg": 200.0,
+        "water_kg": 960.9524000005786
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 105,
+        "food_kg": 244.00000000006378,
+        "o2_kg": 200.0,
+        "water_kg": 955.7692500005769
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 106,
+        "food_kg": 236.8000000000635,
+        "o2_kg": 200.0,
+        "water_kg": 950.5861000005752
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 107,
+        "food_kg": 229.60000000006323,
+        "o2_kg": 200.0,
+        "water_kg": 945.4029500005736
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 108,
+        "food_kg": 222.40000000006296,
+        "o2_kg": 200.0,
+        "water_kg": 940.2198000005719
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 109,
+        "food_kg": 215.2000000000627,
+        "o2_kg": 200.0,
+        "water_kg": 935.0366500005703
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 110,
+        "food_kg": 208.0000000000624,
+        "o2_kg": 200.0,
+        "water_kg": 929.8535000005686
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 111,
+        "food_kg": 200.80000000006214,
+        "o2_kg": 200.0,
+        "water_kg": 924.6703500005669
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 112,
+        "food_kg": 193.60000000006187,
+        "o2_kg": 200.0,
+        "water_kg": 919.4872000005653
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 113,
+        "food_kg": 186.4000000000616,
+        "o2_kg": 200.0,
+        "water_kg": 914.3040500005636
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 114,
+        "food_kg": 179.20000000006132,
+        "o2_kg": 200.0,
+        "water_kg": 909.120900000562
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 115,
+        "food_kg": 172.00000000006105,
+        "o2_kg": 200.0,
+        "water_kg": 903.9377500005603
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 116,
+        "food_kg": 164.80000000006078,
+        "o2_kg": 200.0,
+        "water_kg": 898.7546000005586
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 117,
+        "food_kg": 157.6000000000605,
+        "o2_kg": 200.0,
+        "water_kg": 893.571450000557
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 118,
+        "food_kg": 150.40000000006023,
+        "o2_kg": 200.0,
+        "water_kg": 888.3883000005553
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 119,
+        "food_kg": 143.20000000005996,
+        "o2_kg": 200.0,
+        "water_kg": 883.2051500005537
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 120,
+        "food_kg": 136.00000000005969,
+        "o2_kg": 200.0,
+        "water_kg": 878.022000000552
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 121,
+        "food_kg": 128.8000000000594,
+        "o2_kg": 200.0,
+        "water_kg": 872.8388500005503
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 122,
+        "food_kg": 121.60000000005945,
+        "o2_kg": 200.0,
+        "water_kg": 867.6557000005487
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 123,
+        "food_kg": 114.40000000005952,
+        "o2_kg": 200.0,
+        "water_kg": 862.472550000547
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 124,
+        "food_kg": 107.20000000005959,
+        "o2_kg": 200.0,
+        "water_kg": 857.2894000005454
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 125,
+        "food_kg": 100.00000000005966,
+        "o2_kg": 200.0,
+        "water_kg": 852.1062500005437
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 126,
+        "food_kg": 92.80000000005973,
+        "o2_kg": 200.0,
+        "water_kg": 846.923100000542
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 127,
+        "food_kg": 85.6000000000598,
+        "o2_kg": 200.0,
+        "water_kg": 841.7399500005404
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 128,
+        "food_kg": 78.40000000005986,
+        "o2_kg": 200.0,
+        "water_kg": 836.5568000005387
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 129,
+        "food_kg": 71.20000000005993,
+        "o2_kg": 200.0,
+        "water_kg": 831.373650000537
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 130,
+        "food_kg": 64.00000000006,
+        "o2_kg": 200.0,
+        "water_kg": 826.1905000005354
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 131,
+        "food_kg": 56.800000000060066,
+        "o2_kg": 200.0,
+        "water_kg": 821.0073500005337
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 132,
+        "food_kg": 49.600000000060135,
+        "o2_kg": 200.0,
+        "water_kg": 815.8242000005321
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 133,
+        "food_kg": 42.4000000000602,
+        "o2_kg": 200.0,
+        "water_kg": 810.6410500005304
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 134,
+        "food_kg": 35.20000000006027,
+        "o2_kg": 200.0,
+        "water_kg": 805.4579000005288
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 135,
+        "food_kg": 28.00000000006029,
+        "o2_kg": 200.0,
+        "water_kg": 800.2747500005271
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 136,
+        "food_kg": 20.800000000060272,
+        "o2_kg": 200.0,
+        "water_kg": 795.0916000005254
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 137,
+        "food_kg": 13.600000000060255,
+        "o2_kg": 200.0,
+        "water_kg": 789.9084500005238
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 138,
+        "food_kg": 6.400000000060244,
+        "o2_kg": 200.0,
+        "water_kg": 784.7253000005221
+      },
+      {
+        "battery_kwh": 600.0,
+        "dark_hours": 0,
+        "day": 139,
+        "food_kg": 0.0,
+        "o2_kg": 200.0,
+        "water_kg": 779.9740791671873
+      }
+    ],
+    "ended": "food",
+    "ended_day": 139,
+    "food_grown_kg_day": 0.0,
+    "o2_made_kg_day": 3.3579856115105575,
+    "power_need_kw": 4.9212,
+    "verdict": "On day 139 the base ran out of food.",
+    "water_back_kg_day": 12.592446043166147
+  },
+  "bases": [
+    {
+      "design": {
+        "battery_kwh": 600.0,
+        "crew": 4,
+        "days": 180,
+        "electrolysis": true,
+        "food_kg": 1000.0,
+        "greenhouse_m2": 0.0,
+        "ice_kg_day": 0.0,
+        "o2_kg": 200.0,
+        "reactor_kw": 10.0,
+        "recycling": 0.9,
+        "sabatier": false,
+        "site": "moon",
+        "solar_kw": 40.0,
+        "water_kg": 1500.0
+      },
+      "id": "moon_outpost",
+      "name": "Moon outpost"
+    },
+    {
+      "design": {
+        "battery_kwh": 200.0,
+        "crew": 4,
+        "days": 180,
+        "electrolysis": true,
+        "food_kg": 1000.0,
+        "greenhouse_m2": 80.0,
+        "ice_kg_day": 5.0,
+        "o2_kg": 200.0,
+        "reactor_kw": 0.0,
+        "recycling": 0.9,
+        "sabatier": true,
+        "site": "mars",
+        "solar_kw": 60.0,
+        "water_kg": 1500.0
+      },
+      "id": "mars_base",
+      "name": "Mars base"
+    },
+    {
+      "design": {
+        "battery_kwh": 100.0,
+        "crew": 4,
+        "days": 180,
+        "electrolysis": false,
+        "food_kg": 1000.0,
+        "greenhouse_m2": 0.0,
+        "ice_kg_day": 0.0,
+        "o2_kg": 200.0,
+        "reactor_kw": 0.0,
+        "recycling": 0.0,
+        "sabatier": false,
+        "site": "moon",
+        "solar_kw": 40.0,
+        "water_kg": 1500.0
+      },
+      "id": "moon_tent",
+      "name": "Moon tent: stores only"
+    }
+  ],
   "planets": [
     {
       "design": {

@@ -251,6 +251,7 @@ for (const [tab, first] of [
   ['docking', 'Approach, side view'],
   ['aircraft', 'Attitude'],
   ['rover', 'Course · Moon, Loose dust (regolith)'],
+  ['base', 'Stores over time'],
 ] as const) {
   test(`vehicles ${tab} reads clearly`, async ({ page }) => {
     await page.goto(`/gallery.html?view=vehicles&tab=${tab}`);

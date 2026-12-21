@@ -72,6 +72,8 @@
     "allow-teacher-set-controls",
     "allow-teacher-gallery",
     "allow-gallery-hide",
+    "allow-base-presets",
+    "allow-base-run",
     "allow-crew-list",
     "allow-crew-create",
     "allow-crew-join",

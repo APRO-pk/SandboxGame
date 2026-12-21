@@ -1,7 +1,8 @@
 //! Version 2 commands: the planet editor and the scenario roller.
 
 use crate::ipc::{
-    PlanetDesign, PlanetEntry, PlanetLayer, PlanetReport, RollAsk, RollView, WorldState,
+    BaseDay, BaseDesign, BaseEntry, BaseRun, PlanetDesign, PlanetEntry, PlanetLayer, PlanetReport,
+    RollAsk, RollView, WorldState,
 };
 use crate::{SharedState, classroom, lock};
 use sandbox_game::roller;
@@ -197,6 +198,116 @@ pub fn roll_scenario(args: RollAsk) -> Result<RollView, String> {
     roll_view(&args)
 }
 
+// ---- Survival bases ----
+
+use sandbox_vehicles::base::{self, Shortage, Site};
+
+fn base_view(d: &base::Design, days: u32) -> BaseDesign {
+    BaseDesign {
+        site: if d.site == Site::Moon { "moon" } else { "mars" }.into(),
+        crew: d.crew,
+        solar_kw: d.solar_kw,
+        battery_kwh: d.battery_kwh,
+        reactor_kw: d.reactor_kw,
+        electrolysis: d.electrolysis,
+        recycling: d.recycling,
+        sabatier: d.sabatier,
+        greenhouse_m2: d.greenhouse_m2,
+        o2_kg: d.o2_kg,
+        water_kg: d.water_kg,
+        food_kg: d.food_kg,
+        ice_kg_day: d.ice_kg_day,
+        days,
+    }
+}
+
+fn base_of(v: &BaseDesign) -> Result<base::Design, String> {
+    Ok(base::Design {
+        site: match v.site.as_str() {
+            "moon" => Site::Moon,
+            "mars" => Site::Mars,
+            _ => return Err("a base is on the Moon or Mars".into()),
+        },
+        crew: v.crew,
+        solar_kw: v.solar_kw,
+        battery_kwh: v.battery_kwh,
+        reactor_kw: v.reactor_kw,
+        electrolysis: v.electrolysis,
+        recycling: v.recycling,
+        sabatier: v.sabatier,
+        greenhouse_m2: v.greenhouse_m2,
+        o2_kg: v.o2_kg,
+        water_kg: v.water_kg,
+        food_kg: v.food_kg,
+        ice_kg_day: v.ice_kg_day,
+    })
+}
+
+#[tauri::command]
+pub fn base_presets() -> Vec<BaseEntry> {
+    base::presets()
+        .into_iter()
+        .map(|(id, name, d)| BaseEntry {
+            id: id.into(),
+            name: name.into(),
+            design: base_view(&d, 180),
+        })
+        .collect()
+}
+
+pub fn base_result(v: &BaseDesign) -> Result<BaseRun, String> {
+    if !(1..=1000).contains(&v.days) {
+        return Err("run a base for 1 to 1000 days".into());
+    }
+    let r = base_of(v)?.run(v.days)?;
+    let (ended, ended_day, verdict) = match r.ended {
+        None => (None, None, format!("The crew lasted all {} days.", v.days)),
+        Some((s, day)) => {
+            let (id, words) = match s {
+                Shortage::Oxygen => ("oxygen", "ran out of oxygen"),
+                Shortage::Water => ("water", "ran out of water"),
+                Shortage::Food => ("food", "ran out of food"),
+                Shortage::Power => ("power", "lost power for heat and air"),
+            };
+            (
+                Some(id.to_string()),
+                Some(day),
+                format!("On day {day} the base {words}."),
+            )
+        }
+    };
+    Ok(BaseRun {
+        days: r
+            .days
+            .iter()
+            .map(|d| BaseDay {
+                day: d.day,
+                o2_kg: d.o2_kg,
+                water_kg: d.water_kg,
+                food_kg: d.food_kg,
+                battery_kwh: d.battery_kwh,
+                dark_hours: d.dark_hours,
+            })
+            .collect(),
+        ended,
+        ended_day,
+        verdict,
+        power_need_kw: r.power_need_kw,
+        o2_made_kg_day: r.o2_made_kg_day,
+        water_back_kg_day: r.water_back_kg_day,
+        food_grown_kg_day: r.food_grown_kg_day,
+    })
+}
+
+#[tauri::command]
+pub fn base_run(state: tauri::State<'_, SharedState>, args: BaseDesign) -> Result<BaseRun, String> {
+    let r = base_result(&args)?;
+    if let Ok(mut s) = lock(&state) {
+        crate::play::record(&mut s, "base_run");
+    }
+    Ok(r)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -252,7 +363,10 @@ mod tests {
     /// visual tests.
     #[test]
     fn v2_fixture() {
+        let bases = base_presets();
         let v = serde_json::json!({
+            "bases": bases,
+            "base_run": base_result(&bases[0].design).expect("run"),
             "planets": presets(),
             "roll": roll_view(&RollAsk { code: Some("7K3QX2MD".into()), daily: false }).expect("roll"),
         });

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-base-presets"
+description = "Enables the base_presets command without any pre-configured scope."
+commands.allow = ["base_presets"]
+
+[[permission]]
+identifier = "deny-base-presets"
+description = "Denies the base_presets command without any pre-configured scope."
+commands.deny = ["base_presets"]

@@ -6,12 +6,13 @@
 <script lang="ts">
   import VehiclesScreen from '../vehicles/VehiclesScreen.svelte';
   import fixture from '../../tests/visual/fixtures/vehicles.json';
+  import v2 from '../../tests/visual/fixtures/v2.json';
 
-  const tab = (new URLSearchParams(location.search).get('tab') ?? 'satellite') as 'satellite' | 'docking' | 'aircraft' | 'rover';
+  const tab = (new URLSearchParams(location.search).get('tab') ?? 'satellite') as 'satellite' | 'docking' | 'aircraft' | 'rover' | 'base';
   const data = fixture as unknown as NonNullable<import('svelte').ComponentProps<typeof VehiclesScreen>['fixture']>;
 </script>
 
-<div class="page"><VehiclesScreen initialTab={tab} fixture={data} onerror={() => {}} /></div>
+<div class="page"><VehiclesScreen initialTab={tab} fixture={{ ...data, base: v2 as any }} onerror={() => {}} /></div>
 
 <style>
   .page { position: absolute; top: 24px; left: 16px; right: 16px; }

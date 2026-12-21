@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-base-run"
+description = "Enables the base_run command without any pre-configured scope."
+commands.allow = ["base_run"]
+
+[[permission]]
+identifier = "deny-base-run"
+description = "Denies the base_run command without any pre-configured scope."
+commands.deny = ["base_run"]

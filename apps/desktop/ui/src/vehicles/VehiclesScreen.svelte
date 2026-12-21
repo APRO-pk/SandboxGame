@@ -5,7 +5,7 @@
   aircraft W/S stick, Shift/Ctrl throttle; rover W/S drive, Space brake.
 -->
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, type ComponentProps } from 'svelte';
   import Button from '../glass/Button.svelte';
   import Toolbar from '../glass/Toolbar.svelte';
   import Frame from './Frame.svelte';
@@ -13,23 +13,24 @@
   import Docking from './Docking.svelte';
   import Aircraft from './Aircraft.svelte';
   import Rover from './Rover.svelte';
+  import Base from './Base.svelte';
   import { call, on, type SatAsk, type SatReport, type VehicleControl, type VehicleStart, type VehicleSummary } from '../world/bridge';
   import { clock } from './fmt';
 
-  type Tab = 'satellite' | 'docking' | 'aircraft' | 'rover';
+  type Tab = 'satellite' | 'docking' | 'aircraft' | 'rover' | 'base';
   let {
     initialTab = 'satellite',
     fixture = null,
     onerror,
   }: {
     initialTab?: Tab;
-    fixture?: { sat: { ask: SatAsk; report: SatReport }; live: Partial<Record<Tab, VehicleSummary>> } | null;
+    fixture?: { sat: { ask: SatAsk; report: SatReport }; live: Partial<Record<Tab, VehicleSummary>>; base?: ComponentProps<typeof Base>['fixture'] } | null;
     onerror: (m: string) => void;
   } = $props();
 
   let tab = $state<Tab>(initialTab);
   let live = $state<VehicleSummary | null>(fixture?.live[initialTab] ?? null);
-  const first = (t: Tab): VehicleStart['kind'] => (t === 'satellite' ? 'docking' : t);
+  const first = (t: Tab): VehicleStart['kind'] => (t === 'satellite' || t === 'base' ? 'docking' : t);
   const firstScenario = (t: Tab) => (t === 'aircraft' ? 'runway' : t === 'rover' ? '' : 'behind');
   // svelte-ignore state_referenced_locally
   let start = $state<VehicleStart>({ kind: first(initialTab), scenario: firstScenario(initialTab), design: 'trainer', world: 'moon', surface: 'regolith', slope_deg: 15 });
@@ -45,7 +46,7 @@
   function pick(t: Tab) {
     tab = t;
     live = fixture?.live[t] ?? null;
-    if (t !== 'satellite') {
+    if (t !== 'satellite' && t !== 'base') {
       start.kind = first(t);
       start.scenario = firstScenario(t);
     }
@@ -94,7 +95,7 @@
 <div class="vehicles">
   <div class="bar">
     <Toolbar label="Vehicles">
-      {#each [['satellite', 'Satellite'], ['docking', 'Docking'], ['aircraft', 'Aircraft'], ['rover', 'Rover']] as [id, name] (id)}
+      {#each [['satellite', 'Satellite'], ['docking', 'Docking'], ['aircraft', 'Aircraft'], ['rover', 'Rover'], ['base', 'Base']] as [id, name] (id)}
         <Button pressed={tab === id} onclick={() => pick(id as Tab)}>{name}</Button>
       {/each}
     </Toolbar>
@@ -103,6 +104,8 @@
 
   {#if tab === 'satellite'}
     <Satellite fixture={fixture?.sat ?? null} {onerror} />
+  {:else if tab === 'base'}
+    <Base fixture={fixture?.base ?? null} {onerror} />
   {:else}
     <div class="setup">
       <Frame label="Start">

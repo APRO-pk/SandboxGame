@@ -699,6 +699,22 @@ export type HideArgs = { id: number, class_id: number, hidden: boolean, };
 
 export type SetControls = { class_id: number, controls: ClassControls, };
 
+export type BaseDesign = { 
+/**
+ * moon or mars.
+ */
+site: string, crew: number, solar_kw: number, battery_kwh: number, reactor_kw: number, electrolysis: boolean, recycling: number, sabatier: boolean, greenhouse_m2: number, o2_kg: number, water_kg: number, food_kg: number, ice_kg_day: number, days: number, };
+
+export type BaseEntry = { id: string, name: string, design: BaseDesign, };
+
+export type BaseDay = { day: number, o2_kg: number, water_kg: number, food_kg: number, battery_kwh: number, dark_hours: number, };
+
+export type BaseRun = { days: Array<BaseDay>, 
+/**
+ * oxygen, water, food or power; none if the base lasted.
+ */
+ended: string | null, ended_day: number | null, verdict: string, power_need_kw: number, o2_made_kg_day: number, water_back_kg_day: number, food_grown_kg_day: number, };
+
 export type CrewMember = { name: string, role: string, };
 
 export type CrewRow = { id: number, title: string, sealed: number, members: Array<CrewMember>, };
@@ -900,6 +916,8 @@ export type Commands = {
   agency_join: { args: NameArg; result: AgencyState };
   review_submit: { args: ReviewSubmit; result: AgencyState };
   review_sign: { args: ReviewSign; result: AgencyState };
+  base_presets: { args: null; result: BaseEntry[] };
+  base_run: { args: BaseDesign; result: BaseRun };
 };
 
 export type Events = {

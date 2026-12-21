@@ -65,6 +65,8 @@ const COMMANDS: &[&str] = &[
     "teacher_set_controls",
     "teacher_gallery",
     "gallery_hide",
+    "base_presets",
+    "base_run",
     "crew_list",
     "crew_create",
     "crew_join",

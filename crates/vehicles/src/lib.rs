@@ -4,6 +4,7 @@
 //! only, fixed steps), so its results replay the same on every machine.
 
 pub mod aircraft;
+pub mod base;
 pub mod docking;
 pub mod heating;
 pub mod rover;

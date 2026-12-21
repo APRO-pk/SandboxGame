@@ -1415,6 +1415,8 @@ pub fn run() {
             lessons::teacher_set_controls,
             lessons::teacher_gallery,
             lessons::gallery_hide,
+            v2::base_presets,
+            v2::base_run,
             crew::crew_list,
             crew::crew_create,
             crew::crew_join,
