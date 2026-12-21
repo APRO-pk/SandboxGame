@@ -72,6 +72,7 @@
     "allow-teacher-set-controls",
     "allow-teacher-gallery",
     "allow-gallery-hide",
+    "allow-explore",
     "allow-pack-list",
     "allow-pack-install",
     "allow-pack-remove",

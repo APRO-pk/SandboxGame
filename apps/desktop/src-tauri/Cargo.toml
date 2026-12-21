@@ -32,6 +32,7 @@ sandbox-bench.workspace = true
 sandbox-vehicles.workspace = true
 sandbox-game.workspace = true
 sandbox-script.workspace = true
+sandbox-explore.workspace = true
 serde_json.workspace = true
 ureq = { version = "3", features = ["json"] }
 ed25519-dalek = "2"

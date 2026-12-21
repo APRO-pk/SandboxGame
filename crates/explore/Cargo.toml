@@ -1,0 +1,16 @@
+[package]
+name = "sandbox-explore"
+description = "The dream list: n-body gravity, fluids, radiation belts, the sky over time, light and decay, test-stand data, industrial chemistry and the imaginary lab. Simulation crate: no UI, file or network I/O."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+sandbox-core.workspace = true
+sandbox-chem.workspace = true
+serde.workspace = true
+
+[lints]
+workspace = true

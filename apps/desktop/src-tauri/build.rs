@@ -65,6 +65,7 @@ const COMMANDS: &[&str] = &[
     "teacher_set_controls",
     "teacher_gallery",
     "gallery_hide",
+    "explore",
     "pack_list",
     "pack_install",
     "pack_remove",

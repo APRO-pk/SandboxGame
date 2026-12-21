@@ -3833,6 +3833,7 @@ dependencies = [
  "sandbox-chem",
  "sandbox-class",
  "sandbox-core",
+ "sandbox-explore",
  "sandbox-formats",
  "sandbox-game",
  "sandbox-orbits",
@@ -3852,6 +3853,15 @@ dependencies = [
  "ureq",
  "wat",
  "wgpu",
+]
+
+[[package]]
+name = "sandbox-explore"
+version = "0.1.0"
+dependencies = [
+ "sandbox-chem",
+ "sandbox-core",
+ "serde",
 ]
 
 [[package]]

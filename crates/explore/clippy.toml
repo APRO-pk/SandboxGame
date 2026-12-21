@@ -1,0 +1,42 @@
+# Determinism rules for the simulation crates (core, orbits, chem, formats).
+# This file is copied into each of those crates; tools/depcheck.sh fails if the copies differ.
+# Stack doc section 6: no platform maths, no wall clock, no hash map iteration order.
+disallowed-methods = [
+    { path = "f64::sin", reason = "use det_math" },
+    { path = "f64::cos", reason = "use det_math" },
+    { path = "f64::tan", reason = "use det_math" },
+    { path = "f64::sin_cos", reason = "use det_math" },
+    { path = "f64::asin", reason = "use det_math" },
+    { path = "f64::acos", reason = "use det_math" },
+    { path = "f64::atan", reason = "use det_math" },
+    { path = "f64::atan2", reason = "use det_math" },
+    { path = "f64::sinh", reason = "use det_math" },
+    { path = "f64::cosh", reason = "use det_math" },
+    { path = "f64::tanh", reason = "use det_math" },
+    { path = "f64::exp", reason = "use det_math" },
+    { path = "f64::exp2", reason = "use det_math" },
+    { path = "f64::exp_m1", reason = "use det_math" },
+    { path = "f64::ln", reason = "use det_math" },
+    { path = "f64::ln_1p", reason = "use det_math" },
+    { path = "f64::log", reason = "use det_math" },
+    { path = "f64::log2", reason = "use det_math" },
+    { path = "f64::log10", reason = "use det_math" },
+    { path = "f64::powf", reason = "use det_math" },
+    { path = "f64::powi", reason = "use det_math" },
+    { path = "f64::cbrt", reason = "use det_math" },
+    { path = "f64::hypot", reason = "use det_math" },
+    { path = "f32::sin", reason = "the sim uses f64 through det_math" },
+    { path = "f32::cos", reason = "the sim uses f64 through det_math" },
+    { path = "f32::tan", reason = "the sim uses f64 through det_math" },
+    { path = "f32::atan2", reason = "the sim uses f64 through det_math" },
+    { path = "f32::exp", reason = "the sim uses f64 through det_math" },
+    { path = "f32::ln", reason = "the sim uses f64 through det_math" },
+    { path = "f32::powf", reason = "the sim uses f64 through det_math" },
+    { path = "f32::powi", reason = "the sim uses f64 through det_math" },
+    { path = "std::time::Instant::now", reason = "the sim is driven by the tick counter, never the wall clock" },
+    { path = "std::time::SystemTime::now", reason = "the sim is driven by the tick counter, never the wall clock" },
+]
+disallowed-types = [
+    { path = "std::collections::HashMap", reason = "iteration order is not deterministic: use BTreeMap or sorted ids" },
+    { path = "std::collections::HashSet", reason = "iteration order is not deterministic: use BTreeSet or sorted ids" },
+]

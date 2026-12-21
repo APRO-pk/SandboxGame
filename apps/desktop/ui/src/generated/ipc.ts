@@ -126,7 +126,7 @@ series: string, points: number, };
 
 export type SeriesData = { series: string, points: Array<[number, number]>, };
 
-export type Screen = "build" | "flight" | "map" | "lab" | "vehicles" | "worlds" | "game" | "lessons";
+export type Screen = "build" | "flight" | "map" | "lab" | "vehicles" | "worlds" | "game" | "lessons" | "explore";
 
 export type SetScreen = { screen: Screen, };
 
@@ -699,6 +699,8 @@ export type HideArgs = { id: number, class_id: number, hidden: boolean, };
 
 export type SetControls = { class_id: number, controls: ClassControls, };
 
+export type ExploreAsk = { tool: string, input: Record<string, unknown>, };
+
 export type PackRow = { id: string, name: string, author: string, about: string, credits: Array<string>, 
 /**
  * school (signed by a school this computer trusts), signed or unsigned.
@@ -981,6 +983,7 @@ export type Commands = {
   library_share: { args: LibraryShare; result: LibraryState };
   library_act: { args: LibraryAct; result: LibraryState };
   collection_create: { args: CollectionNewArgs; result: LibraryState };
+  explore: { args: ExploreAsk; result: unknown };
 };
 
 export type Events = {

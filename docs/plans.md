@@ -25,9 +25,9 @@ and tests every push on Windows, macOS and Linux.
 | 2 | Foundations (built; checks on your laptop, see [phase 2 results](phase2/RESULTS.md)) |
 | 3 | Core flight game (built; checks on your laptop, see [phase 3 results](phase3/RESULTS.md)) |
 | 4 | Classroom features (built; the check on your laptop, see [phase 4 results](phase4/RESULTS.md)) |
-| 5 | Version 1 |
-| 6 | Version 2 |
-| 7 | Dream list |
+| 5 | Version 1 (built, see [phase 5 results](phase5/RESULTS.md)) |
+| 6 | Version 2 (built, see [phase 6 results](phase6/RESULTS.md)) |
+| 7 | Dream list (built without VR and school competitions, which the owner dropped; see [phase 7 results](phase7/RESULTS.md)) |
 | 8 | Deploy |
 
 ## Phase 0 checklist

@@ -335,3 +335,21 @@ for (const [tab, first] of [
     await expect(page).toHaveScreenshot(`lessons-${tab}.png`, TEXT_HEAVY);
   });
 }
+
+for (const [tab, first] of [
+  ['nbody', 'Bodies and paths'],
+  ['sky', 'The night sky'],
+  ['radiation', 'Dose along the orbit'],
+  ['fluids', 'Air flowing round a shape'],
+  ['light', 'Spectra: what is the star made of?'],
+  ['stand', 'Measured against the model'],
+  ['industry', 'Plant'],
+  ['imaginary', 'Engine: real against imaginary'],
+  ['coach', 'Questions about your rocket'],
+] as const) {
+  test(`explore ${tab} reads clearly`, async ({ page }) => {
+    await page.goto(`/gallery.html?view=explore&tab=${tab}`);
+    await expect(page.getByRole('region', { name: first })).toBeVisible();
+    await expect(page).toHaveScreenshot(`explore-${tab}.png`, TEXT_HEAVY);
+  });
+}

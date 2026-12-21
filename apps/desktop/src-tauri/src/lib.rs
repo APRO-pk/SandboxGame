@@ -15,6 +15,7 @@
 
 mod class_cmds;
 mod crew;
+mod explore;
 pub use class_cmds::dashboard_of;
 pub mod calc;
 pub mod classroom;
@@ -416,6 +417,7 @@ fn set_screen(state: tauri::State<'_, SharedState>, args: SetScreen) -> Result<(
         Screen::Vehicles => "vehicles",
         Screen::Worlds => "worlds",
         Screen::Game => "game",
+        Screen::Explore => "explore",
         _ => "",
     };
     if s.class.settings.controls.hidden.iter().any(|h| h == name) {
@@ -429,6 +431,7 @@ fn set_screen(state: tauri::State<'_, SharedState>, args: SetScreen) -> Result<(
         || args.screen == Screen::Worlds
         || args.screen == Screen::Game
         || args.screen == Screen::Lessons
+        || args.screen == Screen::Explore
     {
         s.selected = None;
     } else if args.screen == Screen::Build {
@@ -1416,6 +1419,7 @@ pub fn run() {
             lessons::teacher_set_controls,
             lessons::teacher_gallery,
             lessons::gallery_hide,
+            explore::explore,
             packs::pack_list,
             packs::pack_install,
             packs::pack_remove,

@@ -12,6 +12,7 @@ members = [
     "crates/vehicles",
     "crates/game",
     "crates/script",
+    "crates/explore",
     "crates/render",
     "crates/server",
     "crates/tokens",
@@ -39,6 +40,7 @@ sandbox-parts = { path = "crates/parts" }
 sandbox-sim = { path = "crates/sim" }
 sandbox-class = { path = "crates/class" }
 sandbox-vehicles = { path = "crates/vehicles" }
+sandbox-explore = { path = "crates/explore" }
 sandbox-game = { path = "crates/game" }
 sandbox-script = { path = "crates/script" }
 sandbox-render = { path = "crates/render" }
@@ -56,6 +58,10 @@ unsafe_code = "forbid"
 
 [workspace.lints.clippy]
 dbg_macro = "warn"
+
+# The fluid bench runs thousands of grid steps; keep it quick in `tauri dev` too.
+[profile.dev.package.sandbox-explore]
+opt-level = 3
 
 [profile.release]
 lto = "thin"

@@ -273,6 +273,7 @@ pub enum Screen {
     Worlds,
     Game,
     Lessons,
+    Explore,
 }
 
 /// The laws for free play and the rules workbench.
@@ -1514,6 +1515,15 @@ pub struct HideArgs {
     pub hidden: bool,
 }
 
+/// The Explore screen's request: which tool, and its input as JSON.
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct ExploreAsk {
+    pub tool: String,
+    #[cfg_attr(test, ts(type = "Record<string, unknown>"))]
+    pub input: serde_json::Value,
+}
+
 #[derive(Clone, Debug, Deserialize)]
 #[cfg_attr(test, derive(TS))]
 pub struct SetControls {
@@ -1911,7 +1921,7 @@ pub struct CollectionNewArgs {
     pub about: String,
 }
 
-pub const COMMANDS: [(&str, &str, &str); 123] = [
+pub const COMMANDS: [(&str, &str, &str); 124] = [
     ("sim_step_seconds", "null", "number"),
     ("set_panels", "SetPanels", "null"),
     ("set_blur", "Toggle", "null"),
@@ -2035,6 +2045,7 @@ pub const COMMANDS: [(&str, &str, &str); 123] = [
     ("library_share", "LibraryShare", "LibraryState"),
     ("library_act", "LibraryAct", "LibraryState"),
     ("collection_create", "CollectionNewArgs", "LibraryState"),
+    ("explore", "ExploreAsk", "unknown"),
 ];
 
 /// The events the app sends and their payloads.
@@ -2179,6 +2190,7 @@ mod tests {
             ShareArgs::decl(),
             HideArgs::decl(),
             SetControls::decl(),
+            ExploreAsk::decl(),
             PackRow::decl(),
             PackNamed::decl(),
             PackContents::decl(),

@@ -49,6 +49,7 @@
   import PropellantPanel from './lab/PropellantPanel.svelte';
   import WorkPanel from './lab/WorkPanel.svelte';
   import VehiclesScreen from './vehicles/VehiclesScreen.svelte';
+  import ExploreScreen from './explore/ExploreScreen.svelte';
   import WorldsScreen from './worlds/WorldsScreen.svelte';
   import GameScreen from './game/GameScreen.svelte';
   import LessonsScreen from './lessons/LessonsScreen.svelte';
@@ -669,6 +670,7 @@
           </Tooltip>
         {/if}
         {#if !hidden('vehicles')}<Button pressed={screen === 'vehicles'} onclick={() => show('vehicles')}>Vehicles</Button>{/if}
+        {#if !hidden('explore')}<Button pressed={screen === 'explore'} onclick={() => show('explore')}>Explore</Button>{/if}
         {#if !hidden('worlds')}<Button pressed={screen === 'worlds'} onclick={() => show('worlds')}>Worlds</Button>{/if}
         {#if !hidden('game')}<Button pressed={screen === 'game'} onclick={() => show('game')}>Game</Button>{/if}
         <Button pressed={screen === 'lessons'} onclick={() => show('lessons')}>Lessons</Button>
@@ -1085,6 +1087,9 @@
     {#key worldsTab}<div class="vehicles-screen"><WorldsScreen initialTab={worldsTab} onerror={(m) => (message = m)} /></div>{/key}
   {/if}
 
+  {#if screen === 'explore'}
+    <div class="vehicles-screen"><ExploreScreen onerror={(m) => (message = m)} /></div>
+  {/if}
   {#if screen === 'vehicles'}
     {#key vehiclesTab}<div class="vehicles-screen"><VehiclesScreen initialTab={vehiclesTab} onerror={(m) => (message = m)} /></div>{/key}
   {/if}
