@@ -121,3 +121,70 @@ for turn (`crew::tests`). Visual tests `game-crew-flight`, `game-crew-lobby`.
 **Checked:** status logic (waiting, refused, cleared, re-signing), refusal
 reasons, evidence for the orbiter, and the full flow over HTTP. Visual test
 `game-agency`.
+
+## Survival bases
+
+**Built** (`crates/vehicles/src/base.rs`; app **Vehicles → Base**):
+
+- A crew on the Moon (354 hours of sun, then 354 of night) or Mars (a 24.6
+  hour sol, a third of Earth's sunlight). Each person uses 0.84 kg oxygen,
+  3.5 kg water and 1.8 kg food a day and 1 kW for heat and air.
+- Solar panels, a battery, a reactor, splitting water for oxygen (5.5 kWh a
+  kilogram), water recycling, a Sabatier reactor that turns breathed-out CO2
+  back into water, a greenhouse and ice mining.
+- The base runs hour by hour; the panel draws each store over the days and
+  names the first one to run out, and on which day.
+
+**Checked:** oxygen from stores alone runs out on day 59–60; the Moon
+outpost lasts 120 days; with no battery the base fails in the first lunar
+night (day 15–16); Sabatier adds water; bad designs are named. Visual test
+`vehicles-base`.
+
+## Data packs and plug-ins
+
+**Built** (`crates/formats/src/datapack.rs`, `apps/desktop/src-tauri/src/packs.rs`;
+app **Game → Packs**; example `assets/packs/starter.datapack.json`):
+
+- One JSON file (`sandbox-datapack`, schema 1) holding challenges, planets,
+  text scripts and WebAssembly plug-ins, up to 64 things and 4 MB.
+- On install every item is checked the way it will be used: challenges as
+  missions, planets by the planet editor, scripts by the parser, plug-ins by
+  the loader, which refuses any import by name. A signed pack whose
+  signature no longer matches is refused. Packs signed by a school this
+  computer has joined show **From your school**; others show **Signed** or
+  **Unsigned**.
+- Challenges copy into your own challenges (practice, never marked);
+  scripts load into the Program tab; planets fly the next launch; a plug-in
+  gives its reading for the speed, mass and height you type.
+
+**Checked:** the example pack installs and its kinetic energy plug-in reads
+1 MJ for 2 t at 1 km/s; a plug-in importing `wasi.fd_write` is refused; a
+broken script or challenge is named; a changed signed pack is refused and a
+school key is recognised; pack challenges land in your challenges. Visual
+test `game-packs`.
+
+## The public library and teacher collections
+
+**Built** (server `crates/server/src/api/library.rs`; app **Game → Library**):
+
+- Anyone in the school shares a pack made from their own challenges and
+  text program. It waits for the teacher; the teacher approves it or sends
+  it back with a reason the author sees. The teacher's own shares go
+  straight on the shelf.
+- The server checks scripts and plug-ins on the way in and **signs** every
+  approved pack it hands out, so the app shows it as from the school.
+- Ratings of 1 to 5 stars, one per person. **Remix** shares a new version
+  that credits the whole chain ("Orbit kit by Ayesha").
+- **Report** with a reason; three reports take an item off the shelf until
+  the teacher looks again, with the reasons in the queue.
+- Teachers make **collections** of approved items for the class.
+
+**Checked:** over real HTTP (`crates/server/tests/library.rs`): pending
+items are hidden from others; a plug-in that imports is refused; send-back
+needs a reason; approved packs are signed and a changed one fails the
+signature; ratings average; a remix credits the original; collections take
+approved items only and only from the teacher; three reports hide an item
+and show in the queue. Visual test `game-library`.
+
+**Not yet:** the library lives on the school server, so it is shared within
+one school. There is no internet-wide library.

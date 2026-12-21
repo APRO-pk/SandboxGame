@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 use std::sync::{Mutex, MutexGuard};
 
 pub mod crew;
+pub mod library;
 pub use crew::{CrewInfo, ReviewInfo};
 
 const SCHEMA: &str = "
@@ -129,6 +130,7 @@ impl Db {
         .map_err(err)?;
         conn.execute_batch(SCHEMA).map_err(err)?;
         conn.execute_batch(crew::SCHEMA).map_err(err)?;
+        conn.execute_batch(library::SCHEMA).map_err(err)?;
         Ok(Db {
             conn: Mutex::new(conn),
         })

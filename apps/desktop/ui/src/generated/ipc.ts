@@ -699,6 +699,58 @@ export type HideArgs = { id: number, class_id: number, hidden: boolean, };
 
 export type SetControls = { class_id: number, controls: ClassControls, };
 
+export type PackRow = { id: string, name: string, author: string, about: string, credits: Array<string>, 
+/**
+ * school (signed by a school this computer trusts), signed or unsigned.
+ */
+trust: string, challenges: number, planets: number, scripts: number, plugins: number, };
+
+export type PackNamed = { name: string, text: string, };
+
+export type PackContents = { row: PackRow, 
+/**
+ * Each challenge's name and goal in words.
+ */
+challenges: Array<PackNamed>, planets: Array<PlanetDesign>, scripts: Array<PackNamed>, 
+/**
+ * Each plug-in's name and what it says it reads.
+ */
+plugins: Array<PackNamed>, };
+
+export type PluginTry = { pack: string, index: number, time_s: number, altitude_m: number, speed_m_s: number, vertical_m_s: number, mass_kg: number, thrust_n: number, };
+
+export type LibRow = { id: number, name: string, author: string, about: string, 
+/**
+ * pending, approved or rejected.
+ */
+status: string, reason: string, counts: Array<number>, credits: Array<string>, stars: number, ratings: number, reports: Array<string>, mine: boolean, };
+
+export type CollectionRow = { id: number, title: string, about: string, items: Array<LibRow>, };
+
+export type LibraryState = { teacher: boolean, items: Array<LibRow>, queue: Array<LibRow>, collections: Array<CollectionRow>, };
+
+export type LibraryShare = { name: string, about: string, 
+/**
+ * Names of the player's own challenges to include.
+ */
+challenges: Array<string>, 
+/**
+ * Include the text program from the Program tab.
+ */
+include_program: boolean, planet: PlanetDesign | null, remix_of: number | null, };
+
+export type LibraryAct = { id: number, 
+/**
+ * rate, report, approve, reject or collect.
+ */
+act: string, stars: number, reason: string, 
+/**
+ * The collection, for collect.
+ */
+collection: number, };
+
+export type CollectionNewArgs = { title: string, about: string, };
+
 export type BaseDesign = { 
 /**
  * moon or mars.
@@ -918,6 +970,17 @@ export type Commands = {
   review_sign: { args: ReviewSign; result: AgencyState };
   base_presets: { args: null; result: BaseEntry[] };
   base_run: { args: BaseDesign; result: BaseRun };
+  pack_list: { args: null; result: PackRow[] };
+  pack_install: { args: PathArg; result: PackRow[] };
+  pack_remove: { args: NameArg; result: PackRow[] };
+  pack_open: { args: NameArg; result: PackContents };
+  pack_add_challenges: { args: NameArg; result: number };
+  plugin_try: { args: PluginTry; result: number };
+  library_state: { args: null; result: LibraryState };
+  library_get: { args: ServerId; result: PackRow[] };
+  library_share: { args: LibraryShare; result: LibraryState };
+  library_act: { args: LibraryAct; result: LibraryState };
+  collection_create: { args: CollectionNewArgs; result: LibraryState };
 };
 
 export type Events = {

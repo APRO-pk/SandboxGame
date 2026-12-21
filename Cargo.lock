@@ -3850,6 +3850,7 @@ dependencies = [
  "tokio",
  "ts-rs",
  "ureq",
+ "wat",
  "wgpu",
 ]
 
@@ -3927,11 +3928,13 @@ dependencies = [
  "sandbox-core",
  "sandbox-formats",
  "sandbox-parts",
+ "sandbox-script",
  "sandbox-sim",
  "serde",
  "serde_json",
  "tokio",
  "ureq",
+ "wat",
 ]
 
 [[package]]

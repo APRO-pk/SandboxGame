@@ -309,6 +309,14 @@ for (const [name, url, region] of [
   });
 }
 
+for (const [tab, first] of [['packs', 'Installed packs'], ['library', 'On the shelf']] as const) {
+  test(`game-${tab} reads clearly`, async ({ page }) => {
+    await page.goto(`/gallery.html?view=game&tab=${tab}`);
+    await expect(page.getByRole('region', { name: first })).toBeVisible();
+    await expect(page).toHaveScreenshot(`game-${tab}.png`, TEXT_HEAVY);
+  });
+}
+
 test('game program text mode reads clearly', async ({ page }) => {
   await page.goto('/gallery.html?view=game&tab=program&mode=text');
   await expect(page.getByRole('region', { name: 'Program · text' })).toBeVisible();

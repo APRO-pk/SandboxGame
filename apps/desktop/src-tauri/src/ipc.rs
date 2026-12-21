@@ -1788,7 +1788,130 @@ pub struct BaseRun {
     pub food_grown_kg_day: f64,
 }
 
-pub const COMMANDS: [(&str, &str, &str); 112] = [
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct PackRow {
+    pub id: String,
+    pub name: String,
+    pub author: String,
+    pub about: String,
+    pub credits: Vec<String>,
+    /// school (signed by a school this computer trusts), signed or unsigned.
+    pub trust: String,
+    pub challenges: u32,
+    pub planets: u32,
+    pub scripts: u32,
+    pub plugins: u32,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct PackNamed {
+    pub name: String,
+    pub text: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct PackContents {
+    pub row: PackRow,
+    /// Each challenge's name and goal in words.
+    pub challenges: Vec<PackNamed>,
+    pub planets: Vec<PlanetDesign>,
+    pub scripts: Vec<PackNamed>,
+    /// Each plug-in's name and what it says it reads.
+    pub plugins: Vec<PackNamed>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct PluginTry {
+    pub pack: String,
+    pub index: u32,
+    pub time_s: f64,
+    pub altitude_m: f64,
+    pub speed_m_s: f64,
+    pub vertical_m_s: f64,
+    pub mass_kg: f64,
+    pub thrust_n: f64,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct LibRow {
+    #[cfg_attr(test, ts(type = "number"))]
+    pub id: i64,
+    pub name: String,
+    pub author: String,
+    pub about: String,
+    /// pending, approved or rejected.
+    pub status: String,
+    pub reason: String,
+    pub counts: Vec<u32>,
+    pub credits: Vec<String>,
+    pub stars: f64,
+    #[cfg_attr(test, ts(type = "number"))]
+    pub ratings: i64,
+    pub reports: Vec<String>,
+    pub mine: bool,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct CollectionRow {
+    #[cfg_attr(test, ts(type = "number"))]
+    pub id: i64,
+    pub title: String,
+    pub about: String,
+    pub items: Vec<LibRow>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct LibraryState {
+    pub teacher: bool,
+    pub items: Vec<LibRow>,
+    pub queue: Vec<LibRow>,
+    pub collections: Vec<CollectionRow>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct LibraryShare {
+    pub name: String,
+    pub about: String,
+    /// Names of the player's own challenges to include.
+    pub challenges: Vec<String>,
+    /// Include the text program from the Program tab.
+    pub include_program: bool,
+    pub planet: Option<PlanetDesign>,
+    #[cfg_attr(test, ts(type = "number | null"))]
+    pub remix_of: Option<i64>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct LibraryAct {
+    #[cfg_attr(test, ts(type = "number"))]
+    pub id: i64,
+    /// rate, report, approve, reject or collect.
+    pub act: String,
+    #[cfg_attr(test, ts(type = "number"))]
+    pub stars: i64,
+    pub reason: String,
+    /// The collection, for collect.
+    #[cfg_attr(test, ts(type = "number"))]
+    pub collection: i64,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct CollectionNewArgs {
+    pub title: String,
+    pub about: String,
+}
+
+pub const COMMANDS: [(&str, &str, &str); 123] = [
     ("sim_step_seconds", "null", "number"),
     ("set_panels", "SetPanels", "null"),
     ("set_blur", "Toggle", "null"),
@@ -1901,6 +2024,17 @@ pub const COMMANDS: [(&str, &str, &str); 112] = [
     ("review_sign", "ReviewSign", "AgencyState"),
     ("base_presets", "null", "BaseEntry[]"),
     ("base_run", "BaseDesign", "BaseRun"),
+    ("pack_list", "null", "PackRow[]"),
+    ("pack_install", "PathArg", "PackRow[]"),
+    ("pack_remove", "NameArg", "PackRow[]"),
+    ("pack_open", "NameArg", "PackContents"),
+    ("pack_add_challenges", "NameArg", "number"),
+    ("plugin_try", "PluginTry", "number"),
+    ("library_state", "null", "LibraryState"),
+    ("library_get", "ServerId", "PackRow[]"),
+    ("library_share", "LibraryShare", "LibraryState"),
+    ("library_act", "LibraryAct", "LibraryState"),
+    ("collection_create", "CollectionNewArgs", "LibraryState"),
 ];
 
 /// The events the app sends and their payloads.
@@ -2045,6 +2179,16 @@ mod tests {
             ShareArgs::decl(),
             HideArgs::decl(),
             SetControls::decl(),
+            PackRow::decl(),
+            PackNamed::decl(),
+            PackContents::decl(),
+            PluginTry::decl(),
+            LibRow::decl(),
+            CollectionRow::decl(),
+            LibraryState::decl(),
+            LibraryShare::decl(),
+            LibraryAct::decl(),
+            CollectionNewArgs::decl(),
             BaseDesign::decl(),
             BaseEntry::decl(),
             BaseDay::decl(),

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-pack-add-challenges"
+description = "Enables the pack_add_challenges command without any pre-configured scope."
+commands.allow = ["pack_add_challenges"]
+
+[[permission]]
+identifier = "deny-pack-add-challenges"
+description = "Denies the pack_add_challenges command without any pre-configured scope."
+commands.deny = ["pack_add_challenges"]

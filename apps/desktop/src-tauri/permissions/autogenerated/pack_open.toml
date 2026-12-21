@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-pack-open"
+description = "Enables the pack_open command without any pre-configured scope."
+commands.allow = ["pack_open"]
+
+[[permission]]
+identifier = "deny-pack-open"
+description = "Denies the pack_open command without any pre-configured scope."
+commands.deny = ["pack_open"]

@@ -1,0 +1,176 @@
+{
+  "contents": {
+    "challenges": [],
+    "planets": [
+      {
+        "air": "nitrogen",
+        "air_bar": 1.0,
+        "day_hours": 30.0,
+        "layers": [
+          {
+            "material": "iron",
+            "thickness_km": 4000.0
+          }
+        ],
+        "name": "Iron world"
+      }
+    ],
+    "plugins": [
+      {
+        "name": "Kinetic energy",
+        "text": "Half the mass times the speed squared, in megajoules."
+      }
+    ],
+    "row": {
+      "about": "A heavy iron world to launch from, a two-stage autopilot script, and a kinetic energy gauge.",
+      "author": "Sandbox",
+      "challenges": 0,
+      "credits": [],
+      "id": "Starter pack",
+      "name": "Starter pack",
+      "planets": 1,
+      "plugins": 1,
+      "scripts": 1,
+      "trust": "unsigned"
+    },
+    "scripts": [
+      {
+        "name": "Two-stage climb",
+        "text": "# Runs once at launch.\ntarget = 250\nstaged = 0\n\ndef turn(h):\n    # Lean over smoothly between 1 km and 60 km.\n    return clamp((h - 1) / 59 * 80, 0, 80)\n\ndef tick():\n    if apoapsis() < target:\n        throttle(100)\n    else:\n        throttle(0)\n    pitch(turn(altitude()))\n    if thrust() < 1 and staged < 2 and time() > 2:\n        stage()\n        staged = staged + 1\n        print(\"staged at\", round(altitude()), \"km\")\n"
+      }
+    ]
+  },
+  "library": {
+    "collections": [
+      {
+        "about": "Start here before the orbit test.",
+        "id": 1,
+        "items": [
+          {
+            "about": "Three orbit challenges that get harder, with a climb script to start from.",
+            "author": "Bilal",
+            "counts": [
+              3,
+              0,
+              1,
+              0
+            ],
+            "credits": [
+              "Orbit kit by Ayesha"
+            ],
+            "id": 2,
+            "mine": true,
+            "name": "Orbit ladder",
+            "ratings": 3,
+            "reason": "",
+            "reports": [],
+            "stars": 4.0,
+            "status": "approved"
+          }
+        ],
+        "title": "Week 3: orbits"
+      }
+    ],
+    "items": [
+      {
+        "about": "Launch from a heavy iron world and see why the same rocket barely leaves the pad.",
+        "author": "Ayesha",
+        "counts": [
+          0,
+          1,
+          1,
+          0
+        ],
+        "credits": [],
+        "id": 1,
+        "mine": false,
+        "name": "Iron world launches",
+        "ratings": 6,
+        "reason": "",
+        "reports": [],
+        "stars": 4.5,
+        "status": "approved"
+      },
+      {
+        "about": "Three orbit challenges that get harder, with a climb script to start from.",
+        "author": "Bilal",
+        "counts": [
+          3,
+          0,
+          1,
+          0
+        ],
+        "credits": [
+          "Orbit kit by Ayesha"
+        ],
+        "id": 2,
+        "mine": true,
+        "name": "Orbit ladder",
+        "ratings": 3,
+        "reason": "",
+        "reports": [],
+        "stars": 4.0,
+        "status": "approved"
+      }
+    ],
+    "queue": [
+      {
+        "about": "Two challenges: keep four people alive on the Moon for 90 days.",
+        "author": "Sana",
+        "counts": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "credits": [],
+        "id": 4,
+        "mine": false,
+        "name": "Moon base menu",
+        "ratings": 0,
+        "reason": "",
+        "reports": [],
+        "stars": 0.0,
+        "status": "pending"
+      },
+      {
+        "about": "A gauge for how hot the nose gets on the way down.",
+        "author": "Hamza",
+        "counts": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "credits": [],
+        "id": 3,
+        "mine": false,
+        "name": "Heat gauge",
+        "ratings": 2,
+        "reason": "reported",
+        "reports": [
+          "The numbers look wrong",
+          "Gauge never changes",
+          "check it"
+        ],
+        "stars": 3.0,
+        "status": "pending"
+      }
+    ],
+    "teacher": true
+  },
+  "packs": [
+    {
+      "about": "A heavy iron world to launch from, a two-stage autopilot script, and a kinetic energy gauge.",
+      "author": "Sandbox",
+      "challenges": 0,
+      "credits": [],
+      "id": "Starter pack",
+      "name": "Starter pack",
+      "planets": 1,
+      "plugins": 1,
+      "scripts": 1,
+      "trust": "unsigned"
+    }
+  ]
+}

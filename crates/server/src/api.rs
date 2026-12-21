@@ -27,6 +27,7 @@ pub const MAX_BODY: usize = 3 * 1024 * 1024;
 /// The name the server answers `hello` with, so the app knows it found one.
 pub const SERVER_NAME: &str = "sandbox-school";
 
+pub mod library;
 pub mod v2;
 
 pub struct AppState {
@@ -131,6 +132,7 @@ pub fn router(state: Shared) -> Router {
         .route("/api/classes/{id}/gallery", get(class_gallery))
         .route("/api/gallery/{id}/hide", post(hide_entry))
         .merge(v2::routes())
+        .merge(library::routes())
         .layer(DefaultBodyLimit::max(MAX_BODY))
         .with_state(state)
 }

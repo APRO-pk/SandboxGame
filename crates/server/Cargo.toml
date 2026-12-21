@@ -13,6 +13,7 @@ sandbox-chem.workspace = true
 sandbox-class.workspace = true
 sandbox-formats.workspace = true
 sandbox-parts.workspace = true
+sandbox-script.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 axum = "0.8"
@@ -24,6 +25,7 @@ getrandom = "0.3"
 [dev-dependencies]
 sandbox-sim.workspace = true
 ureq = { version = "3", features = ["json"] }
+wat = "1"
 
 [lints]
 workspace = true

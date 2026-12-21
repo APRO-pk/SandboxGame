@@ -6,6 +6,7 @@
 //! This crate only converts between bytes and types; it never opens files.
 
 pub mod craft;
+pub mod datapack;
 pub mod mission;
 pub mod pack;
 pub mod replay;

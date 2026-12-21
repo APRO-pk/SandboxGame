@@ -1,0 +1,39 @@
+{
+  "format": "sandbox-datapack",
+  "schema": 1,
+  "id": "Starter pack",
+  "name": "Starter pack",
+  "author": "Sandbox",
+  "about": "A heavy iron world to launch from, a two-stage autopilot script, and a kinetic energy gauge.",
+  "credits": [],
+  "challenges": [],
+  "planets": [
+    {
+      "air": "nitrogen",
+      "air_bar": 1.0,
+      "day_hours": 30.0,
+      "layers": [
+        {
+          "material": "iron",
+          "thickness_km": 4000.0
+        }
+      ],
+      "name": "Iron world"
+    }
+  ],
+  "scripts": [
+    {
+      "name": "Two-stage climb",
+      "text": "# Runs once at launch.\ntarget = 250\nstaged = 0\n\ndef turn(h):\n    # Lean over smoothly between 1 km and 60 km.\n    return clamp((h - 1) / 59 * 80, 0, 80)\n\ndef tick():\n    if apoapsis() < target:\n        throttle(100)\n    else:\n        throttle(0)\n    pitch(turn(altitude()))\n    if thrust() < 1 and staged < 2 and time() > 2:\n        stage()\n        staged = staged + 1\n        print(\"staged at\", round(altitude()), \"km\")\n"
+    }
+  ],
+  "plugins": [
+    {
+      "name": "Kinetic energy",
+      "about": "Half the mass times the speed squared, in megajoules.",
+      "wasm_hex": "0061736d01000000010b0160067c7c7c7c7c7c017c03020100070801047265616400000a20011e0044000000000000e03f2004a220022002a2a2440000000080842e41a30b0024046e616d65021d0100060001740103616c740201760302767304016d0506746872757374"
+    }
+  ],
+  "public_key": "",
+  "signature": ""
+}

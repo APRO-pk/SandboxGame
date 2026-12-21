@@ -9,11 +9,13 @@
   import Program from './Program.svelte';
   import CrewPanel from './CrewPanel.svelte';
   import AgencyPanel from './AgencyPanel.svelte';
+  import PacksPanel from './PacksPanel.svelte';
+  import LibraryPanel from './LibraryPanel.svelte';
   import { call, type GameState } from '../world/bridge';
 
-  type Tab = 'challenges' | 'career' | 'codex' | 'program' | 'crew' | 'agency';
-  let { initialTab = 'challenges', fixture = null, roll = null, crewFixture = null, onerror, onplay = () => {}, onrun = () => {} }:
-    { initialTab?: Tab; fixture?: GameState | null; roll?: import('../world/bridge').RollView | null; crewFixture?: { list: import('../world/bridge').CrewRow[]; crew: import('../world/bridge').CrewState | null; agency: import('../world/bridge').AgencyState } | null; onerror: (m: string) => void; onplay?: () => void; onrun?: () => void } = $props();
+  type Tab = 'challenges' | 'career' | 'codex' | 'program' | 'crew' | 'agency' | 'packs' | 'library';
+  let { initialTab = 'challenges', fixture = null, roll = null, crewFixture = null, packsFixture = null, onerror, onplay = () => {}, onrun = () => {} }:
+    { initialTab?: Tab; fixture?: GameState | null; roll?: import('../world/bridge').RollView | null; crewFixture?: { list: import('../world/bridge').CrewRow[]; crew: import('../world/bridge').CrewState | null; agency: import('../world/bridge').AgencyState } | null; packsFixture?: { packs: import('../world/bridge').PackRow[]; contents: import('../world/bridge').PackContents; library: import('../world/bridge').LibraryState } | null; onerror: (m: string) => void; onplay?: () => void; onrun?: () => void } = $props();
 
   // svelte-ignore state_referenced_locally
   let tab = $state<Tab>(initialTab);
@@ -44,6 +46,8 @@
       <Button pressed={tab === 'program'} onclick={() => (tab = 'program')}>Program</Button>
       <Button pressed={tab === 'crew'} onclick={() => (tab = 'crew')}>Crew</Button>
       <Button pressed={tab === 'agency'} onclick={() => (tab = 'agency')}>Agency</Button>
+      <Button pressed={tab === 'packs'} onclick={() => (tab = 'packs')}>Packs</Button>
+      <Button pressed={tab === 'library'} onclick={() => (tab = 'library')}>Library</Button>
     </Toolbar>
     {#if game?.active}<span class="active">Flying: {game.active}</span>{/if}
   </div>
@@ -51,6 +55,10 @@
     <CrewPanel fixture={crewFixture} {onerror} />
   {:else if tab === 'agency'}
     <AgencyPanel fixture={crewFixture?.agency ?? null} {onerror} />
+  {:else if tab === 'packs'}
+    <PacksPanel fixture={packsFixture} {onerror} />
+  {:else if tab === 'library'}
+    <LibraryPanel fixture={packsFixture?.library ?? null} challenges={game?.challenges ?? []} {onerror} />
   {:else if game}
     {#if tab === 'challenges'}
       <Challenges {game} {roll} {onerror}

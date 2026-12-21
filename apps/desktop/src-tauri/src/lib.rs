@@ -24,6 +24,7 @@ pub mod hangar;
 pub mod ipc;
 pub mod lab;
 mod lessons;
+mod packs;
 mod play;
 pub mod propellants;
 pub mod thumbs;
@@ -1415,6 +1416,17 @@ pub fn run() {
             lessons::teacher_set_controls,
             lessons::teacher_gallery,
             lessons::gallery_hide,
+            packs::pack_list,
+            packs::pack_install,
+            packs::pack_remove,
+            packs::pack_open,
+            packs::pack_add_challenges,
+            packs::plugin_try,
+            packs::library_state,
+            packs::library_get,
+            packs::library_share,
+            packs::library_act,
+            packs::collection_create,
             v2::base_presets,
             v2::base_run,
             crew::crew_list,
