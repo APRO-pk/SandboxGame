@@ -14,7 +14,9 @@
     onclose,
   }: { settings: AccessSettings; onchange: (s: AccessSettings) => void; onclose: () => void } = $props();
 
-  const SIZES = [0.8, 0.9, 1, 1.15, 1.3, 1.45, 1.6];
+  // Reaches 200% so low-vision students meet WCAG 2.1 1.4.4 (Resize text);
+  // applied as `zoom` on the HUD, which scales the pixel type too.
+  const SIZES = [0.8, 0.9, 1, 1.15, 1.3, 1.45, 1.6, 1.8, 2];
   const set = (change: Partial<AccessSettings>) => onchange({ ...settings, ...change });
 </script>
 
@@ -36,10 +38,6 @@
 </Panel>
 
 <style>
-  :global(:root) {
-    /* An edge that shows on the light solid glass. */
-    --solid-edge: rgba(20, 32, 46, 0.3);
-  }
   .field {
     margin-block-start: 8px;
     display: grid;
@@ -64,8 +62,8 @@
   select {
     font: inherit;
     color: inherit;
-    background: rgba(255, 255, 255, 0.85);
-    border: 1px solid var(--solid-edge);
+    background: var(--surface-solid-field);
+    border: 1px solid var(--surface-solid-edge);
     border-radius: 6px;
     padding: 4px 8px;
   }

@@ -121,9 +121,6 @@
 </div>
 
 <style>
-  :global(:root) {
-    --solid-edge: rgba(20, 32, 46, 0.3);
-  }
   .figures,
   .hint {
     margin: 6px 0 0;
@@ -155,11 +152,11 @@
     text-align: start;
     font-weight: 600;
     padding: 4px 6px;
-    border-block-end: 1px solid var(--solid-edge);
+    border-block-end: 1px solid var(--surface-solid-edge);
   }
   td {
     padding: 3px 6px;
-    border-block-end: 1px solid rgba(20, 32, 46, 0.1);
+    border-block-end: 1px solid var(--surface-solid-line);
     vertical-align: middle;
   }
   td.summary {
@@ -197,7 +194,7 @@
     inline-size: 80px;
     block-size: 120px;
     border-radius: 6px;
-    background: rgba(20, 32, 46, 0.08);
+    background: var(--surface-solid-line);
   }
   dl {
     margin: 0;

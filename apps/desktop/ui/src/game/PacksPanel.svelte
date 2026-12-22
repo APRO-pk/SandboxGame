@@ -121,7 +121,7 @@
   .col { display: grid; gap: 16px; }
   ul { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 6px; }
   li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 6px 8px; border-radius: 6px; }
-  li.on { background: rgba(86, 180, 233, 0.12); }
+  li.on { background: var(--surface-selected); }
   .name { all: unset; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .name:focus-visible { outline: 2px solid var(--focus-ring, #56b4e9); }
   .by, .what { color: var(--text-secondary); font-size: 13px; }
