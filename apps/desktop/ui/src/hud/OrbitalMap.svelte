@@ -324,7 +324,7 @@
     position: absolute; z-index: 12; display: flex; flex-direction: column; gap: 2px;
     padding: 6px 9px; text-align: left; cursor: pointer;
     background: rgba(8, 17, 26, 0.7); border: 1px solid rgba(120, 150, 190, 0.26);
-    border-inline-start: 2px solid var(--accent-sky-blue, #56b4e9);
+    clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
     font: inherit; color: inherit; white-space: nowrap;
   }
   .tag.hidden { display: none; }

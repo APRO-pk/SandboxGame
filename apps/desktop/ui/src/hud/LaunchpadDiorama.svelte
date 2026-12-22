@@ -321,7 +321,7 @@
     <div class="r"><span>LOX</span><b>-183<small>°C</small></b></div>
     <div class="r"><span>TANK PRESS</span><b>3.1<small>bar</small></b></div>
     <div class="r"><span>GO / NO-GO</span><b class="go">GO</b></div>
-    <div class="hint">drag to orbit · scroll to zoom</div>
+    <div class="hint">drag to orbit, scroll to zoom</div>
   </footer>
 </div>
 

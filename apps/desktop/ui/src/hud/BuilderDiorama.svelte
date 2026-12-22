@@ -28,7 +28,7 @@
   const bars = [
     { k: 'DELTA-V', pct: 74 }, { k: 'STABILITY', pct: 88 }, { k: 'PART STRESS', pct: 36, warn: true },
   ];
-  const palette = ['◢', '▭', '◼', '▷', '⬡', '▣', '⎏', '✦'];
+  const palette = ['◣', '▭', '◼', '⬡', '⬢', '▣', '◇', '⬟'];
 
   let wrap: HTMLDivElement;
   let reduced = false, raf = 0;
