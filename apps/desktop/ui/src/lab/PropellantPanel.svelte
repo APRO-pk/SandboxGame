@@ -260,14 +260,14 @@
   select {
     font: inherit;
     color: inherit;
-    background: rgba(0, 0, 0, 0.25);
+    background: var(--surface-inset);
     border: 1px solid var(--glass-edge);
     border-radius: 6px;
     padding: 4px 8px;
     min-inline-size: 0;
   }
   select option {
-    color: #10141c;
+    color: var(--text-solid-primary);
   }
   input[type='range'] {
     padding: 0;

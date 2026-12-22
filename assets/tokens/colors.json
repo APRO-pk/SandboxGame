@@ -78,5 +78,19 @@
     "good": "#006B4E",
     "warning": "#8C5C00",
     "critical": "#A84200"
+  },
+  "surface": {
+    "about": "Webview-only panel affordances (hover, selection, wells, scrims, edges). Each is an existing token taken at an alpha, so nothing here is a new colour. Generated into tokens.css by scripts/gen-tokens.mjs; the 3D renderer and pixel art do not read this section.",
+    "hover": { "from": "glass.edge_highlight.color", "alpha": 0.08 },
+    "track": { "from": "glass.edge_highlight.color", "alpha": 0.16 },
+    "solid_field": { "from": "glass.edge_highlight.color", "alpha": 0.85 },
+    "selected": { "from": "accents.sky_blue", "alpha": 0.22 },
+    "row": { "from": "accents.sky_blue", "alpha": 0.05 },
+    "row_hover": { "from": "accents.sky_blue", "alpha": 0.1 },
+    "inset": { "from": "ramps.space.0", "alpha": 0.25 },
+    "scrim": { "from": "ramps.space.0", "alpha": 0.55 },
+    "scrim_strong": { "from": "ramps.space.0", "alpha": 0.72 },
+    "solid_edge": { "from": "text.on_panel_solid.primary", "alpha": 0.3 },
+    "solid_line": { "from": "text.on_panel_solid.primary", "alpha": 0.1 }
   }
 }

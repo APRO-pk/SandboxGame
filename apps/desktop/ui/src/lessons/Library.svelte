@@ -73,12 +73,12 @@
         <ol class="hints">{#each lesson.hints.slice(0, shown) as h, i (i)}<li>{h}</li>{/each}</ol>
       {/if}
       {#if lesson.sources.length}
-        <h4>Sources</h4>
+        <h3>Sources</h3>
         <ul class="src">{#each lesson.sources as s (s)}<li>{s}</li>{/each}</ul>
         <p class="sub">A teaching story based on reported facts.</p>
       {/if}
       {#if teacher}
-        <h4>For the teacher</h4>
+        <h3>For the teacher</h3>
         <p class="sub">{lesson.notes}</p>
         <p class="sub"><strong>Answer:</strong> {lesson.answer}</p>
       {/if}
@@ -93,7 +93,7 @@
   .cols { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(380px, 1.6fr); gap: 16px; align-items: start; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 58vh; overflow: auto; }
   .item { all: unset; cursor: pointer; display: grid; gap: 2px; width: 100%; box-sizing: border-box; padding: 6px 8px; border-left: 2px solid transparent; }
-  .item:hover, .item:focus-visible { background: rgba(120, 170, 230, 0.1); }
+  .item:hover, .item:focus-visible { background: var(--surface-row-hover); }
   .item.on { border-left-color: var(--accent-sky-blue); background: rgba(120, 170, 230, 0.14); }
   .t { font-weight: 600; font-size: 14px; }
   .star { color: var(--status-good); font-weight: 500; }
@@ -102,6 +102,6 @@
   .sub { margin: 6px 0 0; font-size: 13px; color: var(--text-secondary); max-width: 62ch; overflow-wrap: anywhere; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
   .hints { margin: 10px 0 0; padding-left: 20px; font-size: 13px; display: grid; gap: 4px; }
-  h4 { margin: 14px 0 4px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-secondary); }
+  h3 { margin: 14px 0 4px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-secondary); }
   .src { font-size: 12px; color: var(--text-secondary); overflow-wrap: anywhere; }
 </style>

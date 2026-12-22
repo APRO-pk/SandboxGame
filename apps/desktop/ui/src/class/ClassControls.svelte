@@ -50,7 +50,7 @@
       {#each screens as [id, name] (id)}<label class="check"><input type="checkbox" checked={!c.hidden.includes(id)} onchange={() => toggleScreen(id)} /> {name}</label>{/each}
     </fieldset>
     <div class="row"><Button primary onclick={save}>Save controls</Button>{#if saved}<span class="ok">Saved. Students get them when they refresh.</span>{/if}</div>
-    <h4>Gallery · {gallery.length}</h4>
+    <h3>Gallery · {gallery.length}</h3>
     <ul>
       {#each gallery as r (r.id)}
         <li class={{ hidden: r.hidden }}><span>{r.name} · {r.student}{r.hidden ? ' · hidden' : ''}</span><Button onclick={() => hide(r)}>{r.hidden ? 'Show' : 'Hide'}</Button></li>
@@ -68,7 +68,7 @@
   legend { color: var(--text-secondary); }
   .row { display: flex; gap: 8px; align-items: center; }
   .ok { color: var(--status-good); }
-  h4 { margin: 8px 0 0; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-secondary); }
+  h3 { margin: 8px 0 0; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-secondary); }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   li.hidden span { color: var(--text-secondary); }

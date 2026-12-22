@@ -91,7 +91,7 @@
     </ul>
     {#if design}
       <label class="name">Name <input bind:value={design.name} maxlength="40" onchange={work} /></label>
-      <h4>Layers, centre outwards</h4>
+      <h3>Layers, centre outwards</h3>
       <ol class="layers">
         {#each design.layers as l, i (i)}
           <li>
@@ -146,12 +146,12 @@
   .cols { display: grid; grid-template-columns: minmax(300px, 1.1fr) minmax(260px, 1fr) minmax(300px, 1.1fr); gap: 16px; align-items: start; }
   ul, ol { list-style: none; margin: 0; padding: 0; }
   .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 10px; }
-  .p { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; padding: 5px 8px; border-left: 3px solid transparent; background: rgba(120, 170, 230, 0.05); }
+  .p { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; padding: 5px 8px; border-left: 3px solid transparent; background: var(--surface-row); }
   .p.on { border-left-color: var(--accent-sky-blue); background: rgba(120, 170, 230, 0.14); }
   .p:focus-visible { outline: 2px solid var(--accent-sky-blue); }
   .t { font-size: 14px; }
   .m { font-size: 12px; color: var(--text-secondary); }
-  h4 { margin: 10px 0 6px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); font-weight: 600; }
+  h3 { margin: 10px 0 6px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); font-weight: 600; }
   .layers { display: grid; gap: 4px; margin-bottom: 8px; }
   .layers li { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--text-secondary); }
   .sw { width: 12px; height: 12px; display: inline-block; flex: none; margin-right: 6px; }

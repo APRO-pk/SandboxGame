@@ -100,6 +100,8 @@
   let frame = $state<FrameInfo | null>(null);
   let summary = $state<Summary | null>(null);
   let build = $state<BuilderState | null>(null);
+  // Undo for build edits: pre-change snapshots of the stack, newest last.
+  let history = $state<{ rows: StackRow[]; name: string }[]>([]);
   let picked = $state<PartInfo | null>(null);
   let rowIndex = $state<number | null>(null);
   let blur = $state(true);
@@ -130,6 +132,10 @@
 
   const flying = $derived(screen === 'flight' || screen === 'map');
   const inLab = $derived(screen === 'lab');
+  /** The current screen's name, to root the heading outline for screen readers. */
+  const screenTitle = $derived(
+    `top.${screen}` in TABLE ? t(`top.${screen}` as Parameters<typeof t>[0]) : screen,
+  );
   let labOpened = $state<LabSummary | null>(null);
   // The lab's two benches: the experiments, and the propellant workshop.
   type LabMode = 'bench' | 'work' | 'propellants';
@@ -153,10 +159,30 @@
   }
 
   async function setStack(rows: StackRow[], keep: number | null = rowIndex, name = build?.name ?? t('build.default_name')) {
+    const before = build ? { rows: build.stack.map((r) => ({ ...r })), name: build.name } : null;
     try {
       const next = await call('set_stack', { name: name.trim() || t('build.default_name'), rows });
-      if (next) build = next;
+      if (next) {
+        if (before) {
+          history.push(before);
+          if (history.length > 50) history.shift();
+        }
+        build = next;
+      }
       rowIndex = keep !== null && keep < rows.length ? keep : null;
+    } catch (e) {
+      message = said(e);
+    }
+  }
+
+  /** Step the stack back to the snapshot before the last edit. */
+  async function undoBuild() {
+    const prev = history.pop();
+    if (!prev) return;
+    try {
+      const next = await call('set_stack', { name: prev.name, rows: prev.rows });
+      if (next) build = next;
+      rowIndex = null;
     } catch (e) {
       message = said(e);
     }
@@ -236,6 +262,7 @@
   async function useTemplate(id: string) {
     build = (await call('use_template', { id })) ?? build;
     rowIndex = null;
+    history = [];
   }
 
   async function refreshCrafts() {
@@ -256,6 +283,7 @@
     try {
       build = (await call('load_craft', { name })) ?? build;
       rowIndex = null;
+      history = [];
       message = t('build.loaded', { name });
     } catch (e) {
       message = said(e);
@@ -407,6 +435,7 @@
 
   function startedMission(b: BuilderState) {
     build = b;
+    history = [];
     screen = 'build';
     summary = null;
     handed = null;
@@ -555,7 +584,15 @@
       view = (await call('set_view', view)) ?? view;
     };
     const key = (e: KeyboardEvent) => {
-      if (!flying || summary?.replay || (e.target as Element).closest('input, select, textarea')) return;
+      const typing = (e.target as Element).closest('input, select, textarea');
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !typing) {
+        if (screen === 'build' && history.length > 0) {
+          e.preventDefault();
+          void undoBuild();
+        }
+        return;
+      }
+      if (!flying || summary?.replay || typing) return;
       const k = e.key.toLowerCase();
       if (k === ' ') sendControls(true);
       else if (k === 'z') (throttle = 1), sendControls();
@@ -658,57 +695,68 @@
 </script>
 
 <main style="zoom: {access.text_scale}">
+  <h1 class="sr-only">{t('app.name')} — {screenTitle}</h1>
   <div class="top">
     <Panel title={t('app.name')}>
-      <Toolbar label={t('top.screens')}>
-        <Button pressed={screen === 'build'} onclick={() => show('build')}>{t('top.build')}</Button>
-        <Button pressed={screen === 'flight'} disabled={!summary} onclick={() => show('flight')}>{t('top.flight')}</Button>
-        <Button pressed={screen === 'map'} disabled={!summary} onclick={() => show('map')}>{t('top.map')}</Button>
-        {#if !hidden('lab')}
-          <Tooltip text={t('top.lab_tip')}>
-            <Button pressed={inLab} onclick={openLab}>{t('top.lab')}</Button>
-          </Tooltip>
-        {/if}
-        {#if !hidden('vehicles')}<Button pressed={screen === 'vehicles'} onclick={() => show('vehicles')}>Vehicles</Button>{/if}
-        {#if !hidden('explore')}<Button pressed={screen === 'explore'} onclick={() => show('explore')}>Explore</Button>{/if}
-        {#if !hidden('worlds')}<Button pressed={screen === 'worlds'} onclick={() => show('worlds')}>Worlds</Button>{/if}
-        {#if !hidden('game')}<Button pressed={screen === 'game'} onclick={() => show('game')}>Game</Button>{/if}
-        <Button pressed={screen === 'lessons'} onclick={() => show('lessons')}>Lessons</Button>
-        <Tooltip text={t('top.blur_tip')}>
-          <Button pressed={blur} onclick={() => { blur = !blur; void call('set_blur', { on: blur }); }}>{t('top.blur')}</Button>
-        </Tooltip>
-        <Tooltip text={t('top.low_detail_tip')}>
-          <Button pressed={lowDetail} onclick={() => { lowDetail = !lowDetail; void call('set_low_detail', { on: lowDetail }); }}>{t('top.low_detail')}</Button>
-        </Tooltip>
-        <Tooltip text={t('top.depth_tip')}>
-          <Button pressed={depth === 'standard'} onclick={() => { depth = depth === 'standard' ? 'explorer' : 'standard'; localStorage.setItem('depth', depth); }}>
-            {depth === 'standard' ? t('top.standard') : t('top.explorer')}
-          </Button>
-        </Tooltip>
-        <Tooltip text={t('top.words_tip')}>
-          <Button pressed={showWords} onclick={() => (showWords = !showWords)}>{t('top.words')}</Button>
-        </Tooltip>
-        <Tooltip text={t('top.class_tip')}>
-          <Button pressed={panel === 'class'} onclick={() => (panel = panel === 'class' ? 'none' : 'class')}>
-            {cls && cls.queued > 0 ? t('top.class_waiting', { n: cls.queued }) : t('top.class')}
-          </Button>
-        </Tooltip>
-        <Tooltip text={t('top.teacher_tip')}>
-          <Button pressed={panel === 'teacher'} onclick={() => (panel = panel === 'teacher' ? 'none' : 'teacher')}>{t('top.teacher')}</Button>
-        </Tooltip>
-        <Button pressed={panel === 'settings'} onclick={() => (panel = panel === 'settings' ? 'none' : 'settings')}>{t('top.settings')}</Button>
-        {#if flying}
-          <Tooltip text="Colour each part by the share of its strength in use">
-            <Button pressed={overlay === 'stress'} onclick={() => setOverlay('stress')}>Stress</Button>
-          </Tooltip>
-          <Tooltip text="Colour each part by how hot the air flow makes it">
-            <Button pressed={overlay === 'heat'} onclick={() => setOverlay('heat')}>Heat</Button>
-          </Tooltip>
-          <Tooltip text={t('top.forces_tip')}>
-            <Button pressed={forces} onclick={() => { forces = !forces; void call('set_arrows', { on: forces }); }}>{t('top.forces')}</Button>
-          </Tooltip>
-        {/if}
-      </Toolbar>
+      <div class="bars">
+        <Toolbar label={t('top.nav')}>
+          <Button pressed={screen === 'build'} onclick={() => show('build')}>{t('top.build')}</Button>
+          <Button pressed={screen === 'flight'} disabled={!summary} onclick={() => show('flight')}>{t('top.flight')}</Button>
+          <Button pressed={screen === 'map'} disabled={!summary} onclick={() => show('map')}>{t('top.map')}</Button>
+          {#if !hidden('lab')}
+            <Tooltip text={t('top.lab_tip')}>
+              <Button pressed={inLab} onclick={openLab}>{t('top.lab')}</Button>
+            </Tooltip>
+          {/if}
+          {#if !hidden('vehicles')}<Button pressed={screen === 'vehicles'} onclick={() => show('vehicles')}>{t('top.vehicles')}</Button>{/if}
+          {#if !hidden('explore')}<Button pressed={screen === 'explore'} onclick={() => show('explore')}>{t('top.explore')}</Button>{/if}
+          {#if !hidden('worlds')}<Button pressed={screen === 'worlds'} onclick={() => show('worlds')}>{t('top.worlds')}</Button>{/if}
+          {#if !hidden('game')}<Button pressed={screen === 'game'} onclick={() => show('game')}>{t('top.game')}</Button>{/if}
+          <Button pressed={screen === 'lessons'} onclick={() => show('lessons')}>{t('top.lessons')}</Button>
+        </Toolbar>
+        <div class="row2">
+          <Toolbar label={t('top.view')}>
+            <Tooltip text={t('top.depth_tip')}>
+              <Button small pressed={depth === 'standard'} onclick={() => { depth = depth === 'standard' ? 'explorer' : 'standard'; localStorage.setItem('depth', depth); }}>
+                {depth === 'standard' ? t('top.depth_standard') : t('top.depth_explorer')}
+              </Button>
+            </Tooltip>
+            <Tooltip text={t('top.words_tip')}>
+              <Button small pressed={showWords} onclick={() => (showWords = !showWords)}>{t('top.words')}</Button>
+            </Tooltip>
+            <Tooltip text={t('top.blur_tip')}>
+              <Button small pressed={blur} onclick={() => { blur = !blur; void call('set_blur', { on: blur }); }}>{t('top.blur')}</Button>
+            </Tooltip>
+            <Tooltip text={t('top.low_detail_tip')}>
+              <Button small pressed={lowDetail} onclick={() => { lowDetail = !lowDetail; void call('set_low_detail', { on: lowDetail }); }}>{t('top.low_detail')}</Button>
+            </Tooltip>
+            {#if flying}
+              <span class="div" aria-hidden="true"></span>
+              <Tooltip text={t('top.stress_tip')}>
+                <Button small pressed={overlay === 'stress'} onclick={() => setOverlay('stress')}>{t('top.stress')}</Button>
+              </Tooltip>
+              <Tooltip text={t('top.heat_tip')}>
+                <Button small pressed={overlay === 'heat'} onclick={() => setOverlay('heat')}>{t('top.heat')}</Button>
+              </Tooltip>
+              <Tooltip text={t('top.forces_tip')}>
+                <Button small pressed={forces} onclick={() => { forces = !forces; void call('set_arrows', { on: forces }); }}>{t('top.forces')}</Button>
+              </Tooltip>
+            {/if}
+          </Toolbar>
+          <span class="div" aria-hidden="true"></span>
+          <Toolbar label={t('top.modes')}>
+            <Tooltip text={t('top.class_tip')}>
+              <Button small pressed={panel === 'class'} onclick={() => (panel = panel === 'class' ? 'none' : 'class')}>
+                {cls && cls.queued > 0 ? t('top.class_waiting', { n: cls.queued }) : t('top.class')}
+              </Button>
+            </Tooltip>
+            <Tooltip text={t('top.teacher_tip')}>
+              <Button small pressed={panel === 'teacher'} onclick={() => (panel = panel === 'teacher' ? 'none' : 'teacher')}>{t('top.teacher')}</Button>
+            </Tooltip>
+            <Button small pressed={panel === 'settings'} onclick={() => (panel = panel === 'settings' ? 'none' : 'settings')}>{t('top.settings')}</Button>
+          </Toolbar>
+        </div>
+      </div>
     </Panel>
     {#if flying && overlay !== 'off'}
       <div class="legend" role="note">
@@ -763,18 +811,21 @@
         <div class="actions">
           <Button primary disabled={!!build.error} onclick={launch}>{t('build.launch')}</Button>
           <Button disabled={!!build.error} onclick={save}>{t('common.save')}</Button>
+          <Tooltip text={t('build.undo_tip')}>
+            <Button small disabled={history.length === 0} onclick={undoBuild}>{t('build.undo')}</Button>
+          </Tooltip>
         </div>
         <details class="groups" ontoggle={(e) => { if ((e.target as HTMLDetailsElement).open) void loadGroups(); }}>
-          <summary>Groups of parts</summary>
-          <p class="hint">Pick a row, then save it and every row below it as a group to put into other crafts.</p>
-          <label class="field"><span>Group name</span><input bind:value={groupName} maxlength="64" placeholder="Lower stage" /></label>
-          <Button small disabled={rowIndex === null || !groupName.trim()} onclick={saveGroup}>Save as a group</Button>
+          <summary>{t('build.groups')}</summary>
+          <p class="hint">{t('build.groups_hint')}</p>
+          <label class="field"><span>{t('build.group_name')}</span><input bind:value={groupName} maxlength="64" placeholder={t('build.group_name_eg')} /></label>
+          <Button small disabled={rowIndex === null || !groupName.trim()} onclick={saveGroup}>{t('build.save_group')}</Button>
           <ul>
             {#each groups as g (g.name)}
-              <li><span>{g.name} · {g.rows.length} parts</span>
-                <Button small onclick={() => insertGroup(g)}>Insert</Button>
-                <button aria-label="Delete the group {g.name}" onclick={() => deleteGroup(g.name)}>✕</button></li>
-            {:else}<li class="hint">No groups yet.</li>{/each}
+              <li><span>{t('build.group_parts', { name: g.name, n: g.rows.length })}</span>
+                <Button small onclick={() => insertGroup(g)}>{t('build.insert')}</Button>
+                <button aria-label={t('build.delete_group', { name: g.name })} onclick={() => deleteGroup(g.name)}>✕</button></li>
+            {:else}<li class="hint">{t('build.no_groups')}</li>{/each}
           </ul>
         </details>
       </Panel>
@@ -1152,6 +1203,24 @@
     inset-block-start: 16px;
     inset-inline-start: 16px;
   }
+  /* Primary screen navigation leads; the display and mode groups sit on a
+     subordinate second row (smaller buttons), separated by hairline dividers. */
+  .bars {
+    display: grid;
+    gap: 12px;
+  }
+  .row2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 8px 14px;
+  }
+  .row2 .div {
+    inline-size: 1px;
+    align-self: stretch;
+    min-block-size: 24px;
+    background: var(--glass-edge);
+  }
   .left,
   .right {
     position: absolute;
@@ -1197,7 +1266,7 @@
     inset: 0;
     display: grid;
     place-items: center;
-    background: rgba(3, 5, 10, 0.55);
+    background: var(--surface-scrim);
   }
   .title :global(.panel) {
     display: grid;
@@ -1258,8 +1327,8 @@
     margin: 0;
     padding: 4px 10px;
     border-radius: 6px;
-    background: rgba(0, 0, 0, 0.75);
-    color: #fff;
+    background: var(--surface-scrim-strong);
+    color: var(--text-primary);
     font-size: 15px;
   }
   .card {
@@ -1405,7 +1474,7 @@
     font: inherit;
     font-size: 13px;
     color: inherit;
-    background: rgba(0, 0, 0, 0.2);
+    background: var(--surface-inset);
     border: 1px solid var(--glass-edge);
     border-radius: 6px;
     padding: 3px 8px;
@@ -1425,7 +1494,7 @@
     margin-block-start: 6px;
     border-radius: 4px;
     overflow: hidden;
-    background: rgba(0, 0, 0, 0.3);
+    background: var(--surface-inset);
   }
   .bar span {
     background: var(--status-warning);
@@ -1440,7 +1509,7 @@
   select {
     font: inherit;
     color: inherit;
-    background: rgba(0, 0, 0, 0.25);
+    background: var(--surface-inset);
     border: 1px solid var(--glass-edge);
     border-radius: 6px;
     padding: 4px 8px;

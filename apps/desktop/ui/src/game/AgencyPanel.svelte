@@ -79,7 +79,7 @@
 <style>
   .cols { display: grid; grid-template-columns: 1fr 1.3fr; gap: 16px; align-items: start; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  li { padding: 8px 10px; background: rgba(120, 170, 230, 0.05); border-left: 3px solid transparent; }
+  li { padding: 8px 10px; background: var(--surface-row); border-left: 3px solid transparent; }
   .depts li.mine { border-left-color: var(--accent-sky-blue); background: rgba(120, 170, 230, 0.12); }
   .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .t { font-size: 14px; font-weight: 600; }

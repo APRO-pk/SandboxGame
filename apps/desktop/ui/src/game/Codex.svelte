@@ -47,7 +47,7 @@
   .cols { display: grid; grid-template-columns: minmax(220px, 0.8fr) minmax(320px, 1.3fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 60vh; overflow: auto; }
   .pg { all: unset; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; width: 100%; box-sizing: border-box; padding: 5px 8px; font-size: 14px; border-left: 2px solid transparent; }
-  .pg:hover, .pg:focus-visible { background: rgba(120, 170, 230, 0.1); }
+  .pg:hover, .pg:focus-visible { background: var(--surface-row-hover); }
   .pg.on { border-left-color: var(--accent-sky-blue); background: rgba(120, 170, 230, 0.14); }
   .pg.locked { color: var(--text-secondary); }
   .m { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); }

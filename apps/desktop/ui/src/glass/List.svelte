@@ -94,7 +94,7 @@
     box-shadow: inset 0 0 0 1px var(--glass-focus);
   }
   li[aria-selected='true'] {
-    background: rgba(86, 180, 233, 0.22);
+    background: var(--surface-selected);
   }
   li[aria-selected='true'] span:first-child::before {
     content: '✓ ';

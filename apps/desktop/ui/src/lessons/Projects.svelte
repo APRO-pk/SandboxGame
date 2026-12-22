@@ -82,7 +82,7 @@
   .cols { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(400px, 1.6fr); gap: 16px; align-items: start; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 62vh; overflow: auto; }
   .item { all: unset; cursor: pointer; display: grid; gap: 2px; width: 100%; box-sizing: border-box; padding: 6px 8px; border-left: 2px solid transparent; }
-  .item:hover, .item:focus-visible { background: rgba(120, 170, 230, 0.1); }
+  .item:hover, .item:focus-visible { background: var(--surface-row-hover); }
   .item.on { border-left-color: var(--accent-sky-blue); background: rgba(120, 170, 230, 0.14); }
   .t { font-weight: 600; font-size: 14px; }
   .m { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); }

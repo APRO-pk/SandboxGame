@@ -71,7 +71,7 @@
       {/each}
     </ul>
     {#if game.challenges.length}
-      <h4>My challenges</h4>
+      <h3>My challenges</h3>
       <ul class="mine">
         {#each game.challenges as c (c.name)}
           <li>
@@ -132,12 +132,12 @@
   .filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 52vh; overflow: auto; }
   .idea { all: unset; cursor: pointer; display: grid; gap: 2px; width: 100%; box-sizing: border-box; padding: 6px 8px; border-left: 2px solid transparent; }
-  .idea:hover, .idea:focus-visible { background: rgba(120, 170, 230, 0.1); }
+  .idea:hover, .idea:focus-visible { background: var(--surface-row-hover); }
   .idea.on { border-left-color: var(--accent-sky-blue); background: rgba(120, 170, 230, 0.14); }
   .t { font-weight: 600; font-size: 14px; }
   .m { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); }
   .b { font-size: 13px; color: var(--text-secondary); }
-  h4 { margin: 12px 0 4px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-secondary); }
+  h3 { margin: 12px 0 4px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-secondary); }
   .mine li { display: flex; gap: 6px; align-items: center; }
   .editor { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 13px; }
   .editor label { display: grid; gap: 4px; color: var(--text-secondary); }
