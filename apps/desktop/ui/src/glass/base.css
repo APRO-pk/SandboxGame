@@ -25,9 +25,29 @@ body {
   pointer-events: none;
 }
 
+/* Visible to assistive tech, not to the eye: the screen title that roots the
+   heading outline, and any label that only a screen reader needs. */
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Honour reduced motion. The HUD ships no keyframe animation, only decorative
+   easing on transitions; dropping it leaves every state change instant and
+   fully visible, so feedback is preserved, not lost. Intentional global rule. */
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     transition: none !important;
     animation: none !important;
+    scroll-behavior: auto !important;
   }
 }

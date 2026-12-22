@@ -27,6 +27,13 @@ for (const [k, v] of Object.entries(t.text.on_panel_solid)) lines.push(`  --text
 for (const [k, v] of Object.entries(t.accents)) if (v.startsWith('#')) lines.push(`  --accent-${k.replaceAll('_', '-')}: ${v};`);
 for (const [k, v] of Object.entries(t.status_on_panel)) lines.push(`  --status-${k}: ${v};`);
 for (const [k, v] of Object.entries(t.status_on_panel_solid)) lines.push(`  --status-solid-${k}: ${v};`);
+// Semantic surface affordances: each is an existing token at an alpha, so the
+// webview adds no colour the palette does not already define.
+const at = (path) => path.split('.').reduce((o, key) => o[key], t);
+for (const [k, v] of Object.entries(t.surface)) {
+  if (k === 'about') continue;
+  lines.push(`  --surface-${k.replaceAll('_', '-')}: ${rgba({ color: at(v.from), alpha: v.alpha })};`);
+}
 lines.push('}', '');
 writeFileSync(out, lines.join('\n'));
 console.log(`tokens.css: ${lines.length - 3} variables`);

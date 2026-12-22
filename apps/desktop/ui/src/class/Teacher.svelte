@@ -357,10 +357,6 @@
 {/if}
 
 <style>
-  :global(:root) {
-    /* An edge that shows on the light solid glass. */
-    --solid-edge: rgba(20, 32, 46, 0.3);
-  }
   .side {
     position: absolute;
     inset-block: 96px 16px;
@@ -408,7 +404,7 @@
   }
   fieldset {
     margin: 10px 0 0;
-    border: 1px solid var(--solid-edge);
+    border: 1px solid var(--surface-solid-edge);
     border-radius: 6px;
     padding: 6px 8px;
     display: flex;
@@ -449,11 +445,11 @@
     text-align: start;
     font-weight: 600;
     padding: 4px 6px;
-    border-block-end: 1px solid var(--solid-edge);
+    border-block-end: 1px solid var(--surface-solid-edge);
   }
   td {
     padding: 4px 6px;
-    border-block-end: 1px solid rgba(20, 32, 46, 0.1);
+    border-block-end: 1px solid var(--surface-solid-line);
     vertical-align: middle;
   }
   td.code {
@@ -469,8 +465,8 @@
   textarea {
     font: inherit;
     color: inherit;
-    background: rgba(255, 255, 255, 0.85);
-    border: 1px solid var(--solid-edge);
+    background: var(--surface-solid-field);
+    border: 1px solid var(--surface-solid-edge);
     border-radius: 6px;
     padding: 4px 8px;
     min-inline-size: 0;

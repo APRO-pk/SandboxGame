@@ -46,17 +46,17 @@
     padding: 1px 10px;
   }
   button:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--surface-hover);
   }
   button.primary {
     border-color: var(--glass-focus);
   }
   button[aria-pressed='true'] {
-    background: rgba(86, 180, 233, 0.22);
+    background: var(--surface-selected);
     border-color: var(--glass-focus);
   }
   :global(.solid) button {
-    border-color: rgba(20, 32, 46, 0.3);
+    border-color: var(--surface-solid-edge);
   }
   :global(.solid) button.primary,
   :global(.solid) button[aria-pressed='true'] {

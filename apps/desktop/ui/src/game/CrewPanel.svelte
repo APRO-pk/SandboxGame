@@ -157,7 +157,7 @@
   .cols { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; align-items: start; }
   .cols.three { grid-template-columns: 1.2fr 1fr 1fr; }
   ul { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
-  .list li { display: grid; gap: 4px; padding: 6px 8px; background: rgba(120, 170, 230, 0.05); }
+  .list li { display: grid; gap: 4px; padding: 6px 8px; background: var(--surface-row); }
   .join { display: flex; gap: 4px; flex-wrap: wrap; }
   .members li { display: flex; justify-content: space-between; font-size: 14px; }
   .t { font-size: 14px; font-weight: 600; }

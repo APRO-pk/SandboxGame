@@ -44,11 +44,11 @@
     <div class="row"><Button small primary onclick={go}>Compare</Button></div>
     {#if cmp}
       <div class="sides">
-        <div><h4>Real</h4>
+        <div><h3>Real</h3>
           <Readout label="Flame" value={cmp.real.flame_k === null ? '–' : num(cmp.real.flame_k)} unit="K" />
           <Readout label="Efficiency in vacuum" value={cmp.real.isp_vacuum_s === null ? '–' : num(cmp.real.isp_vacuum_s)} unit="s" />
         </div>
-        <div class="im"><h4>Imaginary</h4>
+        <div class="im"><h3>Imaginary</h3>
           <Readout label="Flame" value={cmp.imaginary.flame_k === null ? '–' : num(cmp.imaginary.flame_k)} unit="K" />
           <Readout label="Efficiency in vacuum" value={cmp.imaginary.isp_vacuum_s === null ? '–' : num(cmp.imaginary.isp_vacuum_s)} unit="s" />
         </div>
@@ -67,8 +67,8 @@
   .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 6px; }
   .sides > div { display: grid; gap: 8px; }
   .im { border-left: 2px dashed var(--accent-reddish-purple); padding-left: 12px; }
-  h4 { margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary); }
-  .im h4 { color: var(--accent-reddish-purple); }
+  h3 { margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary); }
+  .im h3 { color: var(--accent-reddish-purple); }
   .row { display: flex; gap: 6px; margin: 8px 0; }
   ul { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 6px; font-size: 14px; }
   .pick { display: grid; gap: 4px; font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; }

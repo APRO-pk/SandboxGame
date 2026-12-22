@@ -95,7 +95,7 @@
     grid-column: 1 / -1;
     block-size: 4px;
     border-radius: 2px;
-    background: rgba(255, 255, 255, 0.16);
+    background: var(--surface-track);
     overflow: hidden;
   }
   .fill {

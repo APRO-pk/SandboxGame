@@ -52,10 +52,14 @@
     box-shadow: inset 0 0 0 1px var(--glass-edge);
     color: var(--text-primary);
     font-size: 13px;
-    visibility: hidden;
+    /* Stay in the accessibility tree while closed (unlike visibility:hidden or
+       display:none) so aria-describedby is announced on focus; hide only to the
+       eye. */
+    opacity: 0;
     pointer-events: none;
+    transition: opacity 120ms ease-out;
   }
   .tip.open {
-    visibility: visible;
+    opacity: 1;
   }
 </style>
