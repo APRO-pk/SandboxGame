@@ -5,11 +5,13 @@ name: Windows installer
 # uploaded as a downloadable artifact on each run, and attached to a GitHub
 # release when the run is for a v* tag.
 #
-# Run it by hand from the Actions tab (Run workflow), or push a tag like v0.1.0.
+# Run it by hand from the Actions tab (Run workflow, once this file is on the
+# default branch), push a tag like v0.1.0 to also cut a draft release, or push a
+# build-* tag to only build and upload the installer artifact.
 on:
   workflow_dispatch:
   push:
-    tags: ['v*']
+    tags: ['v*', 'build-*']
 
 concurrency:
   group: windows-installer-${{ github.ref }}
