@@ -142,7 +142,7 @@
   <!-- Context menu, pinned near the vehicle -->
   <div class="ctx" style="left:{bbox.x + bbox.w + 16}px; top:{bbox.y + 8}px">
     <div class="ctitle">PROJECT DAEDALUS</div>
-    <div class="cdesc">British interstellar lander</div>
+    <div class="cdesc">Interstellar lander</div>
     {#each menu as m}
       <button class={['citem', { on: m.on }]} type="button">{m.k}</button>
     {/each}
