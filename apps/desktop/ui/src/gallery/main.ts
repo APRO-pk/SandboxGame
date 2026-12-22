@@ -19,6 +19,7 @@ import BuilderScreen from '../hud/BuilderScreen.svelte';
 import MapScreen from '../hud/MapScreen.svelte';
 import RoverScreen from '../hud/RoverScreen.svelte';
 import TeacherScreen from '../hud/TeacherScreen.svelte';
+import LaunchpadDiorama from '../hud/LaunchpadDiorama.svelte';
 import App from '../App.svelte';
 
 const target = document.getElementById('app');
@@ -29,6 +30,7 @@ const view = new URLSearchParams(location.search).get('view');
 const pages = { dashboard: DashboardPage, classroom: ClassroomPage, lab: LabPage, workshop: WorkshopPage, work: WorkPage, vehicles: VehiclesPage, worlds: WorldsPage,
   game: GamePage,
   lessons: LessonsPage, explore: ExplorePage, vitals: VitalsPage, overlay: OverlayPage,
-  title: TitleScreen, builder: BuilderScreen, map: MapScreen, rover: RoverScreen, teacher: TeacherScreen, app: App };
+  title: TitleScreen, builder: BuilderScreen, map: MapScreen, rover: RoverScreen, teacher: TeacherScreen,
+  diorama: LaunchpadDiorama, app: App };
 const page = (view && pages[view as keyof typeof pages]) || Gallery;
 export default mount(page, { target });
