@@ -61,6 +61,30 @@ Vitals cockpit (`hud/Vitals.svelte`) is built to all of them.
 If a screen could be mistaken for a generic admin dashboard, it is wrong; rebuild
 it around its subject.
 
+## The reference look is a composite: 3D render + HUD overlay
+
+Every picture on the board is a **real-time 3D scene with a HUD drawn over it** —
+a craft, a building, a machine or a planet rendered with depth and light, then
+leader-line callouts, side panels and gauges on top. The app already works this
+way: the wgpu renderer (`crates/render`) draws the 3D world and the transparent
+webview draws the HUD above it. So "the look" is two tracks, not one:
+
+- **The HUD overlay** (this kit, in the webview). Built and shown over a real
+  engine frame in `hud/FlightOverlay.svelte` (gallery `?view=overlay`): leader
+  callouts on the craft's parts, a launch panel, a readout band and a dial over
+  a rocket rendered by `crates/render`.
+- **The 3D fidelity** (the renderer and art). The engine renders a **stylised**
+  model on a grid floor (the art-bible choice: "closer to a polished model than
+  to a photo"), not a photoreal one. Richer materials, lighting and model detail
+  are a renderer/art effort tracked against the reference frames in
+  `ART_BIBLE.md`; the HUD does not wait on it.
+
+**Live leader anchors.** `Leaders` takes node positions in percent of the layer.
+The renderer already projects part positions to screen space — `hud_frames`
+writes them to `anchors.json`. Wiring the bridge to feed those projected points
+(updated each frame) makes the callouts track parts as the camera moves, which
+is the only piece between the static showcase and the live overlay.
+
 ## The shared heavy-HUD widget kit (`apps/desktop/ui/src/hud/`)
 
 Most of the board is one of a dozen widgets reused at different scales. The kit
@@ -76,7 +100,7 @@ below is as of this plan.
 | `Dial` | Radial gauge / compass with a needle and a sweep | 2, 11, Earth deck | **Built (new)** |
 | `Sparkline` | Tiny line chart under a reading | 1, 5, 9, Earth deck | **Built (new)** |
 | `OrbitMini` | Small orbit diagram (sun/body + ellipse + marker) | 3, Earth deck | To build |
-| `LeaderLabel` | Label on a thin leader line pointing at a model | 2, 3, 8 | To build |
+| `Leaders` | Labels on thin leader lines pointing at nodes on the model | 2, 3, 8 | **Built (new)** |
 | `TickTape` | Vertical/horizontal numbered tape (speed, alt, heading) | 11 | **Built** (inside `Aircraft`, to extract) |
 | `MiniMap` | Corner map with a position marker | 2, 11 | To build |
 | `SelectBrackets` | Four corner handles around a picked 3D object | 2, 4, 7 | To build |
