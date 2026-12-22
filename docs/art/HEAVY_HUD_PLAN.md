@@ -26,7 +26,7 @@ renderer/camera/controls, screen projection and the reduced-motion check:
 | `rover` | Lander on displaced Martian terrain at dusk, selection brackets from the 3D bounding box | 17 |
 | `title` | Craft orbiting a rotating planet in starfield space | 6 |
 | `vitals` | Live orbiting globe (textured Earth, graticule, orbit ring, vessel marker) framed by flight instruments | control deck |
-| `chem` / `lab` | Live chemistry bench: burner (the real light), bubbling flask, condenser drip, gas cell, all driven by a heat sim with projected telemetry | chemistry apparatus |
+| `chem` | Live chemistry bench: burner (the real light), bubbling flask, condenser drip, gas cell, all driven by a heat sim with projected telemetry | chemistry apparatus |
 
 Each derives its whole palette (planet/material textures included) from
 `assets/tokens/colors.json`, keeps panels solid and chamfered (no glassmorphism),
