@@ -1,150 +1,179 @@
 <!--
-  Vitals / mission-control dashboard (docs/art/HEAVY_HUD_PLAN.md, reference B:
-  the "Planet Earth Control Deck" infographic). It is pure composition of the
-  heavy-HUD kit over the grid backdrop — Frame + Readout + SegBar + DotRow +
-  Dial + Sparkline, plus a small orbit disc and moon phase. The same component
-  serves a vessel's vitals in flight, a selected planet in Worlds, and a crew
-  tile on the teacher dashboard; here it is filled with a sample vessel in orbit.
+  Mission-control HUD (docs/art/HEAVY_HUD_PLAN.md, reference B). A diegetic
+  cockpit, not a dashboard: a central orbital view with instruments anchored to
+  the screen edges, the way the reference flight and rover displays frame their
+  subject. Sharp chamfered panels, crisp one-pixel lines, no halos, no card grid.
 
-  Every number here is a stand-in for a real sim reading. Nothing animates on a
-  timer that the simulation does not drive, except idle instrument shimmer, which
-  base.css suppresses under prefers-reduced-motion.
+  Every figure is flight telemetry with honest physics (a vessel in a 302 km
+  circular orbit: v = sqrt(GM/r) ≈ 7.73 km/s, period ≈ 90.5 min). In the app
+  these come from the vehicle bridge; here they are one coherent snapshot. The
+  same instruments serve a vessel in flight, a selected planet in Worlds, and a
+  crew tile on the teacher screen.
 -->
 <script lang="ts">
-  import Frame from '../vehicles/Frame.svelte';
-  import Readout from '../vehicles/Readout.svelte';
   import SegBar from './SegBar.svelte';
   import DotRow from './DotRow.svelte';
   import Dial from './Dial.svelte';
   import Sparkline from './Sparkline.svelte';
   import type { Dot } from './DotRow.svelte';
 
-  // Sample vessel state. In the app these come from the vehicle/world bridge.
   const v = {
-    title: 'Vessel · low orbit',
-    orbitFrac: 0.62, // where it is around the orbit, 0..1
-    moonPhase: 0.35, // 0 new … 0.5 full … 1 new
-    hullTemp: 6,
-    humidity: 88,
-    wind: 5,
-    dayLength: 8.53,
-    axialTilt: 23.4,
-    gravity: 9.81,
-    oxygen: 21,
-    nitrogen: 78,
-    altitude: 302,
-    speed: 7726,
-    distanceMoon: 363,
-    crew: 6,
-    core: 6000,
+    altitude: 302, velocity: 7726, period: 90.5, incl: 51.6,
+    apoapsis: 318, periapsis: 296,
+    propellant: 0.64, deltaV: 0.41, power: 0.78,
+    pitch: -2.4, yaw: 7.1, gForce: 0.0, hullTemp: 6, oxygen: 21,
+    orbitFrac: 0.62,
   };
 
-  const bays: Dot[] = [
-    { label: 'Bay 1 power', status: 'good' }, { label: 'Bay 2 power', status: 'good' },
-    { label: 'Bay 3 power', status: 'warning' }, { label: 'Bay 4 power', status: 'good' },
-    { label: 'Avionics A', status: 'good' }, { label: 'Avionics B', status: 'good' },
-    { label: 'Thermal loop', status: 'good' }, { label: 'Reaction wheel', status: 'critical' },
-    { label: 'Comms up', status: 'good' }, { label: 'Comms down', status: 'off' },
-  ];
-  const sats: Dot[] = [
-    { label: 'Civil / commercial', status: 'good' }, { label: 'Government', status: 'good' }, { label: 'Military', status: 'warning' },
+  const systems: Dot[] = [
+    { label: 'Guidance', status: 'good' }, { label: 'Navigation', status: 'good' },
+    { label: 'Propulsion', status: 'good' }, { label: 'Reaction control', status: 'good' },
+    { label: 'Power bus A', status: 'good' }, { label: 'Power bus B', status: 'warning' },
+    { label: 'Thermal', status: 'good' }, { label: 'Life support', status: 'good' },
+    { label: 'Comms uplink', status: 'good' }, { label: 'Comms downlink', status: 'good' },
+    { label: 'Payload', status: 'good' }, { label: 'Reaction wheel 3', status: 'critical' },
   ];
 
-  // Two "sine strip" sparklines, as on the control deck.
-  const sine = (phase: number, n = 48) => Array.from({ length: n }, (_, i) => Math.sin((i / n) * Math.PI * 4 + phase));
-  const temps = [5.9, 6.0, 6.1, 6.0, 5.8, 5.7, 5.9, 6.2, 6.4, 6.3, 6.1, 6.0];
+  const hullTrend = [5.6, 5.8, 6.1, 6.3, 6.2, 6.0, 5.9, 6.1, 6.4, 6.5, 6.3, 6.0];
+  const powerTrend = [0.72, 0.74, 0.79, 0.81, 0.78, 0.76, 0.77, 0.8, 0.82, 0.79, 0.78, 0.78];
 
-  // Orbit disc geometry (an ellipse with a marker at orbitFrac).
-  const ox = (f: number) => 50 + 38 * Math.cos(f * 2 * Math.PI);
-  const oy = (f: number) => 34 + 22 * Math.sin(f * 2 * Math.PI);
+  // Orbit marker on the ellipse.
+  const rad = (f: number) => f * 2 * Math.PI;
+  const ox = (f: number) => 150 + 96 * Math.cos(rad(f));
+  const oy = (f: number) => 120 + 58 * Math.sin(rad(f));
 </script>
 
-<section class="vitals" aria-label="Vessel vitals">
-  <header><span class="tag">MISSION CONTROL</span><h2>{v.title}</h2><span class="coord">47.6097°N 122.3331°W · T+00:14:22</span></header>
+<div class="hud" aria-label="Mission control">
+  <!-- Viewport corner brackets around the whole frame. -->
+  <svg class="brackets" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M1 7 V1 H7 M93 1 H99 V7 M99 93 V99 H93 M7 99 H1 V93" />
+  </svg>
 
-  <div class="grid">
-    <Frame label="Ship vitals">
-      <div class="reads">
-        <Readout label="Hull temp" value={String(v.hullTemp)} unit="°C" />
-        <Readout label="Day length" value={v.dayLength.toFixed(2)} unit="hrs" />
-        <Readout label="Crew" value={String(v.crew)} unit="" />
-        <Readout label="Core temp" value={v.core.toLocaleString('en-GB')} unit="°C" status="warning" note="Nominal" />
-      </div>
-      <div class="bars">
-        <SegBar label="Humidity" value={v.humidity} max={100} unit="%" />
-        <SegBar label="Wind speed" value={v.wind} max={40} unit="km/h" tone="bluish-green" />
-      </div>
-    </Frame>
-
-    <Frame label="Atmosphere & spin">
-      <div class="bars">
-        <SegBar label="Atmospheric oxygen" value={v.oxygen} max={100} unit="%" tone="sky-blue" />
-        <SegBar label="Atmospheric nitrogen" value={v.nitrogen} max={100} unit="%" tone="bluish-green" />
-        <SegBar label="Axial tilt" value={v.axialTilt} max={45} unit="°" digits={1} tone="orange" />
-        <SegBar label="Surface gravity" value={v.gravity} max={12} unit="m/s²" digits={2} tone="reddish-purple" />
-      </div>
-    </Frame>
-
-    <Frame label="Current position">
-      <div class="pos">
-        <Dial label="Orbit phase" value={v.orbitFrac * 100} max={100} unit="%" sweep />
-        <svg class="orbit" viewBox="0 0 100 70" role="img" aria-label="Current orbital position">
-          <ellipse cx="50" cy="34" rx="38" ry="22" />
-          <circle class="sun" cx="50" cy="34" r="7" />
-          <circle class="body" cx={ox(v.orbitFrac)} cy={oy(v.orbitFrac)} r="3.4" />
-        </svg>
-      </div>
-      <div class="reads">
-        <Readout label="Altitude" value={v.altitude.toLocaleString('en-GB')} unit="km" />
-        <Readout label="Orbit velocity" value={v.speed.toLocaleString('en-GB')} unit="m/s" />
-      </div>
-    </Frame>
-
-    <Frame label="Satellites · one moon">
-      <div class="moonrow">
-        <svg class="moon" viewBox="0 0 48 48" role="img" aria-label="Moon phase {Math.round(v.moonPhase * 100)} percent">
-          <circle class="disc dark" cx="24" cy="24" r="20" />
-          <clipPath id="lit"><rect x={v.moonPhase < 0.5 ? 24 : 4} y="4" width="20" height="40" /></clipPath>
-          <circle class="disc" cx="24" cy="24" r="20" clip-path="url(#lit)" />
-          <ellipse class="disc" cx="24" cy="24" rx={Math.abs(0.5 - v.moonPhase) * 40} ry="20" />
-        </svg>
-        <div class="reads">
-          <Readout label="Distance" value={String(v.distanceMoon)} unit="k km" />
-          <Readout label="Gravity" value="1.62" unit="m/s²" />
-        </div>
-      </div>
-      <DotRow label="Manmade · by purpose" dots={sats} />
-    </Frame>
-
-    <Frame label="Systems">
-      <DotRow label="Subsystem status" dots={bays} />
-      <div class="strips">
-        <Sparkline label="Hull temp trend" values={temps} unit="°C" digits={1} fill />
-        <Sparkline label="Signal A" values={sine(0)} />
-        <Sparkline label="Signal B" values={sine(1.3)} status="good" />
-      </div>
-    </Frame>
+  <!-- Central subject: the planet limb and the orbit. Its shading is the body's
+       own surface, not a halo. -->
+  <div class="stage" aria-hidden="true">
+    <svg viewBox="0 0 300 240" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <linearGradient id="limb" x1="0" y1="0" x2="1" y2="0.7">
+          <stop offset="0" stop-color="#2a5f93" /><stop offset="0.52" stop-color="#143050" />
+          <stop offset="0.62" stop-color="#0a1726" /><stop offset="1" stop-color="#050b14" />
+        </linearGradient>
+      </defs>
+      <clipPath id="globe"><circle cx="150" cy="120" r="70" /></clipPath>
+      <circle class="atmo" cx="150" cy="120" r="74" />
+      <circle class="planet" cx="150" cy="120" r="70" fill="url(#limb)" />
+      <g clip-path="url(#globe)" class="grat">
+        <ellipse cx="150" cy="120" rx="70" ry="22" /><ellipse cx="150" cy="120" rx="70" ry="46" />
+        <ellipse cx="150" cy="120" rx="22" ry="70" /><ellipse cx="150" cy="120" rx="46" ry="70" />
+        <line x1="80" y1="120" x2="220" y2="120" /><line x1="150" y1="50" x2="150" y2="190" />
+      </g>
+      <path class="limb" d="M150 50 A70 70 0 0 0 95 155" />
+      <ellipse class="orbit" cx="150" cy="120" rx="96" ry="58" />
+      <path class="track" d="M54 120 A96 58 0 0 1 246 120" />
+      <g transform="translate({ox(v.orbitFrac)} {oy(v.orbitFrac)})">
+        <path class="ship" d="M0 -6 L5 6 L0 2 L-5 6 Z" />
+      </g>
+    </svg>
+    <span class="caption">302 KM CIRCULAR &nbsp; GROUND TRACK LIVE</span>
   </div>
-</section>
+
+  <!-- Identifier, top-left. No badge, no separators. -->
+  <header class="ident">
+    <h2>ORBITER 01</h2>
+    <div class="sub"><span>LOW EARTH ORBIT</span><span>INCL {v.incl.toFixed(1)}°</span><span>T+00:14:22</span></div>
+  </header>
+
+  <!-- Left rail: primary flight instruments. -->
+  <aside class="panel left">
+    <div class="h"><i></i>FLIGHT</div>
+    <div class="big">
+      <div class="r"><span class="k">ALTITUDE</span><span class="v"><b>{v.altitude.toLocaleString('en-GB')}</b><small>km</small></span></div>
+      <div class="r"><span class="k">VELOCITY</span><span class="v"><b>{v.velocity.toLocaleString('en-GB')}</b><small>m/s</small></span></div>
+      <div class="r"><span class="k">PERIOD</span><span class="v"><b>{v.period.toFixed(1)}</b><small>min</small></span></div>
+    </div>
+    <div class="bars">
+      <SegBar label="Propellant" value={v.propellant * 100} max={100} unit="%" />
+      <SegBar label="Delta-v budget" value={v.deltaV * 100} max={100} unit="%" tone="orange" status={v.deltaV < 0.25 ? 'warning' : 'normal'} />
+      <SegBar label="Main bus power" value={v.power * 100} max={100} unit="%" tone="bluish-green" />
+    </div>
+    <div class="pair">
+      <div class="r sm"><span class="k">APOAPSIS</span><span class="v"><b>{v.apoapsis}</b><small>km</small></span></div>
+      <div class="r sm"><span class="k">PERIAPSIS</span><span class="v"><b>{v.periapsis}</b><small>km</small></span></div>
+    </div>
+  </aside>
+
+  <!-- Right rail: systems and trends. -->
+  <aside class="panel right">
+    <div class="h"><i></i>SYSTEMS</div>
+    <DotRow label="Subsystem health" dots={systems} />
+    <div class="trends">
+      <Sparkline label="Hull temperature" values={hullTrend} unit="°C" digits={1} width={220} fill />
+      <Sparkline label="Power draw" values={powerTrend} unit="kW" digits={2} width={220} status="good" />
+    </div>
+  </aside>
+
+  <!-- Bottom band: secondary readouts, open (not boxed). -->
+  <div class="band">
+    <div class="r sm"><span class="k">PITCH</span><span class="v"><b>{v.pitch.toFixed(1)}</b><small>°</small></span></div>
+    <div class="r sm"><span class="k">YAW</span><span class="v"><b>{v.yaw.toFixed(1)}</b><small>°</small></span></div>
+    <div class="r sm"><span class="k">G-FORCE</span><span class="v"><b>{v.gForce.toFixed(1)}</b><small>g</small></span></div>
+    <div class="r sm"><span class="k">HULL TEMP</span><span class="v"><b>{v.hullTemp}</b><small>°C</small></span></div>
+    <div class="r sm"><span class="k">CABIN O2</span><span class="v"><b>{v.oxygen}</b><small>%</small></span></div>
+  </div>
+
+  <!-- Attitude dial, bottom-right. -->
+  <div class="attitude">
+    <Dial label="Attitude" value={v.orbitFrac * 360} min={0} max={360} unit="°" digits={0} size={128} sweep />
+  </div>
+</div>
 
 <style>
-  .vitals { pointer-events: auto; color: var(--text-primary); display: grid; gap: 14px; padding: 4px; }
-  header { display: flex; align-items: baseline; gap: 14px; }
-  .tag { font-size: 11px; letter-spacing: 0.18em; color: var(--accent-sky-blue); border: 1px solid color-mix(in srgb, var(--accent-sky-blue) 50%, transparent); padding: 2px 8px; border-radius: 2px; }
-  header h2 { margin: 0; font-size: 18px; font-weight: 400; letter-spacing: 0.02em; }
-  .coord { margin-inline-start: auto; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
-  .grid { display: grid; grid-template-columns: repeat(3, minmax(220px, 1fr)); gap: 14px; align-items: start; }
-  .reads { display: flex; flex-wrap: wrap; gap: 12px 18px; margin-block-end: 10px; }
-  .bars { display: grid; gap: 10px; }
-  .pos { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; margin-block-end: 10px; }
-  .orbit { inline-size: 100%; max-inline-size: 180px; }
-  .orbit ellipse { fill: none; stroke: rgba(255, 255, 255, 0.22); stroke-width: 0.8; }
-  .orbit .sun { fill: var(--accent-orange); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent-orange) 70%, transparent)); }
-  .orbit .body { fill: var(--accent-sky-blue); filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent-sky-blue) 70%, transparent)); }
-  .moonrow { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; margin-block-end: 10px; }
-  .moon { inline-size: 56px; }
-  .moon .disc { fill: var(--text-secondary); }
-  .moon .disc.dark { fill: #0b1422; }
-  .strips { display: grid; gap: 8px; margin-block-start: 10px; }
-  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .hud {
+    pointer-events: auto; position: absolute; inset: 0; color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .brackets { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .brackets path { fill: none; stroke: color-mix(in srgb, var(--accent-sky-blue) 60%, transparent); stroke-width: 0.4; vector-effect: non-scaling-stroke; }
+
+  .stage { position: absolute; inset: 7% 25% 15% 25%; display: grid; place-items: center; }
+  .stage svg { width: 100%; height: 100%; }
+  .atmo { fill: none; stroke: color-mix(in srgb, var(--accent-sky-blue) 40%, transparent); stroke-width: 1; }
+  .grat ellipse, .grat line { fill: none; stroke: rgba(130, 170, 210, 0.16); stroke-width: 0.6; }
+  .limb { fill: none; stroke: color-mix(in srgb, var(--accent-sky-blue) 55%, transparent); stroke-width: 1.4; }
+  .orbit { fill: none; stroke: rgba(170, 190, 215, 0.3); stroke-width: 1; }
+  .track { fill: none; stroke: color-mix(in srgb, var(--accent-sky-blue) 65%, transparent); stroke-width: 1.4; stroke-dasharray: 3 4; }
+  .ship { fill: var(--accent-orange); stroke: #05070b; stroke-width: 0.6; }
+  .caption { position: absolute; inset-block-end: -4px; font-size: 10px; letter-spacing: 0.14em; color: var(--text-secondary); }
+
+  .ident { position: absolute; inset-block-start: 4px; inset-inline-start: 6px; }
+  .ident h2 { margin: 0; font-size: 22px; font-weight: 500; letter-spacing: 0.06em; }
+  .ident .sub { display: flex; gap: 18px; margin-block-start: 3px; font-size: 11px; letter-spacing: 0.1em; color: var(--text-secondary); }
+
+  /* Chamfered engine panels: solid fill, one-pixel edge, clipped corners. */
+  .panel {
+    position: absolute; background: rgba(7, 12, 21, 0.9); padding: 12px 14px;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    outline: 1px solid rgba(120, 150, 190, 0.22); outline-offset: -1px;
+  }
+  .panel.left { inset-block-start: 58px; inset-inline-start: 6px; inline-size: 232px; display: grid; gap: 12px; }
+  .panel.right { inset-block-start: 58px; inset-inline-end: 6px; inline-size: 252px; display: grid; gap: 12px; }
+  .h { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.16em; color: var(--text-secondary); }
+  .h i { inline-size: 16px; block-size: 2px; background: var(--accent-sky-blue); }
+
+  .big { display: grid; gap: 7px; }
+  .r { display: grid; gap: 1px; }
+  .r .k { font-size: 10px; letter-spacing: 0.12em; color: var(--text-secondary); }
+  .r .v { display: flex; align-items: baseline; gap: 4px; }
+  .r b { font-size: 29px; font-weight: 300; line-height: 1; }
+  .r small { font-size: 12px; color: var(--text-secondary); }
+  .r.sm b { font-size: 19px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .bars { display: grid; gap: 9px; }
+  .trends { display: grid; gap: 10px; }
+
+  .band {
+    position: absolute; inset-block-end: 10px; inset-inline-start: 6px;
+    display: flex; gap: 26px; padding: 8px 2px; border-block-start: 1px solid rgba(120, 150, 190, 0.22);
+  }
+  .attitude { position: absolute; inset-block-end: 8px; inset-inline-end: 10px; }
 </style>

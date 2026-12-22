@@ -30,6 +30,37 @@ is reached **without breaking the classroom rules already in the repo**:
 Density is bought with **more small, honest instruments per panel**, not with
 decoration. That is the whole trick.
 
+## Design guardrails — the "engine HUD", not a template
+
+The look must read as an in-game cockpit, not a web dashboard or an
+AI-generated landing page. These are hard rules for every heavy-HUD screen; the
+Vitals cockpit (`hud/Vitals.svelte`) is built to all of them.
+
+- **Diegetic, not a card grid.** Instruments hug the screen edges around a
+  central subject (the craft, the globe, the bench). No tidy 2–3 column grid of
+  equal cards; no "everything boxed in a card"; panels vary in size and purpose.
+- **Sharp, not rounded.** Engine panels are chamfered (clipped corners) with a
+  one-pixel edge and a solid dark fill — **not** translucent glassmorphism, not
+  rounded-everything. Bars and status cells are flat squares, not pills.
+- **Crisp, not glowing.** No blurry glow or halo behind the subject or the
+  panels (this also keeps the art-bible rule that glow comes only from a real
+  light in the 3D pass). Lines are one pixel and legible on their own.
+- **Still by default.** No pulsing dots, no blinking, no decorative motion. The
+  only movement is a sweep line or a value that changes because the sim changed,
+  and all of it is suppressed under `prefers-reduced-motion`.
+- **Honest readings.** Every number is a real quantity from the sim or a
+  physically coherent telemetry value (e.g. a 302 km orbit really is ≈7.73 km/s
+  and a ≈90 min period). No invented, impressive-looking stats.
+- **Plain type.** One sans family (Noto Sans); no instrument-serif, no italic
+  accent word, no mono "chip" labels as decoration. Labels are functional and
+  few — a reading, not an eyebrow over every block.
+- **No separator or badge tics.** No middot chains between words, no pill or
+  badge above a heading, no coloured left stripe, no arrow on every control, no
+  emoji or sparkle icons.
+
+If a screen could be mistaken for a generic admin dashboard, it is wrong; rebuild
+it around its subject.
+
 ## The shared heavy-HUD widget kit (`apps/desktop/ui/src/hud/`)
 
 Most of the board is one of a dozen widgets reused at different scales. The kit
@@ -124,12 +155,13 @@ places:
 - **Teacher dashboard:** the class's live "control deck" — one tile per student
   craft, each a mini vitals strip.
 
-**How it is built:** entirely from the shared widget kit — `Frame` + `Readout`
-for the numerals, `SegBar` for the dashed bars, `DotRow` for the indicator
-squares, `Dial` for the orbit-position clock, `Sparkline` for the sine strips,
-`OrbitMini` + `MoonPhase` for the diagrams. No new rendering; it is composition.
-The first composed version (`hud/Vitals.svelte`, gallery `?view=vitals`) ships
-with this plan as the proof.
+**How it is built:** as a **diegetic cockpit**, not a dashboard — the globe/orbit
+view sits in the centre and the instruments hug the edges (left rail: flight
+numerals + `SegBar`; right rail: `DotRow` + `Sparkline`; bottom band: secondary
+readouts; corner: `Dial`). Engine-style chamfered panels, crisp lines, honest
+telemetry, following the guardrails above. It is composition over the shared
+kit, no new rendering. The first version (`hud/Vitals.svelte`, gallery
+`?view=vitals`) ships with this plan as the proof.
 
 ## The board, re-checked against what is actually built
 

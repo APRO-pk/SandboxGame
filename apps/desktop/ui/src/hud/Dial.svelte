@@ -62,12 +62,12 @@
 <style>
   .dial { position: relative; display: grid; justify-items: center; }
   svg { inline-size: 100%; display: block; overflow: visible; }
-  .bg { fill: none; stroke: rgba(255, 255, 255, 0.1); stroke-width: 5; stroke-linecap: round; }
-  .fill { fill: none; stroke: var(--stroke); stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 2px color-mix(in srgb, var(--stroke) 55%, transparent)); transition: d 0.3s ease; }
-  .tick { stroke: rgba(255, 255, 255, 0.22); stroke-width: 1; }
-  .needle { stroke: var(--stroke); stroke-width: 1.6; stroke-linecap: round; }
+  .bg { fill: none; stroke: rgba(140, 160, 190, 0.14); stroke-width: 4; }
+  .fill { fill: none; stroke: var(--stroke); stroke-width: 4; }
+  .tick { stroke: rgba(140, 160, 190, 0.3); stroke-width: 1; }
+  .needle { stroke: var(--stroke); stroke-width: 1.6; }
   .hub { fill: var(--stroke); }
-  .sweep { stroke: color-mix(in srgb, var(--accent-sky-blue) 70%, transparent); stroke-width: 1.4; transform-origin: 50px 50px; animation: spin 3.2s linear infinite; }
+  .sweep { stroke: color-mix(in srgb, var(--accent-sky-blue) 45%, transparent); stroke-width: 1; transform-origin: 50px 50px; animation: spin 4s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .centre { position: absolute; inset-block-start: 52%; inline-size: 100%; text-align: center; pointer-events: none; }
   .v { font-size: 20px; font-weight: 300; font-variant-numeric: tabular-nums; color: var(--text-primary); }

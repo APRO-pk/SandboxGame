@@ -60,11 +60,9 @@
   .num { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--text-primary); }
   .num small { font-size: 10px; margin-inline-start: 2px; color: var(--text-secondary); }
   .word { margin-inline-start: 6px; font-size: 11px; font-weight: 600; color: var(--fill); }
-  .track { display: flex; gap: 2px; block-size: 10px; }
-  .cell { flex: 1 1 0; border-radius: 1px; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04); }
-  .cell.on { background: var(--fill); box-shadow: 0 0 4px color-mix(in srgb, var(--fill) 60%, transparent); }
-  /* The leading lit cell pulses, so a live reading looks alive. Reduced-motion
-     is suppressed globally by base.css. */
-  .cell.on:last-of-type, .cell.on + .cell:not(.on) { animation: edge 1.8s ease-in-out infinite; }
-  @keyframes edge { 50% { opacity: 0.55; } }
+  .track { display: flex; gap: 2px; block-size: 9px; }
+  .cell { flex: 1 1 0; background: rgba(140, 160, 190, 0.1); }
+  .cell.on { background: var(--fill); }
+  /* The leading cell is brighter, so the reading edge is legible without motion. */
+  .cell.on:last-of-type { background: color-mix(in srgb, var(--fill) 100%, white 22%); }
 </style>

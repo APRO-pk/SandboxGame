@@ -27,10 +27,11 @@
   .dots { display: grid; gap: 4px; }
   .label { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); }
   ul { display: flex; flex-wrap: wrap; gap: 3px; margin: 0; padding: 0; list-style: none; }
-  .dot { inline-size: 11px; block-size: 11px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
-  .dot[data-status='good'] { background: var(--status-good); box-shadow: 0 0 5px color-mix(in srgb, var(--status-good) 55%, transparent); }
-  .dot[data-status='warning'] { background: var(--status-warning); box-shadow: 0 0 5px color-mix(in srgb, var(--status-warning) 55%, transparent); }
-  .dot[data-status='critical'] { background: var(--status-critical); box-shadow: 0 0 6px color-mix(in srgb, var(--status-critical) 60%, transparent); animation: blink 1s step-end infinite; }
-  @keyframes blink { 50% { opacity: 0.4; } }
+  /* Flat squares in a matrix: no rounding, no glow, no blink. State is the fill
+     plus the word in the title and the row's screen-reader label. */
+  .dot { inline-size: 12px; block-size: 12px; background: rgba(140, 160, 190, 0.14); box-shadow: inset 0 0 0 1px rgba(140, 160, 190, 0.18); }
+  .dot[data-status='good'] { background: var(--status-good); box-shadow: none; }
+  .dot[data-status='warning'] { background: var(--status-warning); box-shadow: none; }
+  .dot[data-status='critical'] { background: var(--status-critical); box-shadow: inset 0 0 0 2px #05070b; }
   .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 </style>
