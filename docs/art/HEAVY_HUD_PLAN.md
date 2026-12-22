@@ -187,6 +187,29 @@ telemetry, following the guardrails above. It is composition over the shared
 kit, no new rendering. The first version (`hud/Vitals.svelte`, gallery
 `?view=vitals`) ships with this plan as the proof.
 
+## Built screens (gallery views)
+
+The engine-HUD look is now carried across every pillar of the app as showcase
+screens in the gallery, each built from the shared kit and chrome (`hud/Screen`,
+`hud/Bezel`) and, where it has a subject, composited over a real frame from the
+wgpu renderer. Open with `gallery.html?view=<name>`:
+
+| View | Pillar | Reference | What it shows |
+| --- | --- | --- | --- |
+| `title` | Title | 6 | Space scene, thin-line menu, no boxes |
+| `builder` | Build | 4, 7 | Craft on the pad, part palette, round hotspots, stats, corner actions |
+| `overlay` | Fly | 2, 8 | Rocket on the pad with leader callouts, launch panel, readout band, dial |
+| `vitals` | Fly / Worlds | B | Mission-control cockpit: orbit view, flight rail, systems, attitude |
+| `map` | Worlds | 3 | Orbits, labelled bodies, route list, filter list, timeline |
+| `rover` | Vehicles | 2, 10 | Ground view: selection brackets, context menu, mini-map, camera dial |
+| `teacher` | Classroom | 1, 5, 9 | Class wall of craft tiles, summary dials, activity table |
+
+These are the design of each screen. Wiring them to live data and into the
+production screens (Vehicles, Worlds, Game, Class) is the next step — each swaps
+its sample constants for the `world/bridge` feeds the production screens already
+use, and the backdrop for the live wgpu frame. The chemistry bench stays pixel
+art (reference A / 10) and is its own track.
+
 ## The board, re-checked against what is actually built
 
 Correcting the "Status" column of VISUAL_REFERENCES.md with the current code:
