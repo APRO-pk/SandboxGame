@@ -9,6 +9,35 @@ pictures and which screen takes each) and [ART_BIBLE.md](ART_BIBLE.md) (the rule
 every frame is judged against). This page adds the two new references, a shared
 widget kit, and a build order.
 
+## The look is live 3D, not a backdrop (current direction)
+
+The reference material (the orbital planner and spaceport HTML files, and the
+diorama / Star Citizen / Mars-rover images) is **live real-time 3D with a HUD
+projected over it**, not a flat panel over a still. The main screens are built
+that way now, in the webview with Three.js (bundled by Vite, so it respects the
+`'self'` CSP — no CDN), sharing `apps/desktop/ui/src/hud/three/stage.ts` for the
+renderer/camera/controls, screen projection and the reduced-motion check:
+
+| View | Scene | Reference |
+| --- | --- | --- |
+| `diorama` | Low-poly launch complex, 3-point lighting, rising cryo-steam, projected telemetry callouts | 12, 16 |
+| `orbital` / `map` | Solar system: GLSL plasma sun, orbiting textured planets, asteroid belt, transfer arc, projected planet tags | 15 |
+| `builder` | Craft on a turntable with part hotspots projected onto the geometry | 4, 7 |
+| `rover` | Lander on displaced Martian terrain at dusk, selection brackets from the 3D bounding box | 17 |
+| `title` | Craft orbiting a rotating planet in starfield space | 6 |
+| `vitals` | Live orbiting globe (textured Earth, graticule, orbit ring, vessel marker) framed by flight instruments | control deck |
+
+Each derives its whole palette (planet/material textures included) from
+`assets/tokens/colors.json`, keeps panels solid and chamfered (no glassmorphism),
+takes glow only from real 3D lights, and gates all motion behind
+`prefers-reduced-motion`. The earlier flat mock-ups stay reachable under `*_flat`
+gallery keys.
+
+**Still flat / their own track:** the Classroom monitoring wall (a dashboard by
+nature) and the Chemistry bench (deliberately pixel art per the art bible). Next
+engineering step for the live scenes is wiring them to the real `world/bridge`
+feeds in place of the sample constants.
+
 ## What "heavy HUD" means here, within the rules
 
 The look the owner wants — dense mission-control panels, segmented bars, radial
