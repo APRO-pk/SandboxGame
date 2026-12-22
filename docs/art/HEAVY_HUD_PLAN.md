@@ -1,0 +1,170 @@
+# Heavy HUD plan
+
+How the game reaches the "heavy, high-definition game HUD" look in the owner's
+reference board, screen by screen, and how the two references that were **not**
+on the original board get built.
+
+Read this next to [VISUAL_REFERENCES.md](VISUAL_REFERENCES.md) (the board of 11
+pictures and which screen takes each) and [ART_BIBLE.md](ART_BIBLE.md) (the rules
+every frame is judged against). This page adds the two new references, a shared
+widget kit, and a build order.
+
+## What "heavy HUD" means here, within the rules
+
+The look the owner wants — dense mission-control panels, segmented bars, radial
+dials, orbit mini-maps, pitch ladders, blueprint line-art, big light numerals —
+is reached **without breaking the classroom rules already in the repo**:
+
+- **Tokens only.** Every colour comes from `assets/tokens/colors.json`
+  (`--accent-*`, `--status-*`, `--text-*`). No new hex in a component.
+- **Readable with blur off.** Panels keep a tinted backing; density never
+  depends on a blur that may be absent.
+- **Colour is never the only signal.** Every bar, dot and dial also carries a
+  word or a number (Okabe-Ito palette, `prefers-reduced-motion` honoured).
+- **Every effect is a measurement.** A glowing part is hot *because the sim says
+  so*; a bar fills from a real reading; animation reads state and never writes it.
+- **Motion is cheap and optional.** Idle shimmer, sweep lines and ticking
+  numerals are CSS/`requestAnimationFrame` in the webview or whole-cell steps in
+  the pixel pass — all suppressed under reduced-motion.
+
+Density is bought with **more small, honest instruments per panel**, not with
+decoration. That is the whole trick.
+
+## The shared heavy-HUD widget kit (`apps/desktop/ui/src/hud/`)
+
+Most of the board is one of a dozen widgets reused at different scales. The kit
+is the first thing to build because it unlocks every screen at once. Status
+below is as of this plan.
+
+| Widget | What it is | On the board | Status |
+| --- | --- | --- | --- |
+| `Frame` | Corner brackets + small-caps label around any group | 1, 2, 3, 4, 7, 9, 11 | **Built** (in `vehicles/`, to move to `hud/`) |
+| `Readout` | Big light numeral + unit + status word | 1, 9, 11 | **Built** (in `vehicles/`) |
+| `SegBar` | Segmented / dashed value bar, N of M lit | 1, 5, 9, Earth deck | **Built (new)** |
+| `DotRow` | Row of status squares, each a word on hover | 1, Earth deck | **Built (new)** |
+| `Dial` | Radial gauge / compass with a needle and a sweep | 2, 11, Earth deck | **Built (new)** |
+| `Sparkline` | Tiny line chart under a reading | 1, 5, 9, Earth deck | **Built (new)** |
+| `OrbitMini` | Small orbit diagram (sun/body + ellipse + marker) | 3, Earth deck | To build |
+| `LeaderLabel` | Label on a thin leader line pointing at a model | 2, 3, 8 | To build |
+| `TickTape` | Vertical/horizontal numbered tape (speed, alt, heading) | 11 | **Built** (inside `Aircraft`, to extract) |
+| `MiniMap` | Corner map with a position marker | 2, 11 | To build |
+| `SelectBrackets` | Four corner handles around a picked 3D object | 2, 4, 7 | To build |
+| `ContextMenu` | Small action list beside a selection (Go / Analyse / Zoom) | 2 | To build |
+| `EventTable` | Compact time-stamped rows (what happened, when) | 1, 9 | Partly (flight recorder) |
+| `Blueprint` | Craft as a line drawing, numbered callouts, big figures | 8 | To build |
+| `MoonPhase` | Phase disc that tracks a real angle | Earth deck | To build |
+
+Each widget is a small Svelte component with an ARIA role, a word/number as
+well as a colour, and a `reduced` path. The first four signature ones (`SegBar`,
+`DotRow`, `Dial`, `Sparkline`) and a composed **Vitals dashboard** ship with this
+plan; see `apps/desktop/ui/src/hud/` and the gallery `?view=vitals`.
+
+## The two references that were not on the board
+
+### A. The animated chemistry apparatus (the GIF)
+
+A Rube-Goldberg glassware rig: a burner heats a flask, vapour climbs a condenser,
+coloured liquid drips through tubes into test-tubes, bubbles rise, a manometer
+swings. It is **motion that means something** — exactly the art-bible line "every
+effect is a measurement."
+
+**Where it goes:** the chemistry bench (pixel pass, `crates/render/src/pixel.rs`),
+inside the pixel-art lab room (board picture 10). It is not a new screen; it is
+the bench made to *live*, driven by the chemistry sim in `crates/chem`.
+
+**How it is built, within the pixel rules** (one art pixel per cell, light
+computed, palette-snapped, whole-cell motion on the 1/60 s tick):
+
+1. **Apparatus as cells, not a sprite.** Extend the bench scene so glassware
+   (flask, condenser, tubes, test-tubes, manometer) is laid out as material cells
+   using the existing `bench_glass`, `bench_metal`, `bench_water` ramps. No pasted
+   bitmap — the "Not allowed" list forbids it.
+2. **Fill levels and colour from the sim.** `crates/chem` already knows amounts,
+   temperature and products. A liquid column's height = the amount in that vessel;
+   its ramp = the substance (`bench_acid`, `bench_alkali`, `bench_water`,
+   `bench_ethanol`, …). When a reaction runs, the colour cross-fades by snapping
+   through the ramp.
+3. **Bubbles and vapour as gas cells.** Gas production (a real rate from the
+   tables) spawns cells that rise one whole cell per few ticks and fade at the
+   top — the same gas-cell mechanic the methane-flame reference frame already
+   specifies. Rate ∝ reaction rate, so a faster reaction bubbles harder.
+4. **The flame is the light.** The burner is an emitter (like `FLAME` today); its
+   intensity tracks the heat setting, and everything near it is lit from it, not
+   painted. Turning the burner up literally brightens the rig.
+5. **The condenser and drips.** A drip is a single bright `bench_water` cell that
+   steps down the tube on the tick; drip interval ∝ condensation rate. The
+   manometer needle is one column of cells whose height = pressure.
+6. **Reduced-motion:** bubbles and drips freeze at representative positions; the
+   fill levels and the lit flame still read as a still life.
+
+**Why this and not a GIF:** a looping GIF would be decoration that disagrees with
+the sim (and a pasted bitmap, which the rules forbid). Driving the same visual
+from `crates/chem` keeps it honest *and* makes it a teaching instrument — the
+student sees the reaction's rate, heat and products in the glassware itself.
+
+**Smallest first step:** add a "distillation" bench scene (flask → condenser →
+receiver) with sim-driven fill levels and rising gas cells, behind the existing
+pixel pass. One scene proves the mechanic; the rest are data.
+
+### B. The "Planet Earth Control Deck" infographic (1.webp)
+
+A dense dashboard of vitals: segmented dashed bars, colour-coded dot matrices,
+small orbit diagrams, a moon-phase disc, sine-wave strips, and big numerals with
+tiny units. It is the purest statement of the "heavy HUD" density the owner wants.
+
+**Where it goes:** a new **Vitals / Mission Control** overview, reusable in three
+places:
+
+- **Flight (rocket & aircraft):** a left rail of ship vitals beside the attitude
+  view — hull temp, humidity, wind, day length, surface area, density, crew, core
+  temp (the infographic's "ship vitals" panel is literally this).
+- **Worlds:** a planet read-out when a body is selected in the Solar System —
+  gravity, orbit velocity, rotation period, axial tilt, atmosphere mix, moon
+  count and phase (the infographic *is* an Earth read-out).
+- **Teacher dashboard:** the class's live "control deck" — one tile per student
+  craft, each a mini vitals strip.
+
+**How it is built:** entirely from the shared widget kit — `Frame` + `Readout`
+for the numerals, `SegBar` for the dashed bars, `DotRow` for the indicator
+squares, `Dial` for the orbit-position clock, `Sparkline` for the sine strips,
+`OrbitMini` + `MoonPhase` for the diagrams. No new rendering; it is composition.
+The first composed version (`hud/Vitals.svelte`, gallery `?view=vitals`) ships
+with this plan as the proof.
+
+## The board, re-checked against what is actually built
+
+Correcting the "Status" column of VISUAL_REFERENCES.md with the current code:
+
+| # | Reference | Screen | Status now |
+| --- | --- | --- | --- |
+| 1 | Factory / launch digital-twin dashboard | Teacher dashboard, pad view | Explore `Industry` exists; needs the kit's SegBar/DotRow/EventTable density |
+| 2 | Rover app: handles, context menu, mini-map, camera dial, readings row | Ground vehicles, any selection | Rover readings exist; **SelectBrackets, ContextMenu, MiniMap, Dial** to build |
+| 3 | Star-system route planner | Map / Solar System | `SolarSystem` exists; needs **OrbitMini/LeaderLabel**, filter list, timeline |
+| 4, 7 | Ship designer: palette, hotspots, stats, corner actions | Builder | Backdrop + stats exist; **hotspots, Blueprint** to build |
+| 5 | Warehouse robots: schematic paths, charts, picture cards | Template picker, library | Cards exist; **schematic-path + chart panels** to build |
+| 6 | Calm 3D space main menu, thin-line buttons | Title screen | To build (3D scene) |
+| 8 | Rocket cutaway, numbered callouts, huge figures | Builder "Blueprint", codex | **Blueprint** widget to build |
+| 9 | Equipment monitoring: big numerals, event table, sparkline | Flight recorder, "what broke" | Partly; restyle with `Readout`/`Sparkline`/`EventTable` |
+| 10 | Pixel-art science lab room | Chemistry lab | Pixel pass exists; **lab room around bench** to build |
+| 11 | Airliner flight display: pitch ladder, tapes, compass | Flight HUD | **Built** in `vehicles/Aircraft`; extract `TickTape`/`Dial` to kit |
+| A | Animated chemistry apparatus (GIF) | Chemistry bench | New — see §A above |
+| B | Planet control-deck infographic | Vitals / Mission Control | New — kit + `Vitals.svelte` shipped; wire into flight/worlds/teacher |
+
+## Build order
+
+1. **Kit first.** Finish the shared widgets: ship `SegBar`, `DotRow`, `Dial`,
+   `Sparkline` (done); then `OrbitMini`, `LeaderLabel`, extract `TickTape`/`Dial`
+   from `Aircraft`, `MiniMap`, `SelectBrackets`, `ContextMenu`, `Blueprint`,
+   `MoonPhase`, `EventTable`. Each lands in the gallery with a visual test.
+2. **Vitals dashboard** (ref B) wired into flight, worlds and teacher.
+3. **Builder** hotspots + Blueprint view (refs 4, 7, 8).
+4. **Map view** leader labels, filter list, timeline (ref 3).
+5. **Selection kit** brackets + context menu + mini-map + camera dial (ref 2),
+   shared by every 3D view.
+6. **Chemistry apparatus** distillation scene, then more reactions (ref A, 10).
+7. **Title screen** 3D space scene (ref 6).
+8. **Digital-twin dashboards** density pass (refs 1, 5, 9).
+
+Each step is a self-contained PR that lands a widget or a screen, keeps the token
+and accessibility tests green, and adds a gallery frame so the look is reviewed
+against the board.
