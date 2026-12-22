@@ -25,6 +25,7 @@ import BuilderDiorama from '../hud/BuilderDiorama.svelte';
 import RoverScene from '../hud/RoverScene.svelte';
 import TitleScene from '../hud/TitleScene.svelte';
 import FlightDeck from '../hud/FlightDeck.svelte';
+import ChemBench from '../hud/ChemBench.svelte';
 import App from '../App.svelte';
 
 const target = document.getElementById('app');
@@ -32,12 +33,13 @@ if (!target) throw new Error('missing #app');
 
 const view = new URLSearchParams(location.search).get('view');
 // view=app: the real HUD outside the app (the title screen and toolbar).
-const pages = { dashboard: DashboardPage, classroom: ClassroomPage, lab: LabPage, workshop: WorkshopPage, work: WorkPage, vehicles: VehiclesPage, worlds: WorldsPage,
+const pages = { dashboard: DashboardPage, classroom: ClassroomPage, lab_page: LabPage, workshop: WorkshopPage, work: WorkPage, vehicles: VehiclesPage, worlds: WorldsPage,
   game: GamePage,
   lessons: LessonsPage, explore: ExplorePage, overlay: OverlayPage,
   // Live 3D screens (canonical):
   title: TitleScene, builder: BuilderDiorama, rover: RoverScene, vitals: FlightDeck,
   diorama: LaunchpadDiorama, orbital: OrbitalMap, map: OrbitalMap, teacher: TeacherScreen,
+  chem: ChemBench, lab: ChemBench,
   // Earlier flat mock-ups, kept for reference:
   title_flat: TitleScreen, builder_flat: BuilderScreen, rover_flat: RoverScreen, map_flat: MapScreen, vitals_flat: VitalsPage,
   app: App };

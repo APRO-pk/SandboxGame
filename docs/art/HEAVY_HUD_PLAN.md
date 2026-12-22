@@ -26,6 +26,7 @@ renderer/camera/controls, screen projection and the reduced-motion check:
 | `rover` | Lander on displaced Martian terrain at dusk, selection brackets from the 3D bounding box | 17 |
 | `title` | Craft orbiting a rotating planet in starfield space | 6 |
 | `vitals` | Live orbiting globe (textured Earth, graticule, orbit ring, vessel marker) framed by flight instruments | control deck |
+| `chem` / `lab` | Live chemistry bench: burner (the real light), bubbling flask, condenser drip, gas cell, all driven by a heat sim with projected telemetry | chemistry apparatus |
 
 Each derives its whole palette (planet/material textures included) from
 `assets/tokens/colors.json`, keeps panels solid and chamfered (no glassmorphism),
@@ -33,10 +34,13 @@ takes glow only from real 3D lights, and gates all motion behind
 `prefers-reduced-motion`. The earlier flat mock-ups stay reachable under `*_flat`
 gallery keys.
 
-**Still flat / their own track:** the Classroom monitoring wall (a dashboard by
-nature) and the Chemistry bench (deliberately pixel art per the art bible). Next
-engineering step for the live scenes is wiring them to the real `world/bridge`
-feeds in place of the sample constants.
+**Still a styled dashboard:** the Classroom monitoring wall (`teacher`) — a grid
+of many students, a dashboard by nature rather than one hero scene. The next
+engineering step for all the live scenes is wiring them to the real
+`world/bridge` feeds in place of the sample constants, and mounting them into the
+production app screens (they live in the gallery today). That step needs the
+Tauri runtime (libgtk/libwebkit), which is not available in this headless
+environment, so it runs on a real desktop build.
 
 ## What "heavy HUD" means here, within the rules
 
