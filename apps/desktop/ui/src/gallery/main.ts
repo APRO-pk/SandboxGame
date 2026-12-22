@@ -20,6 +20,7 @@ import MapScreen from '../hud/MapScreen.svelte';
 import RoverScreen from '../hud/RoverScreen.svelte';
 import TeacherScreen from '../hud/TeacherScreen.svelte';
 import LaunchpadDiorama from '../hud/LaunchpadDiorama.svelte';
+import OrbitalMap from '../hud/OrbitalMap.svelte';
 import App from '../App.svelte';
 
 const target = document.getElementById('app');
@@ -31,6 +32,6 @@ const pages = { dashboard: DashboardPage, classroom: ClassroomPage, lab: LabPage
   game: GamePage,
   lessons: LessonsPage, explore: ExplorePage, vitals: VitalsPage, overlay: OverlayPage,
   title: TitleScreen, builder: BuilderScreen, map: MapScreen, rover: RoverScreen, teacher: TeacherScreen,
-  diorama: LaunchpadDiorama, app: App };
+  diorama: LaunchpadDiorama, orbital: OrbitalMap, app: App };
 const page = (view && pages[view as keyof typeof pages]) || Gallery;
 export default mount(page, { target });
