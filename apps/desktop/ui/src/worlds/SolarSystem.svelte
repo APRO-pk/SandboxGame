@@ -11,7 +11,12 @@
   import { call, type SolarView } from '../world/bridge';
   import { num } from '../vehicles/fmt';
 
-  let { fixture = null, onerror }: { fixture?: SolarView | null; onerror: (m: string) => void } = $props();
+  let { fixture = null, lowDetail = false, onerror }: { fixture?: SolarView | null; lowDetail?: boolean; onerror: (m: string) => void } = $props();
+
+  // The 3D map loads only when asked for, so the app starts as fast as before;
+  // Low detail keeps the flat chart for slow computers.
+  let show3d = $state(false);
+  const map3d = () => import('../hud/OrbitalMap.svelte');
 
   // svelte-ignore state_referenced_locally
   let view = $state<SolarView | null>(fixture);
@@ -62,8 +67,20 @@
       <Button pressed={playing} onclick={() => (playing = !playing)}>{playing ? 'Pause' : 'Run time'}</Button>
       <Button pressed={scale === 'log'} onclick={() => (scale = 'log')}>Spread out</Button>
       <Button pressed={scale === 'true'} onclick={() => (scale = 'true')}>True distances</Button>
+      <Button pressed={show3d} disabled={lowDetail} onclick={() => (show3d = !show3d)}>{show3d ? 'Flat chart' : '3D view'}</Button>
+      {#if lowDetail}<span class="note">3D is off while Low detail is on.</span>{/if}
     </div>
-    {#if view}
+    {#if view && show3d && !lowDetail}
+      <div class="map3d">
+        {#await map3d()}
+          <p class="note">Loading the 3D view…</p>
+        {:then m}
+          <m.default {view} {picked} onpick={(id: string) => (picked = id)} />
+        {:catch e}
+          <p class="note">The 3D view could not start here ({String(e)}). The flat chart still works.</p>
+        {/await}
+      </div>
+    {:else if view}
       <svg viewBox="0 0 {S} {S}" role="img" aria-label="Planets around the Sun on {date}">
         {#each view.planets as p (p.id)}
           <circle class="orbit" cx={C} cy={C} r={radius(p.orbit_au)} />
@@ -106,6 +123,8 @@
 
 <style>
   .solar { display: grid; grid-template-columns: minmax(360px, 520px) 1fr; gap: 16px; align-items: start; }
+  .solar:has(.map3d) { grid-template-columns: minmax(0, 1fr); }
+  .map3d { position: relative; block-size: min(68vh, 640px); min-block-size: 420px; overflow: hidden; border-radius: 6px; }
   .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px; }
   label { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--text-secondary); }
   input { font: inherit; color: var(--text-primary); background: rgba(255, 255, 255, 0.06); border: 1px solid var(--glass-edge); padding: 2px 4px; color-scheme: dark; }

@@ -27,6 +27,8 @@ import TitleScene from '../hud/TitleScene.svelte';
 import FlightDeck from '../hud/FlightDeck.svelte';
 import ChemBench from '../hud/ChemBench.svelte';
 import App from '../App.svelte';
+import worldsFx from '../../tests/visual/fixtures/worlds.json';
+import vehiclesFx from '../../tests/visual/fixtures/vehicles.json';
 
 const target = document.getElementById('app');
 if (!target) throw new Error('missing #app');
@@ -44,4 +46,8 @@ const pages = { dashboard: DashboardPage, classroom: ClassroomPage, lab: LabPage
   title_flat: TitleScreen, builder_flat: BuilderScreen, rover_flat: RoverScreen, map_flat: MapScreen, vitals_flat: VitalsPage,
   app: App };
 const page = (view && pages[view as keyof typeof pages]) || Gallery;
-export default mount(page, { target });
+// The live 3D scenes read the app's data; here they get saved answers.
+const props: Record<string, unknown> =
+  view === 'orbital' || view === 'map' ? { view: worldsFx.solar, picked: 'mars' } : view === 'rover' ? { v: vehiclesFx.live.rover } : {};
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export default mount(page as any, { target, props });

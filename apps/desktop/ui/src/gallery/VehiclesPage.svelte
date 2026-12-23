@@ -12,7 +12,7 @@
   const data = fixture as unknown as NonNullable<import('svelte').ComponentProps<typeof VehiclesScreen>['fixture']>;
 </script>
 
-<div class="page"><VehiclesScreen initialTab={tab} fixture={{ ...data, base: v2 as any }} onerror={() => {}} /></div>
+<div class="page"><VehiclesScreen initialTab={tab} lowDetail fixture={{ ...data, base: v2 as any }} onerror={() => {}} /></div>
 
 <style>
   .page { position: absolute; top: 24px; left: 16px; right: 16px; }
