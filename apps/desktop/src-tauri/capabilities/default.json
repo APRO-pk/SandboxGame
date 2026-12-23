@@ -13,6 +13,8 @@
     "allow-set-blur",
     "allow-set-low-detail",
     "allow-set-arrows",
+    "allow-set-paused",
+    "allow-set-room",
     "allow-pick",
     "allow-set-view",
     "allow-list-crafts",

@@ -461,6 +461,7 @@ pub fn resume_flight(state: tauri::State<'_, SharedState>) -> Result<(), String>
     s.session = Some(session);
     s.manual = Input::default();
     s.scrubbed = None;
+    s.paused = false;
     s.screen = Screen::Flight;
     Ok(())
 }
@@ -780,6 +781,7 @@ pub async fn view_run(
     s.class.replay = Some(info.clone());
     s.session = Some(session);
     s.scrubbed = None;
+    s.paused = false;
     s.screen = Screen::Flight;
     Ok(info)
 }

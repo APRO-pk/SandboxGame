@@ -920,6 +920,14 @@ pub struct Toggle {
     pub on: bool,
 }
 
+/// The part of the window no panel covers, where the lab bench is drawn.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[cfg_attr(test, derive(TS))]
+pub struct SetRoom {
+    /// x, y, width, height in CSS pixels.
+    pub rect: [f32; 4],
+}
+
 #[derive(Clone, Copy, Debug, Deserialize)]
 #[cfg_attr(test, derive(TS))]
 pub struct Point {
@@ -1921,12 +1929,14 @@ pub struct CollectionNewArgs {
     pub about: String,
 }
 
-pub const COMMANDS: [(&str, &str, &str); 124] = [
+pub const COMMANDS: [(&str, &str, &str); 126] = [
     ("sim_step_seconds", "null", "number"),
     ("set_panels", "SetPanels", "null"),
     ("set_blur", "Toggle", "null"),
     ("set_low_detail", "Toggle", "null"),
     ("set_arrows", "Toggle", "null"),
+    ("set_paused", "Toggle", "null"),
+    ("set_room", "SetRoom", "null"),
     ("pick", "Point", "PartInfo | null"),
     ("set_view", "View", "View"),
     ("list_crafts", "null", "Array<string>"),
@@ -2091,6 +2101,7 @@ mod tests {
             PartInfo::decl(),
             SetPanels::decl(),
             Toggle::decl(),
+            SetRoom::decl(),
             Point::decl(),
             View::decl(),
             CraftName::decl(),
