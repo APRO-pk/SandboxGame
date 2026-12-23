@@ -359,14 +359,14 @@
 <style>
   .side {
     position: absolute;
-    inset-block: 96px 16px;
-    inset-inline-end: 16px;
+    inset-block: 8px;
+    inset-inline-end: 8px;
     inline-size: 400px;
     overflow-y: auto;
   }
   .full {
     position: absolute;
-    inset: 16px;
+    inset: 8px;
     overflow-y: auto;
   }
   .full > :global(.panel) {

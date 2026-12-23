@@ -204,11 +204,17 @@ for (const frame of ['pad_bright_noon', 'space_dark_noon']) {
   });
 }
 
-// The title screen opens with the two modes and the lab, and no language choice.
-test('the title screen offers the two modes and the lab', async ({ page }) => {
+// Home opens with one clear next step, the three ways to start, the depth
+// dial and the sidebar, and no language choice.
+test('home offers a next step and the three ways to start', async ({ page }) => {
   await page.goto('/gallery.html?view=app');
-  await expect(page.getByRole('button', { name: 'Discovery: missions with hints' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Chemistry lab: experiments on the bench' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Continue/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start the guided mission' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Free build/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Chemistry lab/ })).toBeVisible();
+  await expect(page.getByRole('radio', { name: /^Explorer/ })).toBeChecked();
+  await expect(page.getByRole('navigation', { name: 'Places in Sandbox' })).toBeVisible();
+  await expect(page.getByRole('menubar', { name: 'Menus' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'English' })).toHaveCount(0);
 });
 
