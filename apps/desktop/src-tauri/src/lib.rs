@@ -40,8 +40,8 @@ use game::Design;
 use ipc::{
     BuilderState, BurnAt, Controls, CraftInfo, CraftName, FrameInfo, Id, LabControl, LabExperiment,
     LabOpen, LabPropellantInfo, LabSummary, Level, PartInfo, PlanInfo, Point, PropellantAsk,
-    PropellantReport, PropellantSave, Screen, Scrub, SeriesArgs, SeriesData, SetPanels, SetScreen,
-    SetStack, Shelf as ShelfState, StackRow, SubstanceNew, Toggle, View,
+    PropellantReport, PropellantSave, Screen, Scrub, SeriesArgs, SeriesData, SetPanels, SetRoom,
+    SetScreen, SetStack, Shelf as ShelfState, StackRow, SubstanceNew, Toggle, View,
 };
 use sandbox_chem::Tables;
 use sandbox_core::flight::{Flight, Status};
@@ -165,6 +165,10 @@ struct Shared {
     play: play::Play,
     /// The crew flight this computer is part of.
     crew: Option<crew::Local>,
+    /// The player paused the flight: the sim holds it where it is.
+    paused: bool,
+    /// The free part of the window in CSS pixels, from the panels' layout.
+    room: Option<[f32; 4]>,
 }
 
 type SharedState = Arc<Mutex<Shared>>;
@@ -222,6 +226,28 @@ fn set_arrows(state: tauri::State<'_, SharedState>, args: Toggle) -> Result<(), 
 }
 
 /// The flight on screen: the scrubbed one, the live one, or none.
+/// Holds the flight still, or lets it run again.
+#[tauri::command]
+fn set_paused(state: tauri::State<'_, SharedState>, args: Toggle) -> Result<(), String> {
+    let mut s = lock(&state)?;
+    if args.on && s.session.is_none() {
+        return Err("launch first".into());
+    }
+    s.paused = args.on;
+    Ok(())
+}
+
+/// Where the panels leave room for the lab bench.
+#[tauri::command]
+fn set_room(state: tauri::State<'_, SharedState>, args: SetRoom) -> Result<(), String> {
+    let [x, y, w, h] = args.rect;
+    if ![x, y, w, h].iter().all(|v| v.is_finite()) || w < 1.0 || h < 1.0 {
+        return Err("the room must have a size".into());
+    }
+    lock(&state)?.room = Some(args.rect);
+    Ok(())
+}
+
 fn shown(s: &Shared) -> Option<&Flight> {
     s.scrubbed
         .as_ref()
@@ -405,6 +431,7 @@ fn launch(state: tauri::State<'_, SharedState>) -> Result<(), String> {
         stage: true,
     };
     s.scrubbed = None;
+    s.paused = false;
     s.screen = Screen::Flight;
     Ok(())
 }
@@ -437,6 +464,7 @@ fn set_screen(state: tauri::State<'_, SharedState>, args: SetScreen) -> Result<(
     } else if args.screen == Screen::Build {
         s.session = None;
         s.scrubbed = None;
+        s.paused = false;
         s.class.replay = None;
         s.class.tracker = None;
         s.design_at = Instant::now();
@@ -882,7 +910,7 @@ fn sim_loop(app: tauri::AppHandle, state: SharedState) -> Result<(), String> {
                 s.hangar.frames(due);
                 continue;
             }
-            let paused = s.scrubbed.is_some() || s.class.replay.is_some();
+            let paused = s.paused || s.scrubbed.is_some() || s.class.replay.is_some();
             let manual = s.manual;
             let mut stepped = false;
             let mut staged = false;
@@ -1196,14 +1224,15 @@ fn render_loop(window: tauri::WebviewWindow, state: SharedState) -> Result<(), S
         }
 
         // The lab draws its bench instead of the world.
-        let lab_view = {
+        let (lab_view, room) = {
             let mut s = lock(&state)?;
             s.scale = scale;
-            if s.screen == Screen::Lab {
+            let v = if s.screen == Screen::Lab {
                 s.lab.as_ref().map(|l| l.bench.view())
             } else {
                 None
-            }
+            };
+            (v, s.room)
         };
         if let Some(v) = lab_view {
             let frame = match surface.get_current_texture() {
@@ -1219,11 +1248,21 @@ fn render_loop(window: tauri::WebviewWindow, state: SharedState) -> Result<(), S
             // the toolbar, at a whole-number scale.
             #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
             let px = |css: f64| (css * scale).round() as u32;
-            let at = (px(LAB_LEFT), px(LAB_TOP));
-            let room = (
-                size.0.saturating_sub(at.0 + px(16.0)),
-                size.1.saturating_sub(at.1 + px(16.0)),
-            );
+            let (at, room) = match room {
+                // The panels said where the free room is.
+                Some([x, y, w, h]) => (
+                    (px(f64::from(x)), px(f64::from(y))),
+                    (px(f64::from(w)).min(size.0), px(f64::from(h)).min(size.1)),
+                ),
+                None => {
+                    let at = (px(LAB_LEFT), px(LAB_TOP));
+                    let room = (
+                        size.0.saturating_sub(at.0 + px(16.0)),
+                        size.1.saturating_sub(at.1 + px(16.0)),
+                    );
+                    (at, room)
+                }
+            };
             let (k, offset) = pixel::fit(at, room);
             bench.draw(
                 &device,
@@ -1351,6 +1390,8 @@ pub fn run() {
         },
         play: play::Play::default(),
         crew: None,
+        paused: false,
+        room: None,
     }));
     tauri::Builder::default()
         .manage(state.clone())
@@ -1360,6 +1401,8 @@ pub fn run() {
             set_blur,
             set_low_detail,
             set_arrows,
+            set_paused,
+            set_room,
             pick,
             set_view,
             list_crafts,

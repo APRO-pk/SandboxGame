@@ -28,9 +28,9 @@ export function on<E extends keyof Events>(event: E, cb: (payload: Events[E]) =>
 
 let lastRects = '';
 
-/** Sends every glass panel's rectangle (CSS pixels) so the world blurs under them. Unchanged layouts are not resent. */
+/** Sends every glass panel's and the frame's rectangles (CSS pixels) so the world blurs under them. Unchanged layouts are not resent. */
 export function reportPanels(): void {
-  const rects = [...document.querySelectorAll('.panel')]
+  const rects = [...document.querySelectorAll('.panel, .chrome')]
     .filter((el) => getComputedStyle(el).visibility !== 'hidden')
     .map((el) => {
     const r = el.getBoundingClientRect();

@@ -10,8 +10,8 @@
   import { call, type CompareResult, type PlanetEntry, type SolarView, type WorldState } from '../world/bridge';
 
   type Tab = 'solar' | 'rules' | 'sky' | 'planets';
-  let { initialTab = 'solar', fixture = null, onerror }:
-    { initialTab?: Tab; fixture?: { world: WorldState; solar: SolarView; compare: CompareResult; planets?: PlanetEntry[] } | null; onerror: (m: string) => void } = $props();
+  let { initialTab = 'solar', fixture = null, lowDetail = false, onerror }:
+    { initialTab?: Tab; fixture?: { world: WorldState; solar: SolarView; compare: CompareResult; planets?: PlanetEntry[] } | null; lowDetail?: boolean; onerror: (m: string) => void } = $props();
 
   // svelte-ignore state_referenced_locally
   let tab = $state<Tab>(initialTab);
@@ -35,7 +35,7 @@
     {#if ruled && world}<span class="ruled">Launches use your rules: gravity × {world.laws.gravity_scale}, air × {world.laws.air_density_scale}, wind {world.laws.wind_m_s} m/s</span>{/if}
   </div>
   {#if tab === 'solar'}
-    <SolarSystem fixture={fixture?.solar ?? null} {onerror} />
+    <SolarSystem fixture={fixture?.solar ?? null} {lowDetail} {onerror} />
   {:else if tab === 'rules' && world}
     <Rules initial={world.laws} fixture={fixture?.compare ?? null} {onerror} onapplied={(l) => world && (world = { ...world, laws: l })} />
   {:else if tab === 'sky' && world}

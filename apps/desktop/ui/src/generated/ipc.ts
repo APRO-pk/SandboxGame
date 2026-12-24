@@ -144,6 +144,12 @@ rects: Array<[number, number, number, number]>, };
 
 export type Toggle = { on: boolean, };
 
+export type SetRoom = { 
+/**
+ * x, y, width, height in CSS pixels.
+ */
+rect: [number, number, number, number], };
+
 export type Point = { x: number, y: number, };
 
 export type View = { yaw_deg: number, pitch_deg: number, distance_m: number, };
@@ -865,6 +871,8 @@ export type Commands = {
   set_blur: { args: Toggle; result: null };
   set_low_detail: { args: Toggle; result: null };
   set_arrows: { args: Toggle; result: null };
+  set_paused: { args: Toggle; result: null };
+  set_room: { args: SetRoom; result: null };
   pick: { args: Point; result: PartInfo | null };
   set_view: { args: View; result: View };
   list_crafts: { args: null; result: Array<string> };

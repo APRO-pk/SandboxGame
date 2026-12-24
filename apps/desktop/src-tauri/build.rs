@@ -6,6 +6,8 @@ const COMMANDS: &[&str] = &[
     "set_blur",
     "set_low_detail",
     "set_arrows",
+    "set_paused",
+    "set_room",
     "pick",
     "set_view",
     "list_crafts",

@@ -21,9 +21,12 @@
   let {
     initialTab = 'satellite',
     fixture = null,
+    lowDetail = false,
     onerror,
   }: {
     initialTab?: Tab;
+    /** Keeps the flat drawings for slow computers. */
+    lowDetail?: boolean;
     fixture?: { sat: { ask: SatAsk; report: SatReport }; live: Partial<Record<Tab, VehicleSummary>>; base?: ComponentProps<typeof Base>['fixture'] } | null;
     onerror: (m: string) => void;
   } = $props();
@@ -155,7 +158,14 @@
     </div>
     {#if live?.dock}<Docking v={live} />{/if}
     {#if live?.air}<Aircraft v={live} />{/if}
-    {#if live?.rover}<Rover v={live} />{/if}
+    {#if live?.rover}
+      {#if !lowDetail}
+        <div class="scene3d" aria-label="The rover on its course, in 3D">
+          {#await import('../hud/RoverScene.svelte') then m}<m.default v={live} />{:catch e}<p class="keys">The 3D view could not start here ({String(e)}).</p>{/await}
+        </div>
+      {/if}
+      <Rover v={live} />
+    {/if}
   {/if}
 </div>
 
@@ -178,4 +188,5 @@
   input, select { font: inherit; color: var(--text-primary); background: rgba(255, 255, 255, 0.06); border: 1px solid var(--glass-edge); padding: 2px 4px; }
   option { background: #0e1a2b; }
   .keys { font-size: 12px; color: var(--text-secondary); margin: 8px 0 0; }
+  .scene3d { position: relative; block-size: min(48vh, 440px); min-block-size: 300px; overflow: hidden; border-radius: 6px; }
 </style>

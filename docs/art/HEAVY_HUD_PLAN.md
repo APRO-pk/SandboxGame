@@ -35,12 +35,23 @@ takes glow only from real 3D lights, and gates all motion behind
 gallery keys.
 
 **Still a styled dashboard:** the Classroom monitoring wall (`teacher`) — a grid
-of many students, a dashboard by nature rather than one hero scene. The next
-engineering step for all the live scenes is wiring them to the real
-`world/bridge` feeds in place of the sample constants, and mounting them into the
-production app screens (they live in the gallery today). That step needs the
-Tauri runtime (libgtk/libwebkit), which is not available in this headless
-environment, so it runs on a real desktop build.
+of many students, a dashboard by nature rather than one hero scene.
+
+**In the app, on real data (so far):**
+
+| Scene | Where | Fed by |
+| --- | --- | --- |
+| `orbital` | Worlds → Solar System → "3D view" | `world_solar`: each planet's real direction from the Sun on the chosen date, its mean orbit, and the Hohmann trip time and Δv from Earth to the picked planet. Distances squeezed on a log scale; planets not to size (both said on screen). |
+| `rover` | Vehicles → Rover, above the profile chart | The live `vehicle` summary: the course profile to true scale, the rover's distance and tilt, the path driven, and speed, slope against its tip and grip limits, battery and gravity. |
+
+Both load only when opened (their Three.js code is a separate chunk), and both
+stay off while Low detail is on. The others are not mounted, on purpose: the
+launchpad, builder and flight-deck scenes would draw a second 3D world over the
+native wgpu one that already shows the real craft, doubling the GPU cost on the
+school machines; the chemistry bench is already drawn by the pixel pass from
+the real bench simulation; and the title scene has no data to show. Each can
+replace or join its native view later, one at a time, if the native view is
+retired there.
 
 ## What "heavy HUD" means here, within the rules
 
